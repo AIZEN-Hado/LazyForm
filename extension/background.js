@@ -1,4 +1,4 @@
-import { fillTab, SITE_ORIGINS } from './lib/run.js';
+import { fillTab, FILES, SITE_ORIGINS } from './lib/run.js';
 
 // Job-application platforms a career page commonly hands you off to.
 // Auto-apply mode keeps working on these and on the site where it was started;
@@ -37,9 +37,9 @@ async function setBadge(tabId, on) {
 
 async function injectSession(tabId, session) {
   try {
-    await chrome.scripting.executeScript({ target: { tabId, allFrames: true }, files: ['content/filler.js', 'content/session.js'] });
+    await chrome.scripting.executeScript({ target: { tabId, allFrames: true }, files: [...FILES, 'content/session.js'] });
   } catch {
-    try { await chrome.scripting.executeScript({ target: { tabId }, files: ['content/filler.js', 'content/session.js'] }); }
+    try { await chrome.scripting.executeScript({ target: { tabId }, files: [...FILES, 'content/session.js'] }); }
     catch { return false; } // restricted page (chrome://, Web Store) — try again on the next page
   }
   const cfg = { origins: session.origins, ats: ATS_DOMAINS, totals: totalsOf(session) };
@@ -80,8 +80,13 @@ export async function stopSession(tabId) {
 }
 
 async function stopAll() {
-  const sessions = await getSessions();
-  await Promise.all(Object.keys(sessions).map((id) => stopSession(Number(id))));
+  // Cleared in one write: stopping tabs one by one, each saving its own copy of the list, left some behind
+  const ids = Object.keys(await getSessions()).map(Number);
+  await saveSessions({});
+  await Promise.all(ids.map(async (id) => {
+    try { await chrome.tabs.sendMessage(id, { type: 'session:stop' }); } catch {}
+    setBadge(id, false);
+  }));
 }
 
 // ------------------------------------------------------------------ follow the tab
@@ -95,10 +100,10 @@ chrome.tabs.onUpdated.addListener((tabId, info) => withLock(async () => {
   if (info.status === 'complete') injectSession(tabId, s);
 }));
 
-chrome.tabs.onRemoved.addListener(async (tabId) => {
+chrome.tabs.onRemoved.addListener((tabId) => withLock(async () => {
   const sessions = await getSessions();
   if (sessions[tabId]) { delete sessions[tabId]; await saveSessions(sessions); }
-});
+}));
 
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (sender.id !== chrome.runtime.id) return;
@@ -161,7 +166,7 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
 });
 
 // Removing the site permission ends every session
-chrome.permissions.onRemoved.addListener(() => stopAll());
+chrome.permissions.onRemoved.addListener(() => withLock(stopAll));
 // Permission just granted from the popup's "Start auto-apply" (the popup may have closed)
 chrome.permissions.onAdded.addListener(async () => {
   const { pendingStart } = await chrome.storage.session.get('pendingStart');

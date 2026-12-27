@@ -1,0 +1,25 @@
+{
+  "temperature": 0.9471,
+  "thresholds": {
+    "keep": 0.01,
+    "add": 0.6
+  },
+  "alone": {
+    "add": 0.3,
+    "wrong_rate": 0.009,
+    "coverage": 0.883
+  },
+  "cv": {
+    "top1": 0.963,
+    "old": {
+      "wrong_rate": 0.0779,
+      "coverage": 0.8932
+    },
+    "new": {
+      "keep": 0.01,
+      "add": 0.6,
+      "wrong_rate": 0.0245,
+      "coverage": 0.9012
+    }
+  }
+}

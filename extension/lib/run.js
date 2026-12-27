@@ -1,6 +1,6 @@
 // Shared by the popup and the background worker.
 
-const FILES = ['content/filler.js'];
+export const FILES = ['content/model.js', 'content/matcher.js', 'content/filler.js'];
 
 export class RestrictedPageError extends Error {}
 

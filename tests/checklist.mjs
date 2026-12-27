@@ -18,7 +18,7 @@ execSync(`unzip -q ${path.join(ROOT, "dist", "lazyform-extension.zip")} -d ${REL
 const files = execSync(`cd ${REL} && find . -type f | sort`).toString().trim().split('\n');
 const mf = JSON.parse(fs.readFileSync(path.join(REL, 'manifest.json')));
 check('P1', 'Zip contains only extension files (no tests, keys, dotfiles)', !files.some((f) => /test|fixture|\.git|\.env|\.pem|node_modules|\.DS_Store/.test(f)), `${files.length} files`);
-check('P2', 'Manifest V3, version set, no test flag, no always-on host access', mf.manifest_version === 3 && mf.version === '1.1.0' && !mf.version_name && !mf.host_permissions && !mf.content_scripts);
+check('P2', 'Manifest V3, version set, no test flag, no always-on host access', mf.manifest_version === 3 && mf.version === '1.2.0' && !mf.version_name && !mf.host_permissions && !mf.content_scripts);
 check('P3', 'All icon sizes present', ['16', '32', '48', '128'].every((s) => fs.existsSync(path.join(REL, mf.icons[s]))));
 const src = files.filter((f) => f.endsWith('.js')).map((f) => fs.readFileSync(path.join(REL, f), 'utf8')).join('\n');
 check('S1', 'No remote code / eval / new Function', !/\beval\(|new Function\(|importScripts\(\s*['"]http/.test(src));
@@ -195,7 +195,25 @@ try {
   check('F1', '150-field form fills in under 3 seconds', ms < 3000, `${ms} ms, ${await pb.textContent('.stat.ok b')} filled`);
   await pb.close(); await bigp.close();
 
-  // ---- auto-apply: worker restart, busy page cost, permission removal
+  // ---- auto-apply: permission removal, worker restart, busy page cost
+  // Removing permission → every session ends. The test build's access is fixed, so Chrome's "permission removed"
+  // event is raised by hand; the Settings switch and Chrome's own prompt need a visible browser.
+  const second = await ctx.newPage(); await second.goto('http://127.0.0.1:8901/career.html?second');
+  const third = await ctx.newPage(); await third.goto('http://127.0.0.1:8901/career.html?third');
+  const ids = [await tabOf('?second'), await tabOf('?third')];
+  for (const t of ids) {
+    const p2 = await ctx.newPage(); await p2.goto(`chrome-extension://${id}/popup.html?tabId=${t}`);
+    await p2.waitForSelector('#auto-start'); await wait(700);
+    await p2.click('#auto-start'); await p2.waitForSelector('#auto-stop'); await p2.close();
+  }
+  const running = () => sw.evaluate(async () => Object.keys((await chrome.storage.session.get('sessions')).sessions || {}).length);
+  const beforeStop = await running();
+  await sw.evaluate(() => chrome.permissions.onRemoved.dispatch({ origins: ['<all_urls>'], permissions: [] }));
+  await wait(1000);
+  const left = await running();
+  check('W2', 'Removing site permission stops auto-apply in every tab', beforeStop >= 2 && left === 0, `${beforeStop} running → ${left}`);
+  await second.close(); await third.close();
+
   const page = await ctx.newPage(); watch(page, 'career');
   await page.goto('http://127.0.0.1:8901/career.html');
   const tabId = await tabOf('career.html');
@@ -232,9 +250,6 @@ try {
   a = await scriptTime(); await wait(6000); const on = (await scriptTime()) - a;
   check('F2', 'Auto-apply adds little CPU on a constantly-changing page', on - off < 0.6, `page scripts ${off.toFixed(2)}s → ${on.toFixed(2)}s per 6s`);
   await pb2.click('#auto-stop'); await pb2.close(); await busy.close();
-
-  // Removing permission → sessions end: can't be simulated headless (test build has fixed host access)
-  check('W2', 'Removing site permission stops auto-apply everywhere', null, 'needs a real Chrome: toggle off in Settings while a session runs');
 
   // extension update/reload keeps data
   const before = (await (await liveSW()).evaluate(() => chrome.storage.local.get('profile'))).profile?.email;

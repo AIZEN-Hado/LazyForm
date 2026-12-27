@@ -62,8 +62,11 @@
     { key: 'jobDescription', re: /role description|job description|responsibilit|describe (your|the) (role|work)|^description$|achievements|what did you do/, section: 'experience' },
     { key: 'availableStartDate', re: /start date|earliest (possible )?(start|date)|date (you are )?available|available (to start|from)|when (can|could) you start|joining date|date of joining/ },
     { key: 'noticePeriod', re: /notice period|how (soon|quickly) can you (join|start)|notice (time|required|in days|days)|serving notice/ },
+    // "Authorized to work WITHOUT sponsorship?" is the opposite question to "Do you need sponsorship?"
+    { key: 'authorizedWithoutSponsorship', re: /(authori[sz]|eligible|entitled|permitted|allowed|right to work|able to work|can you|unrestricted).{0,140}(without|not (need|require)).{0,60}sponsor/, not: /(will|would|do) you( now)?.{0,40} (need|require)/ },
     { key: 'requireSponsorship', re: /sponsor/ },
-    { key: 'authorizedToWork', re: /(legally )?(authori[sz]ed|eligible|permitted|allowed) to work|right to work|work authori[sz]ation|work permit|employment eligibility/ },
+    // "Do you REQUIRE a work permit?" is not "Are you allowed to work?": a Yes there means the opposite
+    { key: 'authorizedToWork', not: /\b(do|will|would) you\b(?!.{0,80}\bwithout\b).{0,80}\b(require|need)\b/, re: /(legally )?(authori[sz]ed|eligible|permitted|allowed) to work|right to work|work authori[sz]ation|work permit|employment eligibility/ },
     { key: 'willingToRelocate', re: /relocat/ },
     { key: 'over18', re: /18 years|over 18|at least 18|eighteen|legal age/ },
     { key: 'pronouns', re: /pronoun/ },
@@ -123,6 +126,7 @@
     country: 'country', street: 'street address', location: 'city & country', yearsExperience: 'years of experience',
     currentSalary: 'current salary', expectedSalary: 'expected salary', availableStartDate: 'earliest start date',
     noticePeriod: 'notice period', requireSponsorship: 'sponsorship answer', authorizedToWork: 'work authorisation answer',
+    authorizedWithoutSponsorship: 'work authorisation and sponsorship answers',
     willingToRelocate: 'relocation answer', over18: 'age (18+) answer', workMode: 'work-mode preference', pronouns: 'pronouns',
     hispanic: 'Hispanic/Latino answer', race: 'race / ethnicity answer', gender: 'gender answer', veteran: 'veteran status',
     disability: 'disability answer', school: 'school (Education)', fieldOfStudy: 'field of study', degree: 'degree',
@@ -131,7 +135,16 @@
   };
 
   // Keys whose answer is a yes / no
-  const YES_NO_KEYS = new Set(['authorizedToWork', 'requireSponsorship', 'willingToRelocate', 'over18']);
+  const YES_NO_KEYS = new Set(['authorizedToWork', 'requireSponsorship', 'authorizedWithoutSponsorship', 'willingToRelocate', 'over18']);
+  // A wrong answer here can cost someone the job, so the model alone is never enough to fill these
+  const HIGH_STAKES = new Set([
+    'authorizedToWork', 'requireSponsorship', 'authorizedWithoutSponsorship', 'over18', 'dateOfBirth',
+    'currentSalary', 'expectedSalary', 'gender', 'hispanic', 'race', 'veteran', 'disability',
+  ]);
+  // "Years of Kubernetes experience?" is not "years of experience?", so here the model must actively agree
+  const MUST_AGREE = new Set(['yearsExperience']);
+  // "Location (City)" asks for one fact under two names, so rule and model naming different ones is not a conflict
+  const SAME_FACT = { city: 'location', location: 'city' };
   // Long-form answers only belong in multi-line boxes
   const LONG_KEYS = new Set(['summary', 'coverLetter']);
   // Checkboxes that represent legal consent are never ticked for the user
@@ -154,6 +167,9 @@
     v.fullName = [p.firstName, p.middleName, p.lastName].filter(Boolean).join(' ');
     v.location = [p.city, p.state, p.country].filter(Boolean).join(', ');
     if (!v.coverLetter && v.summary) v.coverLetter = '';
+    v.authorizedWithoutSponsorship = p.authorizedToWork && p.requireSponsorship
+      ? (p.authorizedToWork === 'Yes' && p.requireSponsorship === 'No' ? 'Yes' : 'No')
+      : '';
     return v;
   }
 
@@ -350,13 +366,52 @@
     return null;
   }
 
+  // What the matcher may know about the control: long text, yes/no, a choice, or short text
+  function fieldKind(el) {
+    if (el.tagName === 'TEXTAREA') return 'long';
+    const isGroup = el.type === 'radio' || el.type === 'checkbox';
+    if (el.tagName !== 'SELECT' && !isGroup) return el.tagName === 'INPUT' && !el.getAttribute('role') ? 'short' : '';
+    if (isGroup && !el.name) return '';
+    const texts = isGroup
+      ? [...(el.form || el.getRootNode()).querySelectorAll(`input[name="${CSS.escape(el.name)}"]`)].map(optionLabel)
+      : [...el.options].map((o) => o.text);
+    const opts = new Set(texts.map(norm).filter((t) => t && !PLACEHOLDER.test(t)));
+    if (isGroup && opts.size < 2) return '';
+    return opts.has('yes') && opts.has('no') && opts.size <= 3 ? 'yesno' : 'choice';
+  }
+
+  // Rules propose, the on-device model checks. When they disagree the field is left for the user.
   function classify(el, d, section = null) {
+    const byRule = classifyByRule(el, d, section);
+    const matcher = window.__lazyFormMatcher;
+    if (!matcher || (byRule && byRule.certain)) return byRule;
+    if (byRule && section && SECTION_MAP[section][byRule.key]) return byRule;
+    const text = d.label || d.context || d.attrs;
+    const kind = fieldKind(el);
+    const guess = matcher.match(text, kind);
+    if (!guess) return byRule;
+    const { keep: usual, add } = matcher.thresholds;
+    if (byRule) {
+      const keep = MUST_AGREE.has(byRule.key) ? Math.max(usual, 0.5) : usual;
+      const p = guess.prob(byRule.key);
+      if (p === null || p >= keep || guess.key === SAME_FACT[byRule.key]) return byRule;
+      // The rule may have matched the field's name rather than its label
+      const from = byRule.text && byRule.text !== text ? matcher.match(byRule.text, kind) : null;
+      if (from && from.prob(byRule.key) >= keep) return byRule;
+      return { key: byRule.key, unsure: true };
+    }
+    if (guess.key === 'other' || guess.p < add) return null;
+    if (LONG_KEYS.has(guess.key) && el.tagName !== 'TEXTAREA') return null;
+    return { key: guess.key, score: 1, unsure: HIGH_STAKES.has(guess.key) };
+  }
+
+  function classifyByRule(el, d, section = null) {
     const type = (el.type || '').toLowerCase();
     if (d.autocomplete && AUTOCOMPLETE[d.autocomplete] && d.autocomplete !== 'off' && d.autocomplete !== 'on') {
-      return { key: AUTOCOMPLETE[d.autocomplete], score: 10 };
+      return { key: AUTOCOMPLETE[d.autocomplete], score: 10, certain: true };
     }
-    if (type === 'email') return { key: 'email', score: 9 };
-    if (type === 'tel' && !/code|extension/.test(d.label + d.attrs)) return { key: 'phone', score: 8 };
+    if (type === 'email') return { key: 'email', score: 9, certain: true };
+    if (type === 'tel' && !/code|extension/.test(d.label + d.attrs)) return { key: 'phone', score: 8, certain: true };
 
     let best = null;
     const sources = [
@@ -367,9 +422,10 @@
     RULES.forEach((rule, idx) => {
       if (rule.section && !(section && (rule.section === true || rule.section === section))) return;
       let score = 0;
+      let from = '';
       for (const [text, w] of sources) {
         if (!text) continue;
-        if (rule.re.test(text) && !(rule.not && rule.not.test(text))) score = Math.max(score, w);
+        if (rule.re.test(text) && !(rule.not && rule.not.test(text)) && w > score) { score = w; from = text; }
       }
       // a label that says something different outranks a hint in the name attribute
       if (score && score < 3 && d.label && !rule.re.test(d.label) && RULES.some((r) => r !== rule && r.re.test(d.label) && !(r.not && r.not.test(d.label)))) {
@@ -377,7 +433,7 @@
       }
       if (score > 0) {
         const s = score - idx * 0.001;
-        if (!best || s > best.score) best = { key: rule.key, score: s };
+        if (!best || s > best.score) best = { key: rule.key, score: s, text: from };
       }
     });
     if (best && LONG_KEYS.has(best.key) && el.tagName !== 'TEXTAREA' && !el.isContentEditable) return null;
@@ -832,7 +888,7 @@
       const cls = classify(f.el, f.d, section);
       f.cls = cls;
       f.section = null;
-      if (cls && section && SECTION_MAP[section][cls.key]) {
+      if (cls && !cls.unsure && section && SECTION_MAP[section][cls.key]) {
         const ck = section + ':' + cls.key;
         f.section = section;
         f.entryIndex = counters[ck] = ck in counters ? counters[ck] + 1 : 0;
@@ -861,6 +917,7 @@
     }
     const custom = customAnswer(question, qa);
     if (custom && custom.score >= 0.8) return { key: 'custom', value: custom.answer, source: `Saved answer: “${clip(custom.question, 50)}”` };
+    if (cls && cls.unsure) return { key: cls.key, unsure: true };
     if (cls && !cls.key.startsWith('range') && cls.key !== 'jobDescription' && cls.key !== 'currentlyHere') {
       const v = values[cls.key];
       if (v != null && String(v).trim() !== '') return { key: cls.key, value: v };
@@ -921,7 +978,7 @@
         if (f.kind === 'checkbox') {
           const q = f.d.label || f.d.context;
           if (CONSENT_RE.test(q)) { skip(f, 'Consent / declaration — tick it yourself after reading', true); continue; }
-          if (r && !r.missing && !r.quiet && (YES_NO_KEYS.has(r.key) || r.key === 'custom' || r.key === 'currentlyHere')) {
+          if (r && !r.unsure && !r.missing && !r.quiet && (YES_NO_KEYS.has(r.key) || r.key === 'custom' || r.key === 'currentlyHere')) {
             const want = yesish(r.value) || /^(true|y)$/i.test(r.value);
             if (want !== f.el.checked) f.el.click();
             done(f, r.key, want ? 'Checked' : 'Unchecked');
@@ -929,9 +986,10 @@
           continue;
         }
 
+        if (r && r.unsure) { skip(f, `Not sure what this asks (maybe your ${KEY_LABELS[r.key] || r.key}) — answer it yourself`, true); continue; }
         if (!r) { skip(f, 'No matching info in your profile', f.d.required); continue; }
         if (r.quiet) continue;
-        if (r.missing) { skip(f, r.reason || `Add your ${KEY_LABELS[r.key] || r.key} in LazyForm to fill this`, f.d.required); continue; }
+        if (r.missing) { skip(f, r.reason || `Add your ${KEY_LABELS[r.key] || r.key} in LazyForm to fill this`, f.d.required || r.key === 'authorizedWithoutSponsorship'); continue; }
         const value = adaptValue(f.el, r.key, r.value);
 
         if (f.kind === 'select') {
@@ -1014,7 +1072,7 @@
     fields.forEach((f) => {
       if (f.kind === 'file') return;
       const c = classify(f.el, f.d, sectionOf(f.el));
-      if (c) keys.add(c.key);
+      if (c && !c.unsure) keys.add(c.key);
     });
     const hasPassword = !!document.querySelector('input[type=password]');
     return {
@@ -1037,7 +1095,7 @@
         if (isSensitive(f.d.display + ' ' + f.d.attrs) || (f.el.type || '') === 'password') continue;
         plan([f], profile);
         const r = resolve(f, values, qa, profile);
-        if (r) continue; // a known profile field — better saved in the profile itself
+        if (r && !r.unsure) continue; // a known profile field — better saved in the profile itself
         let answer = '';
         if (f.kind === 'select') answer = f.el.options[f.el.selectedIndex]?.text || '';
         else if (f.kind === 'radio' || f.kind === 'checkgroup') answer = f.members.filter((m) => m.checked).map(optionLabel).join(', ');

@@ -189,7 +189,7 @@ try {
   await cap.fill('#ssn', 'ABCDE1234F');
   const capTab = await sw.evaluate(async () => (await chrome.tabs.query({})).find((t) => t.url?.includes('capture')).id);
   const items = await sw.evaluate(async (id) => {
-    await chrome.scripting.executeScript({ target: { tabId: id }, files: ['content/filler.js'] });
+    await chrome.scripting.executeScript({ target: { tabId: id }, files: ['content/model.js', 'content/matcher.js', 'content/filler.js'] });
     const [r] = await chrome.scripting.executeScript({ target: { tabId: id }, func: () => window.__lazyForm.capture() });
     return r.result;
   }, capTab);

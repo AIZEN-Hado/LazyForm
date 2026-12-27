@@ -1,0 +1,5108 @@
+[
+{
+"text": "First name",
+"kind": "",
+"n": 25,
+"answer": [
+"firstName",
+0.99543
+]
+},
+{
+"text": "Given name",
+"kind": "short",
+"n": 26,
+"answer": [
+"firstName",
+0.693151
+]
+},
+{
+"text": "Forename",
+"kind": "yesno",
+"n": 24,
+"answer": [
+"firstName",
+0.669717
+]
+},
+{
+"text": "First name (as on passport)",
+"kind": "choice",
+"n": 59,
+"answer": [
+"firstName",
+0.808019
+]
+},
+{
+"text": "Legal given name",
+"kind": "long",
+"n": 40,
+"answer": [
+"firstName",
+0.765726
+]
+},
+{
+"text": "fname",
+"kind": "",
+"n": 14,
+"answer": [
+"lastName",
+0.392474
+]
+},
+{
+"text": "Candidate first name",
+"kind": "short",
+"n": 52,
+"answer": [
+"firstName",
+0.924468
+]
+},
+{
+"text": "Middle name",
+"kind": "yesno",
+"n": 29,
+"answer": [
+"middleName",
+0.940472
+]
+},
+{
+"text": "Middle initial",
+"kind": "choice",
+"n": 38,
+"answer": [
+"middleName",
+0.787478
+]
+},
+{
+"text": "Middle name (optional)",
+"kind": "long",
+"n": 52,
+"answer": [
+"middleName",
+0.921735
+]
+},
+{
+"text": "Second name / middle name",
+"kind": "",
+"n": 46,
+"answer": [
+"middleName",
+0.808686
+]
+},
+{
+"text": "Middle name(s)",
+"kind": "short",
+"n": 32,
+"answer": [
+"middleName",
+0.931161
+]
+},
+{
+"text": "Last name",
+"kind": "yesno",
+"n": 23,
+"answer": [
+"lastName",
+0.997014
+]
+},
+{
+"text": "Surname",
+"kind": "choice",
+"n": 21,
+"answer": [
+"lastName",
+0.696564
+]
+},
+{
+"text": "Family name",
+"kind": "long",
+"n": 29,
+"answer": [
+"lastName",
+0.623798
+]
+},
+{
+"text": "Last name / surname",
+"kind": "",
+"n": 36,
+"answer": [
+"lastName",
+0.996461
+]
+},
+{
+"text": "lname",
+"kind": "short",
+"n": 15,
+"answer": [
+"lastName",
+0.370655
+]
+},
+{
+"text": "Candidate last name",
+"kind": "yesno",
+"n": 49,
+"answer": [
+"lastName",
+0.924194
+]
+},
+{
+"text": "Legal surname",
+"kind": "choice",
+"n": 35,
+"answer": [
+"lastName",
+0.766703
+]
+},
+{
+"text": "Name",
+"kind": "long",
+"n": 12,
+"answer": [
+"fullName",
+0.709656
+]
+},
+{
+"text": "Full name",
+"kind": "",
+"n": 22,
+"answer": [
+"fullName",
+0.964328
+]
+},
+{
+"text": "Your name",
+"kind": "short",
+"n": 23,
+"answer": [
+"fullName",
+0.873513
+]
+},
+{
+"text": "Your full name",
+"kind": "yesno",
+"n": 34,
+"answer": [
+"fullName",
+0.941442
+]
+},
+{
+"text": "Candidate name",
+"kind": "choice",
+"n": 38,
+"answer": [
+"fullName",
+0.781394
+]
+},
+{
+"text": "Applicant name",
+"kind": "long",
+"n": 38,
+"answer": [
+"fullName",
+0.842877
+]
+},
+{
+"text": "Name as per Aadhaar card",
+"kind": "",
+"n": 55,
+"answer": [
+"fullName",
+0.729295
+]
+},
+{
+"text": "Full legal name",
+"kind": "short",
+"n": 37,
+"answer": [
+"fullName",
+0.991372
+]
+},
+{
+"text": "Name and surname",
+"kind": "yesno",
+"n": 34,
+"answer": [
+"fullName",
+0.858233
+]
+},
+{
+"text": "Preferred name",
+"kind": "choice",
+"n": 38,
+"answer": [
+"preferredName",
+0.98341
+]
+},
+{
+"text": "Nickname",
+"kind": "long",
+"n": 24,
+"answer": [
+"preferredName",
+0.342801
+]
+},
+{
+"text": "What should we call you?",
+"kind": "",
+"n": 52,
+"answer": [
+"preferredName",
+0.717753
+]
+},
+{
+"text": "Known as",
+"kind": "short",
+"n": 20,
+"answer": [
+"preferredName",
+0.706627
+]
+},
+{
+"text": "Goes by",
+"kind": "yesno",
+"n": 17,
+"answer": [
+"other",
+0.570118
+]
+},
+{
+"text": "Name you like to be called",
+"kind": "choice",
+"n": 58,
+"answer": [
+"preferredName",
+0.705158
+]
+},
+{
+"text": "Preferred first name (if different)",
+"kind": "long",
+"n": 82,
+"answer": [
+"preferredName",
+0.754765
+]
+},
+{
+"text": "Email",
+"kind": "",
+"n": 14,
+"answer": [
+"email",
+0.997818
+]
+},
+{
+"text": "E-mail",
+"kind": "short",
+"n": 15,
+"answer": [
+"email",
+0.84088
+]
+},
+{
+"text": "Email address",
+"kind": "yesno",
+"n": 35,
+"answer": [
+"email",
+0.958612
+]
+},
+{
+"text": "Your email",
+"kind": "choice",
+"n": 26,
+"answer": [
+"email",
+0.955295
+]
+},
+{
+"text": "Personal email address",
+"kind": "long",
+"n": 58,
+"answer": [
+"email",
+0.918392
+]
+},
+{
+"text": "Email ID",
+"kind": "",
+"n": 19,
+"answer": [
+"email",
+0.972251
+]
+},
+{
+"text": "Confirm email",
+"kind": "short",
+"n": 35,
+"answer": [
+"email",
+0.910579
+]
+},
+{
+"text": "Contact email",
+"kind": "yesno",
+"n": 35,
+"answer": [
+"email",
+0.661498
+]
+},
+{
+"text": "Primary email",
+"kind": "choice",
+"n": 35,
+"answer": [
+"email",
+0.929295
+]
+},
+{
+"text": "Where can we email you?",
+"kind": "long",
+"n": 50,
+"answer": [
+"email",
+0.891193
+]
+},
+{
+"text": "Re-enter your email address",
+"kind": "",
+"n": 64,
+"answer": [
+"email",
+0.870134
+]
+},
+{
+"text": "Phone",
+"kind": "short",
+"n": 15,
+"answer": [
+"phone",
+0.990018
+]
+},
+{
+"text": "Phone number",
+"kind": "yesno",
+"n": 32,
+"answer": [
+"phone",
+0.996679
+]
+},
+{
+"text": "Mobile",
+"kind": "choice",
+"n": 18,
+"answer": [
+"phone",
+0.567131
+]
+},
+{
+"text": "Mobile number",
+"kind": "long",
+"n": 35,
+"answer": [
+"phone",
+0.96041
+]
+},
+{
+"text": "Contact number",
+"kind": "",
+"n": 37,
+"answer": [
+"phone",
+0.941575
+]
+},
+{
+"text": "Telephone",
+"kind": "short",
+"n": 27,
+"answer": [
+"phone",
+0.797635
+]
+},
+{
+"text": "Cell phone",
+"kind": "yesno",
+"n": 26,
+"answer": [
+"phone",
+0.829436
+]
+},
+{
+"text": "WhatsApp number",
+"kind": "choice",
+"n": 40,
+"answer": [
+"phone",
+0.721037
+]
+},
+{
+"text": "Primary phone",
+"kind": "long",
+"n": 35,
+"answer": [
+"phone",
+0.879142
+]
+},
+{
+"text": "Your phone number",
+"kind": "",
+"n": 42,
+"answer": [
+"phone",
+0.987561
+]
+},
+{
+"text": "Best number to reach you on",
+"kind": "short",
+"n": 61,
+"answer": [
+"phone",
+0.661777
+]
+},
+{
+"text": "Contact no.",
+"kind": "yesno",
+"n": 26,
+"answer": [
+"other",
+0.652305
+]
+},
+{
+"text": "Mobile no",
+"kind": "choice",
+"n": 23,
+"answer": [
+"phone",
+0.754709
+]
+},
+{
+"text": "Country code",
+"kind": "long",
+"n": 31,
+"answer": [
+"phoneCountryCode",
+0.892966
+]
+},
+{
+"text": "Phone country code",
+"kind": "",
+"n": 44,
+"answer": [
+"phoneCountryCode",
+0.945791
+]
+},
+{
+"text": "Dial code",
+"kind": "short",
+"n": 23,
+"answer": [
+"phoneCountryCode",
+0.771496
+]
+},
+{
+"text": "Country dialing code",
+"kind": "yesno",
+"n": 51,
+"answer": [
+"phoneCountryCode",
+0.926528
+]
+},
+{
+"text": "Country calling code",
+"kind": "choice",
+"n": 51,
+"answer": [
+"phoneCountryCode",
+0.889615
+]
+},
+{
+"text": "Country phone code",
+"kind": "long",
+"n": 45,
+"answer": [
+"phoneCountryCode",
+0.935466
+]
+},
+{
+"text": "ISD code",
+"kind": "",
+"n": 19,
+"answer": [
+"phoneCountryCode",
+0.613723
+]
+},
+{
+"text": "Date of birth",
+"kind": "short",
+"n": 31,
+"answer": [
+"dateOfBirth",
+0.943648
+]
+},
+{
+"text": "DOB",
+"kind": "yesno",
+"n": 9,
+"answer": [
+"other",
+0.639034
+]
+},
+{
+"text": "Birth date",
+"kind": "choice",
+"n": 26,
+"answer": [
+"dateOfBirth",
+0.925843
+]
+},
+{
+"text": "Birthday",
+"kind": "long",
+"n": 24,
+"answer": [
+"other",
+0.558236
+]
+},
+{
+"text": "Date of birth (DD/MM/YYYY)",
+"kind": "",
+"n": 50,
+"answer": [
+"dateOfBirth",
+0.653295
+]
+},
+{
+"text": "When were you born?",
+"kind": "short",
+"n": 42,
+"answer": [
+"dateOfBirth",
+0.592591
+]
+},
+{
+"text": "Your date of birth",
+"kind": "yesno",
+"n": 42,
+"answer": [
+"dateOfBirth",
+0.727452
+]
+},
+{
+"text": "Address",
+"kind": "choice",
+"n": 21,
+"answer": [
+"street",
+0.961341
+]
+},
+{
+"text": "Street address",
+"kind": "long",
+"n": 38,
+"answer": [
+"street",
+0.982002
+]
+},
+{
+"text": "Address line 1",
+"kind": "",
+"n": 34,
+"answer": [
+"street",
+0.95401
+]
+},
+{
+"text": "Home address",
+"kind": "short",
+"n": 32,
+"answer": [
+"street",
+0.781447
+]
+},
+{
+"text": "Residential address",
+"kind": "yesno",
+"n": 52,
+"answer": [
+"street",
+0.907674
+]
+},
+{
+"text": "Current address",
+"kind": "choice",
+"n": 41,
+"answer": [
+"street",
+0.932877
+]
+},
+{
+"text": "Permanent address",
+"kind": "long",
+"n": 47,
+"answer": [
+"street",
+0.746294
+]
+},
+{
+"text": "Mailing address",
+"kind": "",
+"n": 40,
+"answer": [
+"street",
+0.866146
+]
+},
+{
+"text": "Street and number",
+"kind": "short",
+"n": 43,
+"answer": [
+"street",
+0.875868
+]
+},
+{
+"text": "Postal address",
+"kind": "yesno",
+"n": 38,
+"answer": [
+"street",
+0.886572
+]
+},
+{
+"text": "House number and street",
+"kind": "choice",
+"n": 57,
+"answer": [
+"street",
+0.613024
+]
+},
+{
+"text": "What is your home address?",
+"kind": "long",
+"n": 59,
+"answer": [
+"street",
+0.841962
+]
+},
+{
+"text": "Address line 2",
+"kind": "",
+"n": 34,
+"answer": [
+"street2",
+0.877117
+]
+},
+{
+"text": "Apartment, suite, etc.",
+"kind": "short",
+"n": 49,
+"answer": [
+"street2",
+0.801156
+]
+},
+{
+"text": "Apt / Unit",
+"kind": "yesno",
+"n": 20,
+"answer": [
+"street2",
+0.6511
+]
+},
+{
+"text": "Address 2",
+"kind": "choice",
+"n": 24,
+"answer": [
+"street2",
+0.782249
+]
+},
+{
+"text": "Unit number",
+"kind": "long",
+"n": 29,
+"answer": [
+"street2",
+0.863149
+]
+},
+{
+"text": "Apartment number",
+"kind": "",
+"n": 43,
+"answer": [
+"street2",
+0.78508
+]
+},
+{
+"text": "Flat / suite (optional)",
+"kind": "short",
+"n": 49,
+"answer": [
+"street2",
+0.744171
+]
+},
+{
+"text": "City",
+"kind": "yesno",
+"n": 12,
+"answer": [
+"city",
+0.998844
+]
+},
+{
+"text": "Town",
+"kind": "choice",
+"n": 12,
+"answer": [
+"city",
+0.536626
+]
+},
+{
+"text": "City / Town",
+"kind": "long",
+"n": 23,
+"answer": [
+"city",
+0.99934
+]
+},
+{
+"text": "Current city",
+"kind": "",
+"n": 31,
+"answer": [
+"city",
+0.786118
+]
+},
+{
+"text": "Home city",
+"kind": "short",
+"n": 23,
+"answer": [
+"city",
+0.990669
+]
+},
+{
+"text": "Town or city",
+"kind": "yesno",
+"n": 28,
+"answer": [
+"city",
+0.998
+]
+},
+{
+"text": "City of residence",
+"kind": "choice",
+"n": 43,
+"answer": [
+"city",
+0.866516
+]
+},
+{
+"text": "Which city do you live in?",
+"kind": "long",
+"n": 55,
+"answer": [
+"city",
+0.7083
+]
+},
+{
+"text": "What city are you in?",
+"kind": "",
+"n": 43,
+"answer": [
+"city",
+0.847426
+]
+},
+{
+"text": "State",
+"kind": "short",
+"n": 15,
+"answer": [
+"state",
+0.999309
+]
+},
+{
+"text": "State / Province",
+"kind": "yesno",
+"n": 38,
+"answer": [
+"state",
+0.999909
+]
+},
+{
+"text": "Province",
+"kind": "choice",
+"n": 24,
+"answer": [
+"state",
+0.982875
+]
+},
+{
+"text": "Region",
+"kind": "long",
+"n": 18,
+"answer": [
+"other",
+0.682295
+]
+},
+{
+"text": "State of residence",
+"kind": "",
+"n": 45,
+"answer": [
+"state",
+0.998878
+]
+},
+{
+"text": "County / State",
+"kind": "short",
+"n": 32,
+"answer": [
+"state",
+0.830549
+]
+},
+{
+"text": "Which state are you in?",
+"kind": "yesno",
+"n": 50,
+"answer": [
+"state",
+0.70766
+]
+},
+{
+"text": "Zip",
+"kind": "choice",
+"n": 9,
+"answer": [
+"postalCode",
+0.946407
+]
+},
+{
+"text": "Zip code",
+"kind": "long",
+"n": 20,
+"answer": [
+"postalCode",
+0.995558
+]
+},
+{
+"text": "Postal code",
+"kind": "",
+"n": 28,
+"answer": [
+"postalCode",
+0.981743
+]
+},
+{
+"text": "Postcode",
+"kind": "short",
+"n": 24,
+"answer": [
+"postalCode",
+0.952772
+]
+},
+{
+"text": "PIN code",
+"kind": "yesno",
+"n": 20,
+"answer": [
+"postalCode",
+0.683451
+]
+},
+{
+"text": "ZIP / Postal code",
+"kind": "choice",
+"n": 37,
+"answer": [
+"postalCode",
+0.998958
+]
+},
+{
+"text": "Pincode",
+"kind": "long",
+"n": 21,
+"answer": [
+"postalCode",
+0.846747
+]
+},
+{
+"text": "Area pincode",
+"kind": "",
+"n": 31,
+"answer": [
+"postalCode",
+0.898587
+]
+},
+{
+"text": "Country",
+"kind": "short",
+"n": 21,
+"answer": [
+"country",
+0.992033
+]
+},
+{
+"text": "Country of residence",
+"kind": "yesno",
+"n": 52,
+"answer": [
+"country",
+0.994303
+]
+},
+{
+"text": "Country / Region",
+"kind": "choice",
+"n": 38,
+"answer": [
+"country",
+0.894116
+]
+},
+{
+"text": "Current country",
+"kind": "long",
+"n": 41,
+"answer": [
+"country",
+0.909126
+]
+},
+{
+"text": "Which country do you live in?",
+"kind": "",
+"n": 63,
+"answer": [
+"country",
+0.865334
+]
+},
+{
+"text": "Country you are based in",
+"kind": "short",
+"n": 56,
+"answer": [
+"country",
+0.909335
+]
+},
+{
+"text": "What country do you reside in?",
+"kind": "yesno",
+"n": 67,
+"answer": [
+"country",
+0.969882
+]
+},
+{
+"text": "Nationality",
+"kind": "choice",
+"n": 33,
+"answer": [
+"nationality",
+0.908512
+]
+},
+{
+"text": "Citizenship",
+"kind": "long",
+"n": 33,
+"answer": [
+"nationality",
+0.997093
+]
+},
+{
+"text": "Country of citizenship",
+"kind": "",
+"n": 57,
+"answer": [
+"nationality",
+0.99099
+]
+},
+{
+"text": "What is your nationality?",
+"kind": "short",
+"n": 60,
+"answer": [
+"nationality",
+0.735881
+]
+},
+{
+"text": "Citizen of",
+"kind": "yesno",
+"n": 26,
+"answer": [
+"nationality",
+0.915871
+]
+},
+{
+"text": "Which country are you a citizen of?",
+"kind": "choice",
+"n": 79,
+"answer": [
+"nationality",
+0.868104
+]
+},
+{
+"text": "Of which countries are you a citizen?",
+"kind": "long",
+"n": 85,
+"answer": [
+"nationality",
+0.796503
+]
+},
+{
+"text": "Location",
+"kind": "",
+"n": 23,
+"answer": [
+"location",
+0.977818
+]
+},
+{
+"text": "Current location",
+"kind": "short",
+"n": 44,
+"answer": [
+"location",
+0.986892
+]
+},
+{
+"text": "Location (city)",
+"kind": "yesno",
+"n": 35,
+"answer": [
+"location",
+0.995912
+]
+},
+{
+"text": "Where do you live?",
+"kind": "choice",
+"n": 39,
+"answer": [
+"location",
+0.911501
+]
+},
+{
+"text": "Where are you based right now?",
+"kind": "long",
+"n": 66,
+"answer": [
+"location",
+0.876909
+]
+},
+{
+"text": "City and country",
+"kind": "",
+"n": 39,
+"answer": [
+"location",
+0.787869
+]
+},
+{
+"text": "Your location",
+"kind": "short",
+"n": 35,
+"answer": [
+"location",
+0.916956
+]
+},
+{
+"text": "Where are you living at the moment?",
+"kind": "yesno",
+"n": 77,
+"answer": [
+"location",
+0.74752
+]
+},
+{
+"text": "Tell us where you are located",
+"kind": "choice",
+"n": 66,
+"answer": [
+"location",
+0.93862
+]
+},
+{
+"text": "Present location",
+"kind": "long",
+"n": 44,
+"answer": [
+"location",
+0.821316
+]
+},
+{
+"text": "Which city and country are you in?",
+"kind": "",
+"n": 74,
+"answer": [
+"location",
+0.844938
+]
+},
+{
+"text": "LinkedIn",
+"kind": "short",
+"n": 23,
+"answer": [
+"linkedin",
+0.999305
+]
+},
+{
+"text": "LinkedIn URL",
+"kind": "yesno",
+"n": 31,
+"answer": [
+"linkedin",
+0.998673
+]
+},
+{
+"text": "LinkedIn profile",
+"kind": "choice",
+"n": 43,
+"answer": [
+"linkedin",
+0.999458
+]
+},
+{
+"text": "Link to your LinkedIn",
+"kind": "long",
+"n": 44,
+"answer": [
+"linkedin",
+0.947645
+]
+},
+{
+"text": "LinkedIn profile URL",
+"kind": "",
+"n": 50,
+"answer": [
+"linkedin",
+0.999709
+]
+},
+{
+"text": "Your LinkedIn page",
+"kind": "short",
+"n": 45,
+"answer": [
+"linkedin",
+0.957838
+]
+},
+{
+"text": "GitHub",
+"kind": "yesno",
+"n": 17,
+"answer": [
+"github",
+0.998423
+]
+},
+{
+"text": "GitHub URL",
+"kind": "choice",
+"n": 25,
+"answer": [
+"github",
+0.990962
+]
+},
+{
+"text": "GitHub profile",
+"kind": "long",
+"n": 37,
+"answer": [
+"github",
+0.996627
+]
+},
+{
+"text": "GitHub username",
+"kind": "",
+"n": 39,
+"answer": [
+"github",
+0.923329
+]
+},
+{
+"text": "Link to your GitHub",
+"kind": "short",
+"n": 44,
+"answer": [
+"github",
+0.81052
+]
+},
+{
+"text": "Git profile",
+"kind": "yesno",
+"n": 29,
+"answer": [
+"github",
+0.912362
+]
+},
+{
+"text": "Portfolio",
+"kind": "choice",
+"n": 27,
+"answer": [
+"portfolio",
+0.996284
+]
+},
+{
+"text": "Portfolio URL",
+"kind": "long",
+"n": 35,
+"answer": [
+"portfolio",
+0.998968
+]
+},
+{
+"text": "Website",
+"kind": "",
+"n": 20,
+"answer": [
+"portfolio",
+0.964841
+]
+},
+{
+"text": "Personal website",
+"kind": "short",
+"n": 44,
+"answer": [
+"portfolio",
+0.96083
+]
+},
+{
+"text": "Personal site",
+"kind": "yesno",
+"n": 35,
+"answer": [
+"portfolio",
+0.708856
+]
+},
+{
+"text": "Link to your portfolio",
+"kind": "choice",
+"n": 54,
+"answer": [
+"portfolio",
+0.999182
+]
+},
+{
+"text": "Blog",
+"kind": "long",
+"n": 12,
+"answer": [
+"other",
+0.768383
+]
+},
+{
+"text": "Other links",
+"kind": "",
+"n": 28,
+"answer": [
+"portfolio",
+0.92662
+]
+},
+{
+"text": "Your website",
+"kind": "short",
+"n": 32,
+"answer": [
+"portfolio",
+0.911074
+]
+},
+{
+"text": "Online portfolio",
+"kind": "yesno",
+"n": 44,
+"answer": [
+"portfolio",
+0.982194
+]
+},
+{
+"text": "Behance / Dribbble link",
+"kind": "choice",
+"n": 55,
+"answer": [
+"portfolio",
+0.676079
+]
+},
+{
+"text": "Link to your work samples",
+"kind": "long",
+"n": 59,
+"answer": [
+"portfolio",
+0.701995
+]
+},
+{
+"text": "Twitter",
+"kind": "",
+"n": 20,
+"answer": [
+"twitter",
+0.986031
+]
+},
+{
+"text": "X (Twitter)",
+"kind": "short",
+"n": 24,
+"answer": [
+"twitter",
+0.965479
+]
+},
+{
+"text": "Twitter handle",
+"kind": "yesno",
+"n": 38,
+"answer": [
+"twitter",
+0.996196
+]
+},
+{
+"text": "X handle",
+"kind": "choice",
+"n": 21,
+"answer": [
+"twitter",
+0.661894
+]
+},
+{
+"text": "Twitter URL",
+"kind": "long",
+"n": 29,
+"answer": [
+"twitter",
+0.967434
+]
+},
+{
+"text": "X profile link",
+"kind": "",
+"n": 34,
+"answer": [
+"twitter",
+0.647181
+]
+},
+{
+"text": "Current title",
+"kind": "short",
+"n": 35,
+"answer": [
+"currentTitle",
+0.985153
+]
+},
+{
+"text": "Job title",
+"kind": "yesno",
+"n": 23,
+"answer": [
+"currentTitle",
+0.994481
+]
+},
+{
+"text": "Current role",
+"kind": "choice",
+"n": 32,
+"answer": [
+"currentTitle",
+0.642153
+]
+},
+{
+"text": "Current position",
+"kind": "long",
+"n": 44,
+"answer": [
+"currentTitle",
+0.810703
+]
+},
+{
+"text": "Designation",
+"kind": "",
+"n": 32,
+"answer": [
+"other",
+0.742419
+]
+},
+{
+"text": "Current designation",
+"kind": "short",
+"n": 53,
+"answer": [
+"currentTitle",
+0.555266
+]
+},
+{
+"text": "What is your current role?",
+"kind": "yesno",
+"n": 59,
+"answer": [
+"currentTitle",
+0.573934
+]
+},
+{
+"text": "Present job title",
+"kind": "choice",
+"n": 43,
+"answer": [
+"currentTitle",
+0.95619
+]
+},
+{
+"text": "Most recent position",
+"kind": "long",
+"n": 52,
+"answer": [
+"currentTitle",
+0.878361
+]
+},
+{
+"text": "Your current job",
+"kind": "",
+"n": 39,
+"answer": [
+"currentTitle",
+0.793557
+]
+},
+{
+"text": "Current company",
+"kind": "short",
+"n": 41,
+"answer": [
+"currentCompany",
+0.987263
+]
+},
+{
+"text": "Current employer",
+"kind": "yesno",
+"n": 44,
+"answer": [
+"currentCompany",
+0.978301
+]
+},
+{
+"text": "Company",
+"kind": "choice",
+"n": 21,
+"answer": [
+"currentCompany",
+0.866178
+]
+},
+{
+"text": "Employer",
+"kind": "long",
+"n": 24,
+"answer": [
+"currentCompany",
+0.931194
+]
+},
+{
+"text": "Company name",
+"kind": "",
+"n": 31,
+"answer": [
+"currentCompany",
+0.970234
+]
+},
+{
+"text": "Organisation",
+"kind": "short",
+"n": 36,
+"answer": [
+"currentCompany",
+0.559546
+]
+},
+{
+"text": "Present employer",
+"kind": "yesno",
+"n": 44,
+"answer": [
+"currentCompany",
+0.743129
+]
+},
+{
+"text": "Where do you work now?",
+"kind": "choice",
+"n": 47,
+"answer": [
+"currentCompany",
+0.656515
+]
+},
+{
+"text": "Name of current organization",
+"kind": "long",
+"n": 72,
+"answer": [
+"currentCompany",
+0.735453
+]
+},
+{
+"text": "Who do you work for currently?",
+"kind": "",
+"n": 66,
+"answer": [
+"currentCompany",
+0.707721
+]
+},
+{
+"text": "Latest company",
+"kind": "short",
+"n": 38,
+"answer": [
+"currentCompany",
+0.87189
+]
+},
+{
+"text": "Years of experience",
+"kind": "yesno",
+"n": 49,
+"answer": [
+"yearsExperience",
+0.881454
+]
+},
+{
+"text": "Total experience",
+"kind": "choice",
+"n": 44,
+"answer": [
+"yearsExperience",
+0.987078
+]
+},
+{
+"text": "Total years of experience",
+"kind": "long",
+"n": 63,
+"answer": [
+"yearsExperience",
+0.996678
+]
+},
+{
+"text": "How many years of experience do you have?",
+"kind": "",
+"n": 91,
+"answer": [
+"yearsExperience",
+0.644137
+]
+},
+{
+"text": "Total work experience (in years)",
+"kind": "short",
+"n": 74,
+"answer": [
+"yearsExperience",
+0.990515
+]
+},
+{
+"text": "Overall experience",
+"kind": "yesno",
+"n": 50,
+"answer": [
+"yearsExperience",
+0.63326
+]
+},
+{
+"text": "Experience (years)",
+"kind": "choice",
+"n": 44,
+"answer": [
+"yearsExperience",
+0.907255
+]
+},
+{
+"text": "How many years of work experience do you have in total?",
+"kind": "long",
+"n": 122,
+"answer": [
+"yearsExperience",
+0.881638
+]
+},
+{
+"text": "Years of professional experience",
+"kind": "",
+"n": 83,
+"answer": [
+"yearsExperience",
+0.877863
+]
+},
+{
+"text": "How long have you been working professionally?",
+"kind": "short",
+"n": 110,
+"answer": [
+"yearsExperience",
+0.505157
+]
+},
+{
+"text": "Total experience in years and months",
+"kind": "yesno",
+"n": 88,
+"answer": [
+"yearsExperience",
+0.949652
+]
+},
+{
+"text": "Current salary",
+"kind": "choice",
+"n": 38,
+"answer": [
+"currentSalary",
+0.990987
+]
+},
+{
+"text": "Current CTC",
+"kind": "long",
+"n": 29,
+"answer": [
+"currentSalary",
+0.993702
+]
+},
+{
+"text": "Present salary",
+"kind": "",
+"n": 37,
+"answer": [
+"currentSalary",
+0.897702
+]
+},
+{
+"text": "Current annual CTC (LPA)",
+"kind": "short",
+"n": 54,
+"answer": [
+"currentSalary",
+0.978504
+]
+},
+{
+"text": "Current compensation",
+"kind": "yesno",
+"n": 56,
+"answer": [
+"currentSalary",
+0.947228
+]
+},
+{
+"text": "Current pay",
+"kind": "choice",
+"n": 29,
+"answer": [
+"currentSalary",
+0.498311
+]
+},
+{
+"text": "What do you currently earn?",
+"kind": "long",
+"n": 62,
+"answer": [
+"other",
+0.428533
+]
+},
+{
+"text": "Your present CTC",
+"kind": "",
+"n": 39,
+"answer": [
+"currentSalary",
+0.855534
+]
+},
+{
+"text": "Last drawn salary",
+"kind": "short",
+"n": 43,
+"answer": [
+"currentSalary",
+0.74678
+]
+},
+{
+"text": "What is your current package?",
+"kind": "yesno",
+"n": 68,
+"answer": [
+"currentSalary",
+0.492744
+]
+},
+{
+"text": "Expected salary",
+"kind": "choice",
+"n": 41,
+"answer": [
+"expectedSalary",
+0.999873
+]
+},
+{
+"text": "Salary expectations",
+"kind": "long",
+"n": 53,
+"answer": [
+"expectedSalary",
+0.999386
+]
+},
+{
+"text": "Expected CTC",
+"kind": "",
+"n": 31,
+"answer": [
+"expectedSalary",
+0.999415
+]
+},
+{
+"text": "Desired salary",
+"kind": "short",
+"n": 38,
+"answer": [
+"expectedSalary",
+0.99901
+]
+},
+{
+"text": "Expected compensation",
+"kind": "yesno",
+"n": 59,
+"answer": [
+"expectedSalary",
+0.999178
+]
+},
+{
+"text": "Desired pay",
+"kind": "choice",
+"n": 29,
+"answer": [
+"expectedSalary",
+0.711402
+]
+},
+{
+"text": "Salary requirement",
+"kind": "long",
+"n": 50,
+"answer": [
+"expectedSalary",
+0.864282
+]
+},
+{
+"text": "What pay are you looking for?",
+"kind": "",
+"n": 63,
+"answer": [
+"expectedSalary",
+0.858782
+]
+},
+{
+"text": "Expected package",
+"kind": "short",
+"n": 44,
+"answer": [
+"expectedSalary",
+0.978051
+]
+},
+{
+"text": "How much would you like to earn?",
+"kind": "yesno",
+"n": 69,
+"answer": [
+"expectedSalary",
+0.519015
+]
+},
+{
+"text": "What salary do you want?",
+"kind": "choice",
+"n": 53,
+"answer": [
+"expectedSalary",
+0.838921
+]
+},
+{
+"text": "Target compensation",
+"kind": "long",
+"n": 53,
+"answer": [
+"expectedSalary",
+0.758471
+]
+},
+{
+"text": "Expected annual CTC in lakhs",
+"kind": "",
+"n": 67,
+"answer": [
+"expectedSalary",
+0.992945
+]
+},
+{
+"text": "What are you hoping to be paid?",
+"kind": "short",
+"n": 66,
+"answer": [
+"expectedSalary",
+0.817054
+]
+},
+{
+"text": "Rate expectations",
+"kind": "yesno",
+"n": 47,
+"answer": [
+"expectedSalary",
+0.819987
+]
+},
+{
+"text": "Available start date",
+"kind": "choice",
+"n": 52,
+"answer": [
+"availableStartDate",
+0.9958
+]
+},
+{
+"text": "Start date",
+"kind": "long",
+"n": 26,
+"answer": [
+"availableStartDate",
+0.993703
+]
+},
+{
+"text": "Earliest start date",
+"kind": "",
+"n": 48,
+"answer": [
+"availableStartDate",
+0.987617
+]
+},
+{
+"text": "When can you start?",
+"kind": "short",
+"n": 42,
+"answer": [
+"availableStartDate",
+0.996353
+]
+},
+{
+"text": "Date available",
+"kind": "yesno",
+"n": 38,
+"answer": [
+"availableStartDate",
+0.865384
+]
+},
+{
+"text": "Joining date",
+"kind": "choice",
+"n": 32,
+"answer": [
+"availableStartDate",
+0.889251
+]
+},
+{
+"text": "How soon could you begin?",
+"kind": "long",
+"n": 56,
+"answer": [
+"availableStartDate",
+0.577575
+]
+},
+{
+"text": "When could you join?",
+"kind": "",
+"n": 44,
+"answer": [
+"availableStartDate",
+0.943747
+]
+},
+{
+"text": "Date of joining",
+"kind": "short",
+"n": 37,
+"answer": [
+"availableStartDate",
+0.847658
+]
+},
+{
+"text": "Availability date",
+"kind": "yesno",
+"n": 47,
+"answer": [
+"availableStartDate",
+0.837737
+]
+},
+{
+"text": "Earliest date you can begin work",
+"kind": "choice",
+"n": 76,
+"answer": [
+"availableStartDate",
+0.817051
+]
+},
+{
+"text": "When are you free to start?",
+"kind": "long",
+"n": 58,
+"answer": [
+"availableStartDate",
+0.883801
+]
+},
+{
+"text": "Notice period",
+"kind": "",
+"n": 34,
+"answer": [
+"noticePeriod",
+0.999735
+]
+},
+{
+"text": "Notice period (days)",
+"kind": "short",
+"n": 46,
+"answer": [
+"noticePeriod",
+0.99157
+]
+},
+{
+"text": "How long is your notice period?",
+"kind": "yesno",
+"n": 70,
+"answer": [
+"noticePeriod",
+0.997893
+]
+},
+{
+"text": "Notice required",
+"kind": "choice",
+"n": 41,
+"answer": [
+"noticePeriod",
+0.90581
+]
+},
+{
+"text": "What notice do you need to give?",
+"kind": "long",
+"n": 69,
+"answer": [
+"noticePeriod",
+0.900772
+]
+},
+{
+"text": "Are you serving a notice period? How long?",
+"kind": "",
+"n": 91,
+"answer": [
+"noticePeriod",
+0.989948
+]
+},
+{
+"text": "Current notice period",
+"kind": "short",
+"n": 55,
+"answer": [
+"noticePeriod",
+0.997691
+]
+},
+{
+"text": "How much notice must you give your employer?",
+"kind": "yesno",
+"n": 97,
+"answer": [
+"noticePeriod",
+0.783832
+]
+},
+{
+"text": "Work mode",
+"kind": "choice",
+"n": 23,
+"answer": [
+"workMode",
+0.739869
+]
+},
+{
+"text": "Preferred work mode",
+"kind": "long",
+"n": 49,
+"answer": [
+"workMode",
+0.924579
+]
+},
+{
+"text": "Remote / Hybrid / On-site",
+"kind": "",
+"n": 49,
+"answer": [
+"workMode",
+0.814661
+]
+},
+{
+"text": "Work arrangement preference",
+"kind": "short",
+"n": 73,
+"answer": [
+"workMode",
+0.893128
+]
+},
+{
+"text": "Do you prefer remote, hybrid or on-site?",
+"kind": "yesno",
+"n": 85,
+"answer": [
+"workMode",
+0.769558
+]
+},
+{
+"text": "Preferred working arrangement",
+"kind": "choice",
+"n": 79,
+"answer": [
+"workMode",
+0.560198
+]
+},
+{
+"text": "Workplace type preference",
+"kind": "long",
+"n": 66,
+"answer": [
+"workMode",
+0.561004
+]
+},
+{
+"text": "What is your remote work preference?",
+"kind": "",
+"n": 84,
+"answer": [
+"workMode",
+0.873142
+]
+},
+{
+"text": "Are you legally authorized to work in this country?",
+"kind": "short",
+"n": 118,
+"answer": [
+"authorizedToWork",
+0.999977
+]
+},
+{
+"text": "Work authorization",
+"kind": "yesno",
+"n": 50,
+"answer": [
+"authorizedToWork",
+0.979346
+]
+},
+{
+"text": "Right to work",
+"kind": "choice",
+"n": 31,
+"answer": [
+"authorizedToWork",
+0.952698
+]
+},
+{
+"text": "Can you lawfully take up employment in this country?",
+"kind": "long",
+"n": 121,
+"answer": [
+"authorizedToWork",
+0.70249
+]
+},
+{
+"text": "Are you allowed to work here?",
+"kind": "",
+"n": 62,
+"answer": [
+"authorizedToWork",
+0.829782
+]
+},
+{
+"text": "Do you have the right to work in India?",
+"kind": "short",
+"n": 81,
+"answer": [
+"authorizedToWork",
+0.657551
+]
+},
+{
+"text": "Do you have a valid work permit for this location?",
+"kind": "yesno",
+"n": 112,
+"answer": [
+"other",
+0.595734
+]
+},
+{
+"text": "Are you eligible to work in the country of employment?",
+"kind": "choice",
+"n": 123,
+"answer": [
+"authorizedToWork",
+0.993919
+]
+},
+{
+"text": "Can you legally work in the location of this job?",
+"kind": "long",
+"n": 107,
+"answer": [
+"authorizedToWork",
+0.997315
+]
+},
+{
+"text": "Employment eligibility",
+"kind": "",
+"n": 61,
+"answer": [
+"authorizedToWork",
+0.851734
+]
+},
+{
+"text": "Are you permitted to work in this country?",
+"kind": "short",
+"n": 95,
+"answer": [
+"authorizedToWork",
+0.943256
+]
+},
+{
+"text": "Do you require sponsorship?",
+"kind": "yesno",
+"n": 66,
+"answer": [
+"requireSponsorship",
+0.996482
+]
+},
+{
+"text": "Will you need visa sponsorship?",
+"kind": "choice",
+"n": 74,
+"answer": [
+"requireSponsorship",
+0.997758
+]
+},
+{
+"text": "Do you need sponsorship to work here?",
+"kind": "long",
+"n": 84,
+"answer": [
+"requireSponsorship",
+0.911106
+]
+},
+{
+"text": "Visa sponsorship required?",
+"kind": "",
+"n": 66,
+"answer": [
+"requireSponsorship",
+0.997891
+]
+},
+{
+"text": "Will the company need to sponsor your visa?",
+"kind": "short",
+"n": 98,
+"answer": [
+"requireSponsorship",
+0.997426
+]
+},
+{
+"text": "Sponsorship needed",
+"kind": "yesno",
+"n": 50,
+"answer": [
+"requireSponsorship",
+0.88656
+]
+},
+{
+"text": "Do you need an employer to sponsor your work visa?",
+"kind": "choice",
+"n": 108,
+"answer": [
+"requireSponsorship",
+0.976868
+]
+},
+{
+"text": "Would we have to sponsor a work permit for you?",
+"kind": "long",
+"n": 101,
+"answer": [
+"requireSponsorship",
+0.681698
+]
+},
+{
+"text": "Do you currently need, or will you ever need, a sponsored visa?",
+"kind": "",
+"n": 118,
+"answer": [
+"requireSponsorship",
+0.872103
+]
+},
+{
+"text": "Are you authorized to work without sponsorship?",
+"kind": "short",
+"n": 113,
+"answer": [
+"authorizedWithoutSponsorship",
+0.999344
+]
+},
+{
+"text": "Are you authorized to work in the US without sponsorship?",
+"kind": "yesno",
+"n": 131,
+"answer": [
+"authorizedWithoutSponsorship",
+0.995854
+]
+},
+{
+"text": "Can you work in this country without visa sponsorship?",
+"kind": "choice",
+"n": 127,
+"answer": [
+"authorizedWithoutSponsorship",
+0.948828
+]
+},
+{
+"text": "Are you legally authorized to work without employer sponsorship now and in the future?",
+"kind": "long",
+"n": 201,
+"answer": [
+"authorizedWithoutSponsorship",
+0.96856
+]
+},
+{
+"text": "Do you have the right to work without requiring sponsorship?",
+"kind": "",
+"n": 140,
+"answer": [
+"authorizedWithoutSponsorship",
+0.982684
+]
+},
+{
+"text": "Are you able to work here without the need for a sponsored visa?",
+"kind": "short",
+"n": 140,
+"answer": [
+"authorizedWithoutSponsorship",
+0.844492
+]
+},
+{
+"text": "Can you work for us without needing sponsorship?",
+"kind": "yesno",
+"n": 113,
+"answer": [
+"authorizedWithoutSponsorship",
+0.970004
+]
+},
+{
+"text": "Are you eligible to work in the UK without company sponsorship?",
+"kind": "choice",
+"n": 146,
+"answer": [
+"authorizedWithoutSponsorship",
+0.963572
+]
+},
+{
+"text": "I am authorized to work and do not require sponsorship",
+"kind": "long",
+"n": 127,
+"answer": [
+"authorizedWithoutSponsorship",
+0.768638
+]
+},
+{
+"text": "Do you have unrestricted work authorization, with no sponsorship needed?",
+"kind": "",
+"n": 172,
+"answer": [
+"authorizedWithoutSponsorship",
+0.706245
+]
+},
+{
+"text": "Will you be able to work in the United States without sponsorship now or in the future?",
+"kind": "short",
+"n": 181,
+"answer": [
+"authorizedWithoutSponsorship",
+0.873678
+]
+},
+{
+"text": "Can you legally work in Canada without us sponsoring you?",
+"kind": "yesno",
+"n": 122,
+"answer": [
+"authorizedWithoutSponsorship",
+0.978151
+]
+},
+{
+"text": "Are you willing to relocate?",
+"kind": "choice",
+"n": 65,
+"answer": [
+"willingToRelocate",
+0.962981
+]
+},
+{
+"text": "Willing to relocate",
+"kind": "long",
+"n": 49,
+"answer": [
+"willingToRelocate",
+0.989531
+]
+},
+{
+"text": "Open to relocation?",
+"kind": "",
+"n": 45,
+"answer": [
+"willingToRelocate",
+0.998911
+]
+},
+{
+"text": "Would you relocate for this role?",
+"kind": "short",
+"n": 76,
+"answer": [
+"willingToRelocate",
+0.914102
+]
+},
+{
+"text": "Relocation",
+"kind": "yesno",
+"n": 30,
+"answer": [
+"willingToRelocate",
+0.968846
+]
+},
+{
+"text": "Can you relocate?",
+"kind": "choice",
+"n": 40,
+"answer": [
+"willingToRelocate",
+0.940499
+]
+},
+{
+"text": "Would you consider moving for this job?",
+"kind": "long",
+"n": 90,
+"answer": [
+"willingToRelocate",
+0.631592
+]
+},
+{
+"text": "Are you prepared to relocate?",
+"kind": "",
+"n": 66,
+"answer": [
+"willingToRelocate",
+0.845741
+]
+},
+{
+"text": "Are you over 18?",
+"kind": "short",
+"n": 33,
+"answer": [
+"over18",
+0.965406
+]
+},
+{
+"text": "Are you 18 or older?",
+"kind": "yesno",
+"n": 41,
+"answer": [
+"over18",
+0.913479
+]
+},
+{
+"text": "Are you at least 18?",
+"kind": "choice",
+"n": 41,
+"answer": [
+"over18",
+0.833139
+]
+},
+{
+"text": "Are you of legal working age (18+)?",
+"kind": "long",
+"n": 69,
+"answer": [
+"over18",
+0.888921
+]
+},
+{
+"text": "I am 18 years of age or older",
+"kind": "",
+"n": 59,
+"answer": [
+"over18",
+0.908029
+]
+},
+{
+"text": "Do you confirm you are over the age of eighteen?",
+"kind": "short",
+"n": 98,
+"answer": [
+"over18",
+0.578656
+]
+},
+{
+"text": "Pronouns",
+"kind": "yesno",
+"n": 24,
+"answer": [
+"pronouns",
+0.999986
+]
+},
+{
+"text": "Preferred pronouns",
+"kind": "choice",
+"n": 49,
+"answer": [
+"pronouns",
+0.998973
+]
+},
+{
+"text": "Your pronouns",
+"kind": "long",
+"n": 35,
+"answer": [
+"pronouns",
+0.999935
+]
+},
+{
+"text": "What pronouns do you use?",
+"kind": "",
+"n": 55,
+"answer": [
+"pronouns",
+0.973184
+]
+},
+{
+"text": "How should we refer to you (pronouns)?",
+"kind": "short",
+"n": 81,
+"answer": [
+"pronouns",
+0.989221
+]
+},
+{
+"text": "Gender",
+"kind": "yesno",
+"n": 18,
+"answer": [
+"gender",
+0.99971
+]
+},
+{
+"text": "Sex",
+"kind": "choice",
+"n": 9,
+"answer": [
+"gender",
+0.87974
+]
+},
+{
+"text": "What is your gender?",
+"kind": "long",
+"n": 45,
+"answer": [
+"gender",
+0.982922
+]
+},
+{
+"text": "Gender identity",
+"kind": "",
+"n": 40,
+"answer": [
+"gender",
+0.999897
+]
+},
+{
+"text": "Please select your gender",
+"kind": "short",
+"n": 63,
+"answer": [
+"gender",
+0.966768
+]
+},
+{
+"text": "Are you Hispanic or Latino?",
+"kind": "yesno",
+"n": 62,
+"answer": [
+"hispanic",
+0.980135
+]
+},
+{
+"text": "Hispanic / Latino",
+"kind": "choice",
+"n": 41,
+"answer": [
+"hispanic",
+0.994831
+]
+},
+{
+"text": "Hispanic or Latino ethnicity",
+"kind": "long",
+"n": 71,
+"answer": [
+"hispanic",
+0.997026
+]
+},
+{
+"text": "Are you Hispanic/Latino?",
+"kind": "",
+"n": 56,
+"answer": [
+"hispanic",
+0.989211
+]
+},
+{
+"text": "Are you of Hispanic or Latino origin?",
+"kind": "short",
+"n": 83,
+"answer": [
+"hispanic",
+0.869109
+]
+},
+{
+"text": "Do you identify as Hispanic or Latina?",
+"kind": "yesno",
+"n": 87,
+"answer": [
+"hispanic",
+0.986178
+]
+},
+{
+"text": "HispanicEthnicity",
+"kind": "choice",
+"n": 49,
+"answer": [
+"hispanic",
+0.990034
+]
+},
+{
+"text": "Race",
+"kind": "long",
+"n": 12,
+"answer": [
+"race",
+0.999743
+]
+},
+{
+"text": "Ethnicity",
+"kind": "",
+"n": 26,
+"answer": [
+"race",
+0.858821
+]
+},
+{
+"text": "Race / Ethnicity",
+"kind": "short",
+"n": 38,
+"answer": [
+"race",
+0.999895
+]
+},
+{
+"text": "Ethnic background",
+"kind": "yesno",
+"n": 47,
+"answer": [
+"race",
+0.953732
+]
+},
+{
+"text": "What is your race?",
+"kind": "choice",
+"n": 39,
+"answer": [
+"race",
+0.953019
+]
+},
+{
+"text": "Ethnic origin",
+"kind": "long",
+"n": 35,
+"answer": [
+"race",
+0.855756
+]
+},
+{
+"text": "Please identify your race",
+"kind": "",
+"n": 62,
+"answer": [
+"race",
+0.952589
+]
+},
+{
+"text": "Veteran status",
+"kind": "short",
+"n": 38,
+"answer": [
+"veteran",
+0.9994
+]
+},
+{
+"text": "Are you a veteran?",
+"kind": "yesno",
+"n": 40,
+"answer": [
+"veteran",
+0.976711
+]
+},
+{
+"text": "Protected veteran status",
+"kind": "choice",
+"n": 64,
+"answer": [
+"veteran",
+0.999047
+]
+},
+{
+"text": "Have you served in the armed forces?",
+"kind": "long",
+"n": 80,
+"answer": [
+"veteran",
+0.73919
+]
+},
+{
+"text": "Military status",
+"kind": "",
+"n": 40,
+"answer": [
+"veteran",
+0.995699
+]
+},
+{
+"text": "Disability status",
+"kind": "short",
+"n": 47,
+"answer": [
+"disability",
+0.99933
+]
+},
+{
+"text": "Do you have a disability?",
+"kind": "yesno",
+"n": 57,
+"answer": [
+"disability",
+0.997552
+]
+},
+{
+"text": "Disability",
+"kind": "choice",
+"n": 30,
+"answer": [
+"disability",
+0.999958
+]
+},
+{
+"text": "Voluntary self-identification of disability",
+"kind": "long",
+"n": 113,
+"answer": [
+"disability",
+0.989629
+]
+},
+{
+"text": "Do you consider yourself to have a disability?",
+"kind": "",
+"n": 104,
+"answer": [
+"disability",
+0.996788
+]
+},
+{
+"text": "School",
+"kind": "short",
+"n": 18,
+"answer": [
+"school",
+0.745576
+]
+},
+{
+"text": "University",
+"kind": "yesno",
+"n": 30,
+"answer": [
+"school",
+0.9742
+]
+},
+{
+"text": "College",
+"kind": "choice",
+"n": 21,
+"answer": [
+"school",
+0.693828
+]
+},
+{
+"text": "Institution",
+"kind": "long",
+"n": 33,
+"answer": [
+"school",
+0.518402
+]
+},
+{
+"text": "School name",
+"kind": "",
+"n": 28,
+"answer": [
+"school",
+0.866655
+]
+},
+{
+"text": "Name of university",
+"kind": "short",
+"n": 46,
+"answer": [
+"school",
+0.960346
+]
+},
+{
+"text": "College / University",
+"kind": "yesno",
+"n": 50,
+"answer": [
+"school",
+0.99615
+]
+},
+{
+"text": "Which university did you attend?",
+"kind": "choice",
+"n": 77,
+"answer": [
+"school",
+0.995296
+]
+},
+{
+"text": "Institute name",
+"kind": "long",
+"n": 38,
+"answer": [
+"school",
+0.442508
+]
+},
+{
+"text": "Where did you study?",
+"kind": "",
+"n": 44,
+"answer": [
+"school",
+0.616147
+]
+},
+{
+"text": "Last institution attended",
+"kind": "short",
+"n": 67,
+"answer": [
+"school",
+0.879676
+]
+},
+{
+"text": "Degree",
+"kind": "yesno",
+"n": 18,
+"answer": [
+"degree",
+0.978762
+]
+},
+{
+"text": "Highest qualification",
+"kind": "choice",
+"n": 59,
+"answer": [
+"degree",
+0.956183
+]
+},
+{
+"text": "Highest degree",
+"kind": "long",
+"n": 38,
+"answer": [
+"degree",
+0.995961
+]
+},
+{
+"text": "Education level",
+"kind": "",
+"n": 40,
+"answer": [
+"degree",
+0.995626
+]
+},
+{
+"text": "Qualification",
+"kind": "short",
+"n": 39,
+"answer": [
+"degree",
+0.699204
+]
+},
+{
+"text": "Level of education",
+"kind": "yesno",
+"n": 46,
+"answer": [
+"degree",
+0.98761
+]
+},
+{
+"text": "What degree do you hold?",
+"kind": "choice",
+"n": 53,
+"answer": [
+"degree",
+0.875793
+]
+},
+{
+"text": "Highest education completed",
+"kind": "long",
+"n": 73,
+"answer": [
+"degree",
+0.979301
+]
+},
+{
+"text": "Degree obtained",
+"kind": "",
+"n": 40,
+"answer": [
+"degree",
+0.813247
+]
+},
+{
+"text": "What is your highest qualification?",
+"kind": "short",
+"n": 86,
+"answer": [
+"degree",
+0.948258
+]
+},
+{
+"text": "Field of study",
+"kind": "yesno",
+"n": 34,
+"answer": [
+"fieldOfStudy",
+0.779721
+]
+},
+{
+"text": "Major",
+"kind": "choice",
+"n": 15,
+"answer": [
+"fieldOfStudy",
+0.990392
+]
+},
+{
+"text": "Discipline",
+"kind": "long",
+"n": 30,
+"answer": [
+"fieldOfStudy",
+0.639908
+]
+},
+{
+"text": "Course of study",
+"kind": "",
+"n": 36,
+"answer": [
+"fieldOfStudy",
+0.892846
+]
+},
+{
+"text": "Specialization",
+"kind": "short",
+"n": 42,
+"answer": [
+"fieldOfStudy",
+0.678263
+]
+},
+{
+"text": "Branch",
+"kind": "yesno",
+"n": 18,
+"answer": [
+"fieldOfStudy",
+0.465584
+]
+},
+{
+"text": "Subject studied",
+"kind": "choice",
+"n": 41,
+"answer": [
+"fieldOfStudy",
+0.724146
+]
+},
+{
+"text": "What did you major in?",
+"kind": "long",
+"n": 47,
+"answer": [
+"fieldOfStudy",
+0.787815
+]
+},
+{
+"text": "What did you study?",
+"kind": "",
+"n": 41,
+"answer": [
+"fieldOfStudy",
+0.89349
+]
+},
+{
+"text": "Stream",
+"kind": "short",
+"n": 18,
+"answer": [
+"fieldOfStudy",
+0.673722
+]
+},
+{
+"text": "Graduation date",
+"kind": "yesno",
+"n": 41,
+"answer": [
+"graduationDate",
+0.979653
+]
+},
+{
+"text": "Graduation year",
+"kind": "choice",
+"n": 41,
+"answer": [
+"graduationDate",
+0.999292
+]
+},
+{
+"text": "Year of passing",
+"kind": "long",
+"n": 37,
+"answer": [
+"graduationDate",
+0.670317
+]
+},
+{
+"text": "Year of graduation",
+"kind": "",
+"n": 45,
+"answer": [
+"graduationDate",
+0.998923
+]
+},
+{
+"text": "Expected graduation date",
+"kind": "short",
+"n": 64,
+"answer": [
+"graduationDate",
+0.984128
+]
+},
+{
+"text": "Year of completion",
+"kind": "yesno",
+"n": 46,
+"answer": [
+"graduationDate",
+0.933338
+]
+},
+{
+"text": "When did you graduate?",
+"kind": "choice",
+"n": 51,
+"answer": [
+"graduationDate",
+0.739052
+]
+},
+{
+"text": "When will you graduate?",
+"kind": "long",
+"n": 54,
+"answer": [
+"graduationDate",
+0.780931
+]
+},
+{
+"text": "Passing year",
+"kind": "",
+"n": 31,
+"answer": [
+"graduationDate",
+0.88702
+]
+},
+{
+"text": "Completion date of degree",
+"kind": "short",
+"n": 63,
+"answer": [
+"graduationDate",
+0.820775
+]
+},
+{
+"text": "GPA",
+"kind": "yesno",
+"n": 9,
+"answer": [
+"gpa",
+0.997728
+]
+},
+{
+"text": "CGPA",
+"kind": "choice",
+"n": 12,
+"answer": [
+"gpa",
+0.753897
+]
+},
+{
+"text": "Grade point average",
+"kind": "long",
+"n": 49,
+"answer": [
+"gpa",
+0.639271
+]
+},
+{
+"text": "Percentage / CGPA",
+"kind": "",
+"n": 40,
+"answer": [
+"gpa",
+0.736137
+]
+},
+{
+"text": "Overall GPA",
+"kind": "short",
+"n": 29,
+"answer": [
+"gpa",
+0.9576
+]
+},
+{
+"text": "Aggregate marks",
+"kind": "yesno",
+"n": 41,
+"answer": [
+"other",
+0.533875
+]
+},
+{
+"text": "What was your GPA?",
+"kind": "choice",
+"n": 39,
+"answer": [
+"gpa",
+0.869766
+]
+},
+{
+"text": "Final grade",
+"kind": "long",
+"n": 29,
+"answer": [
+"gpa",
+0.636667
+]
+},
+{
+"text": "Skills",
+"kind": "",
+"n": 17,
+"answer": [
+"skills",
+0.996634
+]
+},
+{
+"text": "Key skills",
+"kind": "short",
+"n": 26,
+"answer": [
+"skills",
+0.97401
+]
+},
+{
+"text": "Technical skills",
+"kind": "yesno",
+"n": 44,
+"answer": [
+"skills",
+0.935655
+]
+},
+{
+"text": "List your skills",
+"kind": "choice",
+"n": 40,
+"answer": [
+"skills",
+0.946469
+]
+},
+{
+"text": "Primary skills",
+"kind": "long",
+"n": 38,
+"answer": [
+"skills",
+0.92324
+]
+},
+{
+"text": "Your top skills",
+"kind": "",
+"n": 36,
+"answer": [
+"skills",
+0.949464
+]
+},
+{
+"text": "What are your key skills?",
+"kind": "short",
+"n": 56,
+"answer": [
+"skills",
+0.784925
+]
+},
+{
+"text": "Skill set",
+"kind": "yesno",
+"n": 23,
+"answer": [
+"skills",
+0.744537
+]
+},
+{
+"text": "Technologies you know",
+"kind": "choice",
+"n": 55,
+"answer": [
+"skills",
+0.47887
+]
+},
+{
+"text": "Core competencies",
+"kind": "long",
+"n": 46,
+"answer": [
+"other",
+0.533258
+]
+},
+{
+"text": "Languages",
+"kind": "",
+"n": 26,
+"answer": [
+"languages",
+0.995943
+]
+},
+{
+"text": "Languages known",
+"kind": "short",
+"n": 41,
+"answer": [
+"languages",
+0.967731
+]
+},
+{
+"text": "Languages spoken",
+"kind": "yesno",
+"n": 44,
+"answer": [
+"languages",
+0.952518
+]
+},
+{
+"text": "Which languages do you speak?",
+"kind": "choice",
+"n": 68,
+"answer": [
+"languages",
+0.992616
+]
+},
+{
+"text": "What languages can you speak?",
+"kind": "long",
+"n": 68,
+"answer": [
+"languages",
+0.949544
+]
+},
+{
+"text": "Language proficiency",
+"kind": "",
+"n": 55,
+"answer": [
+"languages",
+0.86381
+]
+},
+{
+"text": "Spoken languages",
+"kind": "short",
+"n": 44,
+"answer": [
+"languages",
+0.97122
+]
+},
+{
+"text": "Summary",
+"kind": "yesno",
+"n": 21,
+"answer": [
+"summary",
+0.937577
+]
+},
+{
+"text": "Professional summary",
+"kind": "choice",
+"n": 56,
+"answer": [
+"summary",
+0.857381
+]
+},
+{
+"text": "About you",
+"kind": "long",
+"n": 23,
+"answer": [
+"summary",
+0.800798
+]
+},
+{
+"text": "Tell us about yourself",
+"kind": "",
+"n": 53,
+"answer": [
+"summary",
+0.921185
+]
+},
+{
+"text": "About me",
+"kind": "short",
+"n": 20,
+"answer": [
+"summary",
+0.846269
+]
+},
+{
+"text": "Bio",
+"kind": "yesno",
+"n": 9,
+"answer": [
+"summary",
+0.518586
+]
+},
+{
+"text": "Short bio",
+"kind": "choice",
+"n": 23,
+"answer": [
+"summary",
+0.797378
+]
+},
+{
+"text": "Introduce yourself",
+"kind": "long",
+"n": 50,
+"answer": [
+"summary",
+0.941886
+]
+},
+{
+"text": "Profile summary",
+"kind": "",
+"n": 40,
+"answer": [
+"summary",
+0.890554
+]
+},
+{
+"text": "Describe yourself briefly",
+"kind": "short",
+"n": 67,
+"answer": [
+"summary",
+0.747296
+]
+},
+{
+"text": "Tell us a bit about yourself",
+"kind": "yesno",
+"n": 65,
+"answer": [
+"summary",
+0.850063
+]
+},
+{
+"text": "A few words about yourself",
+"kind": "choice",
+"n": 63,
+"answer": [
+"summary",
+0.7605
+]
+},
+{
+"text": "Career summary",
+"kind": "long",
+"n": 38,
+"answer": [
+"summary",
+0.796723
+]
+},
+{
+"text": "Give us a short introduction to you",
+"kind": "",
+"n": 81,
+"answer": [
+"summary",
+0.682146
+]
+},
+{
+"text": "Cover letter",
+"kind": "short",
+"n": 31,
+"answer": [
+"coverLetter",
+0.997453
+]
+},
+{
+"text": "Cover letter text",
+"kind": "yesno",
+"n": 42,
+"answer": [
+"coverLetter",
+0.973387
+]
+},
+{
+"text": "Paste your cover letter",
+"kind": "choice",
+"n": 56,
+"answer": [
+"coverLetter",
+0.884388
+]
+},
+{
+"text": "Your cover letter",
+"kind": "long",
+"n": 42,
+"answer": [
+"coverLetter",
+0.97928
+]
+},
+{
+"text": "Covering letter",
+"kind": "",
+"n": 40,
+"answer": [
+"coverLetter",
+0.961114
+]
+},
+{
+"text": "Write a cover letter",
+"kind": "short",
+"n": 48,
+"answer": [
+"coverLetter",
+0.872712
+]
+},
+{
+"text": "Add a cover letter (optional)",
+"kind": "yesno",
+"n": 65,
+"answer": [
+"coverLetter",
+0.897286
+]
+},
+{
+"text": "Motivation letter",
+"kind": "choice",
+"n": 47,
+"answer": [
+"coverLetter",
+0.766687
+]
+},
+{
+"text": "How did you hear about us?",
+"kind": "long",
+"n": 55,
+"answer": [
+"howHeard",
+0.998902
+]
+},
+{
+"text": "How did you find this job?",
+"kind": "",
+"n": 54,
+"answer": [
+"howHeard",
+0.989048
+]
+},
+{
+"text": "Source",
+"kind": "short",
+"n": 18,
+"answer": [
+"howHeard",
+0.618199
+]
+},
+{
+"text": "Referral source",
+"kind": "yesno",
+"n": 41,
+"answer": [
+"other",
+0.660173
+]
+},
+{
+"text": "Where did you find this vacancy?",
+"kind": "choice",
+"n": 73,
+"answer": [
+"howHeard",
+0.846417
+]
+},
+{
+"text": "How did you come across this role?",
+"kind": "long",
+"n": 75,
+"answer": [
+"howHeard",
+0.777762
+]
+},
+{
+"text": "How did you learn about this job opening?",
+"kind": "",
+"n": 91,
+"answer": [
+"howHeard",
+0.997649
+]
+},
+{
+"text": "Where did you see this position advertised?",
+"kind": "short",
+"n": 102,
+"answer": [
+"howHeard",
+0.887584
+]
+},
+{
+"text": "What is your experience with email marketing?",
+"kind": "yesno",
+"n": 108,
+"answer": [
+"other",
+0.996278
+]
+},
+{
+"text": "Which state-of-the-art tools have you used?",
+"kind": "choice",
+"n": 94,
+"answer": [
+"other",
+0.995069
+]
+},
+{
+"text": "Have you run email campaigns?",
+"kind": "long",
+"n": 68,
+"answer": [
+"other",
+0.985075
+]
+},
+{
+"text": "Describe the state of your current project",
+"kind": "",
+"n": 101,
+"answer": [
+"other",
+0.971556
+]
+},
+{
+"text": "What does a good phone screen look like to you?",
+"kind": "short",
+"n": 103,
+"answer": [
+"other",
+0.966404
+]
+},
+{
+"text": "How do you handle phone support queues?",
+"kind": "yesno",
+"n": 90,
+"answer": [
+"other",
+0.983253
+]
+},
+{
+"text": "Tell us about a mobile app you admire",
+"kind": "choice",
+"n": 84,
+"answer": [
+"other",
+0.987278
+]
+},
+{
+"text": "What languages do you program in?",
+"kind": "long",
+"n": 76,
+"answer": [
+"other",
+0.956198
+]
+},
+{
+"text": "Favourite programming language",
+"kind": "",
+"n": 81,
+"answer": [
+"other",
+0.984762
+]
+},
+{
+"text": "Coding language preference",
+"kind": "short",
+"n": 70,
+"answer": [
+"other",
+0.910267
+]
+},
+{
+"text": "How many years of Python experience do you have?",
+"kind": "yesno",
+"n": 109,
+"answer": [
+"other",
+0.908824
+]
+},
+{
+"text": "Years of experience with React",
+"kind": "choice",
+"n": 74,
+"answer": [
+"other",
+0.888316
+]
+},
+{
+"text": "How many years have you worked with SQL?",
+"kind": "long",
+"n": 89,
+"answer": [
+"other",
+0.988325
+]
+},
+{
+"text": "Years of sales experience",
+"kind": "",
+"n": 62,
+"answer": [
+"other",
+0.923222
+]
+},
+{
+"text": "Experience with AWS in years",
+"kind": "short",
+"n": 68,
+"answer": [
+"other",
+0.937196
+]
+},
+{
+"text": "How many years have you managed people?",
+"kind": "yesno",
+"n": 87,
+"answer": [
+"other",
+0.98837
+]
+},
+{
+"text": "Years of experience in marketing",
+"kind": "choice",
+"n": 80,
+"answer": [
+"other",
+0.967695
+]
+},
+{
+"text": "Rate your Excel skills",
+"kind": "long",
+"n": 54,
+"answer": [
+"other",
+0.917739
+]
+},
+{
+"text": "Do you have a degree in Computer Science?",
+"kind": "",
+"n": 92,
+"answer": [
+"other",
+0.989003
+]
+},
+{
+"text": "Do you have a bachelor's degree?",
+"kind": "short",
+"n": 71,
+"answer": [
+"other",
+0.980313
+]
+},
+{
+"text": "Is your degree from an accredited university?",
+"kind": "yesno",
+"n": 108,
+"answer": [
+"other",
+0.854932
+]
+},
+{
+"text": "Have you graduated high school?",
+"kind": "choice",
+"n": 74,
+"answer": [
+"other",
+0.999787
+]
+},
+{
+"text": "Have you worked for this company before?",
+"kind": "long",
+"n": 92,
+"answer": [
+"other",
+0.975252
+]
+},
+{
+"text": "Have you previously applied here?",
+"kind": "",
+"n": 79,
+"answer": [
+"other",
+0.99142
+]
+},
+{
+"text": "Name of your referrer",
+"kind": "short",
+"n": 51,
+"answer": [
+"other",
+0.986781
+]
+},
+{
+"text": "Referred by",
+"kind": "yesno",
+"n": 29,
+"answer": [
+"other",
+0.968405
+]
+},
+{
+"text": "Who referred you?",
+"kind": "choice",
+"n": 40,
+"answer": [
+"other",
+0.941105
+]
+},
+{
+"text": "Referral name",
+"kind": "long",
+"n": 35,
+"answer": [
+"other",
+0.929923
+]
+},
+{
+"text": "Referral email address",
+"kind": "",
+"n": 57,
+"answer": [
+"other",
+0.597532
+]
+},
+{
+"text": "Emergency contact name",
+"kind": "short",
+"n": 58,
+"answer": [
+"other",
+0.969097
+]
+},
+{
+"text": "Emergency contact phone",
+"kind": "yesno",
+"n": 61,
+"answer": [
+"other",
+0.918774
+]
+},
+{
+"text": "Reference name",
+"kind": "choice",
+"n": 38,
+"answer": [
+"other",
+0.975705
+]
+},
+{
+"text": "Reference email",
+"kind": "long",
+"n": 41,
+"answer": [
+"other",
+0.994548
+]
+},
+{
+"text": "Reference phone number",
+"kind": "",
+"n": 57,
+"answer": [
+"other",
+0.839386
+]
+},
+{
+"text": "Manager's name",
+"kind": "short",
+"n": 35,
+"answer": [
+"other",
+0.994144
+]
+},
+{
+"text": "Supervisor's name",
+"kind": "yesno",
+"n": 44,
+"answer": [
+"other",
+0.940708
+]
+},
+{
+"text": "Recruiter name",
+"kind": "choice",
+"n": 38,
+"answer": [
+"other",
+0.931261
+]
+},
+{
+"text": "Reference company",
+"kind": "long",
+"n": 47,
+"answer": [
+"other",
+0.984681
+]
+},
+{
+"text": "Father's name",
+"kind": "",
+"n": 31,
+"answer": [
+"other",
+0.877987
+]
+},
+{
+"text": "Mother's maiden name",
+"kind": "short",
+"n": 49,
+"answer": [
+"other",
+0.954873
+]
+},
+{
+"text": "Spouse name",
+"kind": "yesno",
+"n": 29,
+"answer": [
+"other",
+0.921273
+]
+},
+{
+"text": "Company's website you admire most",
+"kind": "choice",
+"n": 80,
+"answer": [
+"other",
+0.965722
+]
+},
+{
+"text": "Name of your favourite product",
+"kind": "long",
+"n": 73,
+"answer": [
+"other",
+0.989716
+]
+},
+{
+"text": "Username",
+"kind": "",
+"n": 23,
+"answer": [
+"other",
+0.928864
+]
+},
+{
+"text": "Choose a username",
+"kind": "short",
+"n": 44,
+"answer": [
+"other",
+0.987391
+]
+},
+{
+"text": "Do you live in California?",
+"kind": "yesno",
+"n": 59,
+"answer": [
+"other",
+0.977126
+]
+},
+{
+"text": "Are you located in the United States?",
+"kind": "choice",
+"n": 80,
+"answer": [
+"other",
+0.974064
+]
+},
+{
+"text": "Do you live within commuting distance of the office?",
+"kind": "long",
+"n": 119,
+"answer": [
+"other",
+0.999828
+]
+},
+{
+"text": "Can you commute to London?",
+"kind": "",
+"n": 58,
+"answer": [
+"other",
+0.985496
+]
+},
+{
+"text": "Can you work from the office three days a week?",
+"kind": "short",
+"n": 102,
+"answer": [
+"other",
+0.999606
+]
+},
+{
+"text": "Are you comfortable working remotely?",
+"kind": "yesno",
+"n": 92,
+"answer": [
+"other",
+0.986567
+]
+},
+{
+"text": "Have you worked in a remote team before?",
+"kind": "choice",
+"n": 90,
+"answer": [
+"other",
+0.99873
+]
+},
+{
+"text": "Are you okay with a hybrid schedule?",
+"kind": "long",
+"n": 82,
+"answer": [
+"other",
+0.996407
+]
+},
+{
+"text": "Why do you want to work here?",
+"kind": "",
+"n": 59,
+"answer": [
+"other",
+0.969283
+]
+},
+{
+"text": "Why are you interested in this role?",
+"kind": "short",
+"n": 80,
+"answer": [
+"other",
+0.999678
+]
+},
+{
+"text": "What motivates you?",
+"kind": "yesno",
+"n": 46,
+"answer": [
+"other",
+0.901329
+]
+},
+{
+"text": "Describe a challenge you overcame",
+"kind": "choice",
+"n": 84,
+"answer": [
+"other",
+0.983982
+]
+},
+{
+"text": "Tell us about a project you are proud of",
+"kind": "long",
+"n": 86,
+"answer": [
+"other",
+0.996482
+]
+},
+{
+"text": "Tell us about a time you disagreed with a colleague",
+"kind": "",
+"n": 116,
+"answer": [
+"other",
+0.99478
+]
+},
+{
+"text": "Tell us about a project that shows your skills",
+"kind": "short",
+"n": 107,
+"answer": [
+"other",
+0.983742
+]
+},
+{
+"text": "Tell us about your experience leading teams",
+"kind": "yesno",
+"n": 104,
+"answer": [
+"other",
+0.996401
+]
+},
+{
+"text": "Tell us about a mistake you learned from",
+"kind": "choice",
+"n": 93,
+"answer": [
+"other",
+0.94885
+]
+},
+{
+"text": "What are your strengths?",
+"kind": "long",
+"n": 57,
+"answer": [
+"other",
+0.88914
+]
+},
+{
+"text": "What are your weaknesses?",
+"kind": "",
+"n": 59,
+"answer": [
+"other",
+0.867642
+]
+},
+{
+"text": "Where do you see yourself in five years?",
+"kind": "short",
+"n": 86,
+"answer": [
+"other",
+0.775238
+]
+},
+{
+"text": "I agree to the terms and conditions",
+"kind": "yesno",
+"n": 82,
+"answer": [
+"other",
+0.999511
+]
+},
+{
+"text": "I consent to data processing",
+"kind": "choice",
+"n": 69,
+"answer": [
+"other",
+0.999341
+]
+},
+{
+"text": "Privacy policy",
+"kind": "long",
+"n": 37,
+"answer": [
+"other",
+0.999907
+]
+},
+{
+"text": "Do you have a driver's licence?",
+"kind": "",
+"n": 67,
+"answer": [
+"other",
+0.997303
+]
+},
+{
+"text": "Do you have a security clearance?",
+"kind": "short",
+"n": 77,
+"answer": [
+"other",
+0.993315
+]
+},
+{
+"text": "Do you have a criminal record?",
+"kind": "yesno",
+"n": 68,
+"answer": [
+"other",
+0.996552
+]
+},
+{
+"text": "Are you willing to undergo a background check?",
+"kind": "choice",
+"n": 107,
+"answer": [
+"other",
+0.971126
+]
+},
+{
+"text": "Are you willing to travel?",
+"kind": "long",
+"n": 59,
+"answer": [
+"other",
+0.987489
+]
+},
+{
+"text": "Can you work night shifts?",
+"kind": "",
+"n": 58,
+"answer": [
+"other",
+0.887217
+]
+},
+{
+"text": "Can you work weekends?",
+"kind": "short",
+"n": 51,
+"answer": [
+"other",
+0.979086
+]
+},
+{
+"text": "Does the salary range match your expectations?",
+"kind": "yesno",
+"n": 111,
+"answer": [
+"other",
+0.876994
+]
+},
+{
+"text": "Is the listed pay acceptable to you?",
+"kind": "choice",
+"n": 81,
+"answer": [
+"other",
+0.975663
+]
+},
+{
+"text": "Are you comfortable with the salary for this role?",
+"kind": "long",
+"n": 112,
+"answer": [
+"other",
+0.98855
+]
+},
+{
+"text": "Country of birth",
+"kind": "",
+"n": 39,
+"answer": [
+"other",
+0.732205
+]
+},
+{
+"text": "Which country's market do you know best?",
+"kind": "short",
+"n": 90,
+"answer": [
+"other",
+0.826344
+]
+},
+{
+"text": "Which cities have you sold into?",
+"kind": "yesno",
+"n": 73,
+"answer": [
+"other",
+0.980651
+]
+},
+{
+"text": "What time zone are you in?",
+"kind": "choice",
+"n": 55,
+"answer": [
+"other",
+0.980344
+]
+},
+{
+"text": "State licence number",
+"kind": "long",
+"n": 52,
+"answer": [
+"other",
+0.787765
+]
+},
+{
+"text": "Is there anything else you want to tell us?",
+"kind": "",
+"n": 93,
+"answer": [
+"other",
+0.998431
+]
+},
+{
+"text": "Additional information",
+"kind": "short",
+"n": 59,
+"answer": [
+"other",
+0.997822
+]
+},
+{
+"text": "Comments",
+"kind": "yesno",
+"n": 24,
+"answer": [
+"other",
+0.998642
+]
+},
+{
+"text": "Message to the hiring manager",
+"kind": "choice",
+"n": 70,
+"answer": [
+"other",
+0.999396
+]
+},
+{
+"text": "Other",
+"kind": "long",
+"n": 15,
+"answer": [
+"other",
+0.939198
+]
+},
+{
+"text": "Please explain",
+"kind": "",
+"n": 37,
+"answer": [
+"other",
+0.953934
+]
+},
+{
+"text": "If yes, give details",
+"kind": "short",
+"n": 45,
+"answer": [
+"other",
+0.995296
+]
+},
+{
+"text": "Do you need any adjustments for the interview?",
+"kind": "yesno",
+"n": 107,
+"answer": [
+"other",
+0.989801
+]
+},
+{
+"text": "Current visa type",
+"kind": "choice",
+"n": 43,
+"answer": [
+"other",
+0.948967
+]
+},
+{
+"text": "Visa expiry date",
+"kind": "long",
+"n": 40,
+"answer": [
+"other",
+0.915053
+]
+},
+{
+"text": "Do you speak fluent German?",
+"kind": "",
+"n": 61,
+"answer": [
+"other",
+0.988092
+]
+},
+{
+"text": "English level",
+"kind": "short",
+"n": 35,
+"answer": [
+"other",
+0.969681
+]
+},
+{
+"text": "Marital status",
+"kind": "yesno",
+"n": 38,
+"answer": [
+"other",
+0.939752
+]
+},
+{
+"text": "Sexual orientation",
+"kind": "choice",
+"n": 50,
+"answer": [
+"other",
+0.999256
+]
+},
+{
+"text": "Are you transgender?",
+"kind": "long",
+"n": 49,
+"answer": [
+"other",
+0.996184
+]
+},
+{
+"text": "How old are you?",
+"kind": "",
+"n": 32,
+"answer": [
+"other",
+0.884054
+]
+},
+{
+"text": "Age",
+"kind": "short",
+"n": 9,
+"answer": [
+"other",
+0.946401
+]
+},
+{
+"text": "Why are you leaving your current company?",
+"kind": "yesno",
+"n": 93,
+"answer": [
+"other",
+0.898975
+]
+},
+{
+"text": "What do you like about your current job?",
+"kind": "choice",
+"n": 86,
+"answer": [
+"other",
+0.934616
+]
+},
+{
+"text": "Previous company",
+"kind": "long",
+"n": 44,
+"answer": [
+"other",
+0.902968
+]
+},
+{
+"text": "Previous employer",
+"kind": "",
+"n": 46,
+"answer": [
+"other",
+0.618679
+]
+},
+{
+"text": "What gender balance did your last team have?",
+"kind": "short",
+"n": 101,
+"answer": [
+"other",
+0.888548
+]
+},
+{
+"text": "How do you address race conditions in your code?",
+"kind": "yesno",
+"n": 105,
+"answer": [
+"other",
+0.886808
+]
+},
+{
+"text": "What disability inclusion work have you led?",
+"kind": "choice",
+"n": 105,
+"answer": [
+"other",
+0.618569
+]
+},
+{
+"text": "Describe your cover letter writing process",
+"kind": "long",
+"n": 105,
+"answer": [
+"other",
+0.912831
+]
+},
+{
+"text": "How did you hear customers' needs in your last role?",
+"kind": "",
+"n": 110,
+"answer": [
+"other",
+0.893314
+]
+},
+{
+"text": "What is your github workflow like?",
+"kind": "short",
+"n": 79,
+"answer": [
+"other",
+0.821403
+]
+},
+{
+"text": "Have you managed a LinkedIn company page?",
+"kind": "yesno",
+"n": 94,
+"answer": [
+"other",
+0.996627
+]
+},
+{
+"text": "How would you grow our Twitter following?",
+"kind": "choice",
+"n": 95,
+"answer": [
+"other",
+0.861309
+]
+},
+{
+"text": "What makes a great portfolio?",
+"kind": "long",
+"n": 68,
+"answer": [
+"other",
+0.891605
+]
+},
+{
+"text": "Highest deal value closed",
+"kind": "",
+"n": 62,
+"answer": [
+"other",
+0.946429
+]
+},
+{
+"text": "",
+"kind": "",
+"n": 0,
+"answer": null
+},
+{
+"text": "",
+"kind": "yesno",
+"n": 1,
+"answer": null
+},
+{
+"text": "   ",
+"kind": "",
+"n": 0,
+"answer": null
+},
+{
+"text": "   ",
+"kind": "yesno",
+"n": 1,
+"answer": null
+},
+{
+"text": "???",
+"kind": "",
+"n": 0,
+"answer": null
+},
+{
+"text": "???",
+"kind": "yesno",
+"n": 1,
+"answer": null
+},
+{
+"text": "LinkedInProfileURL",
+"kind": "",
+"n": 50,
+"answer": [
+"linkedin",
+0.999709
+]
+},
+{
+"text": "LinkedInProfileURL",
+"kind": "yesno",
+"n": 51,
+"answer": [
+"linkedin",
+0.999641
+]
+},
+{
+"text": "e-mail*",
+"kind": "",
+"n": 14,
+"answer": [
+"email",
+0.893969
+]
+},
+{
+"text": "e-mail*",
+"kind": "yesno",
+"n": 15,
+"answer": [
+"email",
+0.674499
+]
+},
+{
+"text": "Años de experiencia",
+"kind": "",
+"n": 45,
+"answer": [
+"other",
+0.98848
+]
+},
+{
+"text": "Años de experiencia",
+"kind": "yesno",
+"n": 46,
+"answer": [
+"other",
+0.994574
+]
+},
+{
+"text": "国籍",
+"kind": "",
+"n": 0,
+"answer": null
+},
+{
+"text": "国籍",
+"kind": "yesno",
+"n": 1,
+"answer": null
+},
+{
+"text": "Name (as on passport)",
+"kind": "",
+"n": 44,
+"answer": [
+"other",
+0.706838
+]
+},
+{
+"text": "Name (as on passport)",
+"kind": "yesno",
+"n": 45,
+"answer": [
+"other",
+0.840627
+]
+},
+{
+"text": "GPA (4.0 scale)",
+"kind": "",
+"n": 28,
+"answer": [
+"gpa",
+0.645635
+]
+},
+{
+"text": "GPA (4.0 scale)",
+"kind": "yesno",
+"n": 29,
+"answer": [
+"other",
+0.575369
+]
+},
+{
+"text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+"kind": "",
+"n": 11,
+"answer": [
+"other",
+0.471691
+]
+},
+{
+"text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+"kind": "yesno",
+"n": 12,
+"answer": [
+"other",
+0.811177
+]
+},
+{
+"text": "Are you authorized to work in the US without sponsorship?",
+"kind": "",
+"n": 130,
+"answer": [
+"authorizedWithoutSponsorship",
+0.996677
+]
+},
+{
+"text": "Are you authorized to work in the US without sponsorship?",
+"kind": "yesno",
+"n": 131,
+"answer": [
+"authorizedWithoutSponsorship",
+0.995854
+]
+},
+{
+"text": "İstanbul office?",
+"kind": "",
+"n": 37,
+"answer": [
+"other",
+0.990876
+]
+},
+{
+"text": "İstanbul office?",
+"kind": "yesno",
+"n": 38,
+"answer": [
+"other",
+0.995888
+]
+}
+]
