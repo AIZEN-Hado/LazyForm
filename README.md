@@ -19,7 +19,7 @@ LazyForm is a Chrome extension that fills in job applications for you. Save your
 
 ## What you get
 
-| | |
+| Feature | What it does |
 | --- | --- |
 | **Auto-apply** | Fills each step and presses Next, until something needs you |
 | **Careful matching** | Leaves a question to you when it isn't sure |
