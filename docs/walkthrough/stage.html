@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>LazyForm walkthrough</title>
+<!-- The pictures come from make.mjs. render(t) draws the moment t, in seconds. Open this file to watch it in a browser. -->
+<style>
+  *{box-sizing:border-box} body{margin:0;background:#eceef3}
+  #stage{position:relative;width:1280px;height:720px;overflow:hidden;background:#eceef3;font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:#0a0a0a}
+  #stage>div,.shot,.shot i{position:absolute}
+  .cap{left:80px;top:24px;width:1120px;display:flex;align-items:center;gap:18px}
+  .cap b{flex:none;width:58px;height:58px;border-radius:50%;background:#0a0a0a;color:#fff;font-size:28px;font-weight:650;display:grid;place-items:center}
+  .cap strong{display:block;font-size:35px;font-weight:680;letter-spacing:-.025em;line-height:1.15}
+  .cap span{font-size:21px;color:#50555f}
+  #win{left:80px;top:108px;width:1120px;height:592px;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 18px 50px rgba(20,25,40,.17)}
+  #bar{position:absolute;inset:0 0 auto;height:40px;background:#f7f8fa;border-bottom:1px solid #dfe2e8;display:flex;align-items:center;gap:8px;padding:0 14px}
+  #bar u{width:12px;height:12px;border-radius:50%;background:#d3d7df}
+  #url{margin-left:12px;height:26px;border-radius:13px;background:#e9ebf0;color:#50555f;font-size:14px;line-height:26px;padding:0 14px;width:520px}
+  #ext{position:absolute;right:20px;top:7px;width:26px;height:26px}
+  .shot{left:0;top:40px;width:1120px;height:552px;background-size:1120px 552.5px;overflow:hidden}
+  .shot i{background-size:1120px 552.5px}
+  #pop{left:0;top:0;border-radius:14px;box-shadow:0 14px 44px rgba(20,25,40,.28),0 0 0 1px rgba(20,25,40,.08);transform-origin:92% 0}
+  .press{border-radius:99px;box-shadow:0 0 0 4px #7da2ff}
+  #cur{width:34px;height:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+  #rip{width:60px;height:60px;border-radius:50%;background:#7da2ff}
+  .full{inset:0;background:#0a0a0a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .full h1{margin:0;font-size:92px;font-weight:720;letter-spacing:-.045em}
+  .full p{margin:14px 0 0;font-size:36px;color:#c3c8d1;letter-spacing:-.02em}
+  .orb{width:150px;height:150px;border-radius:50%;margin-bottom:30px;background:radial-gradient(circle at 31% 29%,#ffe9cf 0,rgba(255,211,168,.9) 12%,transparent 46%),radial-gradient(circle at 45% 78%,#ffb4d6 0,transparent 48%),radial-gradient(circle at 74% 34%,#b9c6ff 0,transparent 55%),linear-gradient(140deg,#c9e2ff,#c4b6ff)}
+</style></head><body>
+<div id="stage">
+  <div id="caps"></div>
+  <div id="win"><div id="bar"><u></u><u></u><u></u><div id="url"></div><img id="ext" src="../../extension/icons/icon128.png" alt=""></div><div id="shots"></div><div id="pop"></div></div>
+  <div id="rip"></div>
+  <div id="cur"><svg viewBox="0 0 24 24" width="34"><path d="M4 2l15.5 11.2-7 .9 4 7.4-3 1.6-4-7.5L4 20.500z" fill="#0a0a0a" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+  <div class="full" id="intro"><div class="orb"></div><h1>LazyForm</h1><p>Fill in your details once.</p></div>
+  <div class="full" id="outro"><div class="orb"></div><h1 style="font-size:70px">You check it. You submit it.</h1><p>LazyForm never presses Submit.</p></div>
+</div>
+<script src="../../tests/out-walkthrough/rects.js"></script>
+<script>
+const LENGTH = 37;
+const IMG = '../../tests/out-walkthrough/';
+const Z = 1.25; // the pictures were taken in a window 896 wide and are shown 1120 wide
+const $ = (id) => document.getElementById(id);
+const clamp = (x) => Math.min(1, Math.max(0, x));
+const ease = (x) => { x = clamp(x); return x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2; };
+const out = (x) => 1 - (1 - clamp(x)) ** 3;
+const at = (t, from, dur = .4) => clamp((t - from) / dur);
+
+const CAPS = [
+  [3, 8.4, 1, 'Save your details once', 'Your resume too. It all stays in your browser.'],
+  [8.4, 12.6, 2, 'Open an application, start auto-apply', 'The first time, Chrome asks for your permission.'],
+  [12.6, 17.4, 3, 'It fills in the form', 'Green means filled.'],
+  [17.4, 22, 4, 'It goes on to the next step', 'Presses Next for you when nothing is missing.'],
+  [22, 27.4, 5, 'It stops when it needs you', 'Amber means: read this, or do it yourself.'],
+  [27.4, 32.6, 6, 'Drafts come from your own resume', 'Edit one once and your version is used from then on.'],
+];
+// picture, from, to, the finished picture, when its fields appear, how far apart
+const SHOTS = [
+  ['setup-0', 3, 8.4, 'setup-1', RECTS.setup, 4.3, .5],
+  ['form-1-empty', 8.4, 17.7, 'form-1-full', RECTS.form1, 12.9, .24],
+  ['form-2-empty', 17.7, 22.3, 'form-2-full', RECTS.form2, 18.3, .24],
+  ['form-3-empty', 22.3, 27.4, 'form-3-full', RECTS.form3, 22.9, .5],
+  ['story', 27.4, 33],
+];
+const url = (n) => `url(${IMG}${n}.jpg)`;
+$('caps').innerHTML = CAPS.map(([, , n, a, b]) => `<div class="cap" style="position:absolute;left:80px;top:24px"><b>${n}</b><div><strong>${a}</strong><span>${b}</span></div></div>`).join('');
+$('caps').style.cssText = 'left:0;top:0';
+for (const [name, , , full, rects] of SHOTS) {
+  const d = document.createElement('div');
+  d.className = 'shot';
+  d.style.backgroundImage = url(name);
+  for (const [x, y, w, h] of full ? [...rects, [0, 0, 896, 442]] : []) {
+    const i = document.createElement('i');
+    const p = w === 896 ? 0 : 7;
+    i.style.cssText = `left:${(x - p) * Z}px;top:${(y - p) * Z}px;width:${(w + 2 * p) * Z}px;height:${(h + 2 * p) * Z}px;background-image:${url(full)};background-position:${-(x - p) * Z}px ${-(y - p) * Z}px`;
+    d.append(i);
+  }
+  $('shots').append(d);
+}
+const P = 1.13;
+const [pw, ph] = RECTS.popup;
+const popAt = [1120 - pw * P - 14, 46];
+$('pop').style.cssText = `position:absolute;left:${popAt[0]}px;top:${popAt[1]}px;width:${pw * P}px;height:${ph * P}px;background:url(${IMG}popup.jpg) 0 0/100% 100%`;
+const icon = [80 + 1120 - 33, 108 + 20];
+const start = [80 + popAt[0] + (RECTS.start[0] + RECTS.start[2] / 2) * P, 108 + popAt[1] + (RECTS.start[1] + RECTS.start[3] / 2) * P];
+// The pointer: when, where. Clicks at these moments too
+const PATH = [[8.6, [760, 560]], [9.7, icon], [10.9, icon], [11.8, start], [12.4, start], [13, [start[0] + 60, 760]]];
+const CLICKS = [[9.9, icon], [12, start]];
+const next = (r) => [80 + (r[0] + r[2] / 2) * Z, 148 + (r[1] + r[3] / 2) * Z];
+const AUTO = [[17.4, next(RECTS.btn1)], [22, next(RECTS.btn2)]]; // LazyForm presses these
+
+function render(t) {
+  const fade = (from, to, d = .35) => Math.min(ease(at(t, from, d)), 1 - ease(at(t, to - d, d)));
+  document.querySelectorAll('.cap').forEach((c, i) => {
+    const [a, b] = CAPS[i];
+    c.style.opacity = t >= a && t < b ? fade(a, b, .28) : 0;
+    c.style.transform = `translateY(${(1 - out(at(t, a, .45))) * 14}px)`;
+  });
+  $('url').textContent = t < 8.4 || t > 27.4 ? 'LazyForm setup' : 'careers.globex.example';
+  document.querySelectorAll('.shot').forEach((d, n) => {
+    const [, a, b, full, rects, from, gap] = SHOTS[n];
+    d.style.display = t >= a && t < b + .3 ? '' : 'none';
+    d.style.zIndex = n;
+    d.style.opacity = n && a !== 3 ? ease(at(t, a, .3)) : 1;
+    if (!full) return;
+    [...d.children].forEach((i, k) => {
+      const last = k === rects.length;
+      const x = at(t, from + k * gap + (last ? .25 : 0), last ? .35 : .3);
+      i.style.opacity = out(x);
+      i.style.transform = last ? '' : `scale(${.96 + .04 * out(x)})`;
+    });
+  });
+  const open = t < 12.15 ? out(at(t, 9.95, .28)) : 1 - ease(at(t, 12.15, .25));
+  $('pop').style.zIndex = 9;
+  $('pop').style.opacity = open;
+  $('pop').style.transform = `scale(${.9 + .1 * open})`;
+  let xy = PATH[0][1];
+  for (let i = 1; i < PATH.length; i++) if (t >= PATH[i - 1][0]) { const k = ease((t - PATH[i - 1][0]) / (PATH[i][0] - PATH[i - 1][0])); xy = [0, 1].map((j) => PATH[i - 1][1][j] + (PATH[i][1][j] - PATH[i - 1][1][j]) * k); }
+  const down = CLICKS.some(([c]) => t > c - .08 && t < c + .1);
+  Object.assign($('cur').style, { left: xy[0] - 5 + 'px', top: xy[1] - 3 + 'px', opacity: t < 8.6 || t > 13 ? 0 : at(t, 8.6, .3), transform: `scale(${down ? .86 : 1})`, transformOrigin: '5px 3px' });
+  const hit = [...CLICKS, ...AUTO].find(([c]) => t >= c && t < c + .5);
+  $('rip').style.opacity = hit ? .5 * (1 - at(t, hit[0], .5)) : 0;
+  if (hit) Object.assign($('rip').style, { left: hit[1][0] - 30 + 'px', top: hit[1][1] - 30 + 'px', transform: `scale(${.3 + 1.3 * out(at(t, hit[0], .5))})` });
+  $('intro').style.display = t < 3.4 ? '' : 'none';
+  $('intro').style.opacity = 1 - ease(at(t, 2.8, .5));
+  $('intro').children[0].style.transform = `scale(${.8 + .2 * out(at(t, 0, .9))})`;
+  $('intro').children[2].style.opacity = out(at(t, .6, .5));
+  $('outro').style.display = t > 32.5 ? '' : 'none';
+  $('outro').style.opacity = ease(at(t, 32.6, .5));
+  $('outro').children[2].style.opacity = out(at(t, 33.4, .5));
+}
+window.render = render;
+window.ready = Promise.all([document.fonts.ready, ...['setup-0', 'setup-1', 'form-1-empty', 'form-1-full', 'form-2-empty', 'form-2-full', 'form-3-empty', 'form-3-full', 'story', 'popup'].map((n) => { const i = new Image(); i.src = IMG + n + '.jpg'; return i.decode(); }), $('ext').decode()]);
+render(0);
+if (!navigator.webdriver) ready.then(() => { const t0 = performance.now(); (function tick() { render(((performance.now() - t0) / 1000) % LENGTH); requestAnimationFrame(tick); })(); });
+</script></body></html>

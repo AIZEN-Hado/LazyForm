@@ -14,6 +14,7 @@
     "test:release": "npm run package && node tests/checklist.mjs",
     "package": "cd extension && rm -f ../dist/lazyform-extension.zip && mkdir -p ../dist && zip -qr -X ../dist/lazyform-extension.zip . -x 'README.md' -x '.*'",
     "test:model": "python3 ml/parity.py --check && node ml/parity.mjs && python3 ml/evaluate.py && node ml/essay_parity.mjs && node ml/story_eval.mjs --check && node ml/company_eval.mjs --check && node ml/answer_check.mjs",
+    "walkthrough": "node docs/walkthrough/make.mjs",
     "diagrams": "node docs/diagrams/render.mjs",
     "screenshots": "node tests/screenshots.mjs && node tests/store-shots.mjs"
   },

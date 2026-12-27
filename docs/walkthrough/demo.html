@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Full-stack Engineer – Globex Careers</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font:15px Inter,system-ui,sans-serif;color:#1a1d23;background:#fff}
+  header{display:flex;align-items:center;gap:10px;padding:12px 32px;border-bottom:1px solid #e8eaee;font-weight:650}
+  header i{width:20px;height:20px;border-radius:5px;background:#2f5bea}
+  header span{margin-left:auto;font-weight:500;color:#6a7280;font-size:14px}
+  main{padding:16px 32px 80px} h1{font-size:21px;margin:0 0 14px}
+  .g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px 18px} .f.w{grid-column:1/-1} .f.d{grid-column:span 2}
+  label{display:block;font-size:13.5px;font-weight:550;margin-bottom:5px}
+  input:not([type=checkbox]),select,textarea{width:100%;height:38px;border:1px solid #c9ced8;border-radius:7px;padding:0 11px;font:15px Inter,sans-serif;background:#fff;color:inherit}
+  input[type=file]{padding:8px 11px;font-size:13px} textarea{height:92px;padding:9px 11px;line-height:1.4;resize:none}
+  .c{display:flex;gap:9px;align-items:center} .c label{margin:0} .c input{width:17px;height:17px}
+  button{margin-top:18px;float:right;height:40px;padding:0 24px;border:0;border-radius:7px;background:#2f5bea;color:#fff;font:600 15px Inter}
+  section[hidden]{display:none}
+</style></head><body>
+<header><i></i>Globex Careers<span id="step">Step 1 of 3</span></header>
+<main>
+<section id="s1"><h1>Your details</h1><div class="g">
+  <div class="f"><label for="fn">First name *</label><input id="fn" required></div>
+  <div class="f"><label for="ln">Last name *</label><input id="ln" required></div>
+  <div class="f"><label for="em">Email *</label><input id="em" type="email" required></div>
+  <div class="f"><label for="ph">Phone *</label><input id="ph" type="tel" required></div>
+  <div class="f"><label for="ci">City</label><input id="ci"></div>
+  <div class="f"><label for="li">LinkedIn profile</label><input id="li"></div>
+  <div class="f"><label for="yr">Years of experience *</label><select id="yr" required><option value="">Select…</option><option>0–2 years</option><option>3–5 years</option><option>6–10 years</option></select></div>
+  <div class="f d"><label for="cv">Resume *</label><input id="cv" type="file" required></div>
+</div><button type="button" id="n1">Next</button></section>
+<section id="s2" hidden><h1>Work experience</h1><div class="g">
+  <div class="f"><label for="t0">Job title *</label><input id="t0" name="job_title_0" required></div>
+  <div class="f"><label for="c0">Company *</label><input id="c0" name="company_0" required></div>
+  <div class="f"><label for="d0">Start date</label><input id="d0" name="start_date_0" type="month"></div>
+  <div class="f"><label for="sc">University</label><input id="sc"></div>
+  <div class="f"><label for="dg">Degree</label><input id="dg"></div>
+  <div class="f"><label for="np">Notice period</label><input id="np"></div>
+  <div class="f d"><label for="au">Are you authorized to work in India without sponsorship? *</label><select id="au" required><option value="">Select…</option><option>Yes</option><option>No</option></select></div>
+</div><button type="button" id="n2">Next</button></section>
+<section id="s3" hidden><h1>A few questions</h1><div class="g">
+  <div class="f w"><label for="ch">What was the biggest challenge you faced at work? *</label><textarea id="ch" required></textarea></div>
+  <div class="f w c"><input id="ok" type="checkbox" required><label for="ok">I certify that my answers are true *</label></div>
+</div><button type="submit" id="send">Submit application</button></section>
+</main>
+<script>
+  const go = (n) => { for (const i of [1, 2, 3]) document.getElementById('s' + i).hidden = i !== n; document.getElementById('step').textContent = `Step ${n} of 3`; };
+  n1.onclick = () => go(2); n2.onclick = () => go(3);
+</script></body></html>
