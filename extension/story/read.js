@@ -69,6 +69,7 @@ async function docxText(buf) {
 }
 
 // resume: what LazyForm stores, { name, dataUrl } → { text, links }
+// Also reads the PDF that LinkedIn makes of a profile
 export async function readResume(resume) {
   const raw = atob(resume.dataUrl.split(',')[1] || '');
   const data = Uint8Array.from(raw, (c) => c.charCodeAt(0));
@@ -97,7 +98,7 @@ const ROLE = /\b(engineer|developer|intern|internship|manager|analyst|designer|a
 // Some PDFs draw their bullets as shapes, so only the wording shows where one starts
 const looksLikeBullet = (l) => l.length > 24 && /^[A-Z]/.test(l) && (startsLikeBullet(l) || /^([A-Z][a-z]+ing|An?|The) /.test(l)) && !DATES_ONCE.test(l);
 
-function heading(line) {
+export function heading(line) {
   const t = clean(line).toLowerCase().replace(/[:•|_]/g, '').replace(/ ?(&|and|\/) ?/g, ' and ').trim();
   if (!t || t.length > 42) return null;
   for (const [kind, re] of HEADINGS) if (re.test(t) || t.split(' and ').every((p) => re.test(p))) return kind;
@@ -162,7 +163,8 @@ export async function githubProjects(user) {
     .sort((a, b) => (b.stars - a.stars) || (!!b.description - !!a.description));
 }
 
-// The first real paragraph and the feature list of a README, without badges, code and tables
+// The first real paragraph and the feature list of a README, without badges, code and tables,
+// and `all`: its readable text, for the AI the user connected
 export function readmeLines(md) {
   const text = String(md).replace(/<!--[\s\S]*?-->/g, '').replace(/```[\s\S]*?```/g, '\n').replace(/<[^>]+>/g, ' ')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`]{1,3}([^*_`\n]+)[*_`]{1,3}/g, '$1');
@@ -177,11 +179,12 @@ export function readmeLines(md) {
     if (/^\s*([-*+]|\d+\.)\s+/.test(raw)) { if (line.length > 20 && line.length < 260) out.push(line); }
     else if (!about && line.length > 40 && !/&nbsp;| · .* · /.test(line)) about = line;
   }
-  return { about: about.slice(0, 400), lines: out.slice(0, 8) };
+  const all = text.split('\n').filter((l) => !/^\s*\|/.test(l)).map((l) => clean(l.replace(/^#+\s*/, '').replace(/&\w+;/g, ' '))).filter((l) => /[a-z]{3}/i.test(l)).join('\n').slice(0, 5000);
+  return { about: about.slice(0, 400), lines: out.slice(0, 8), all };
 }
 
 export async function githubItem(repo) {
-  let read = { about: '', lines: [] };
+  let read = { about: '', lines: [], all: '' };
   try { read = readmeLines(await get(`https://api.github.com/repos/${encodeURIComponent(repo.owner)}/${encodeURIComponent(repo.name)}/readme`, { accept: 'application/vnd.github.raw+json' })); } catch (e) { if (e.message !== 'Not found') throw e; }
   const { name } = repo;
   const what = repo.description || read.about.split(/(?<=[.!?])\s/)[0] || '';
@@ -189,7 +192,7 @@ export async function githubItem(repo) {
   return {
     id: newId(), kind: 'project', name, tech, link: repo.url, from: 'github', on: true,
     lines: [what, repo.stars >= 5 ? `An open source project with ${repo.stars} stars on GitHub` : ''].filter(Boolean),
-    more: [read.about, ...read.lines].filter(Boolean).join('\n'),
+    more: [read.about, ...read.lines].filter(Boolean).join('\n'), readme: read.all,
   };
 }
 

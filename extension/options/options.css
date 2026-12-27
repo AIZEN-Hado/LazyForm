@@ -163,3 +163,4 @@ legend.item-title { font-size: 13px; font-weight: 600; color: var(--text); paddi
 .co-you { flex-basis: 100%; color: var(--text); font-weight: 500; }
 #company details.story-item > .field:last-child { margin-bottom: 18px; }
 .btn.on { background: var(--text); color: var(--bg); }
+[hidden] { display: none !important; }

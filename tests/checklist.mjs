@@ -18,18 +18,18 @@ execSync(`unzip -q ${path.join(ROOT, "dist", "lazyform-extension.zip")} -d ${REL
 const files = execSync(`cd ${REL} && find . -type f | sort`).toString().trim().split('\n');
 const mf = JSON.parse(fs.readFileSync(path.join(REL, 'manifest.json')));
 check('P1', 'Zip contains only extension files (no tests, keys, dotfiles)', !files.some((f) => /test|fixture|\.git|\.env|\.pem|node_modules|\.DS_Store/.test(f)), `${files.length} files`);
-check('P2', 'Manifest V3, version set, no test flag, no always-on host access', mf.manifest_version === 3 && mf.version === '1.5.0' && !mf.version_name && !mf.host_permissions && !mf.content_scripts);
+check('P2', 'Manifest V3, version set, no test flag, no always-on host access', mf.manifest_version === 3 && mf.version === '1.6.0' && !mf.version_name && !mf.host_permissions && !mf.content_scripts);
 check('P3', 'All icon sizes present', ['16', '32', '48', '128'].every((s) => fs.existsSync(path.join(REL, mf.icons[s]))));
 const src = files.filter((f) => f.endsWith('.js')).map((f) => fs.readFileSync(path.join(REL, f), 'utf8')).join('\n');
 const vendor = files.filter((f) => f.endsWith('.mjs')).map((f) => fs.readFileSync(path.join(REL, f), 'utf8')).join('\n');
 check('S1', 'No remote code / eval / new Function', !/\beval\(|new Function\(|importScripts\(\s*['"]http/.test(src + vendor));
 const calls = src.match(/\bfetch\([^)]*/g) || [];
 const web = fs.readFileSync(path.join(REL, 'lib/web.js'), 'utf8');
-// Pages are read and OpenRouter is asked in one file only, and nothing that runs inside a website can use it
+// Pages are read and the user's AI service is asked in one file only, and nothing that runs inside a website can use it
 const inPage = files.filter((f) => /content\//.test(f)).map((f) => fs.readFileSync(path.join(REL, f), 'utf8')).join('');
-check('S2', 'Network calls: only the stored resume and lib/web.js (no cookies, no referrer, OpenRouter as the only fixed address), none from inside a website', calls.length === 3 && src.includes('fetch(resume.dataUrl)')
-  && (web.match(/\bfetch\(/g) || []).length === 2 && (web.match(/credentials: 'omit'/g) || []).length === 2 && (web.match(/referrerPolicy: 'no-referrer'/g) || []).length === 2 && /fetch\(API \+ /.test(web) && /const API = 'https:\/\/openrouter\.ai\/api\/v1\/'/.test(web)
-  && !/XMLHttpRequest|sendBeacon|WebSocket\(/.test(src) && !/web\.js|openrouter\.ai/.test(inPage));
+check('S2', 'Network calls: only the stored resume and lib/web.js (no cookies, no referrer, a key only to its own service), none from inside a website', calls.length === 3 && src.includes('fetch(resume.dataUrl)')
+  && (web.match(/\bfetch\(/g) || []).length === 2 && (web.match(/credentials: 'omit'/g) || []).length === 2 && (web.match(/referrerPolicy: 'no-referrer'/g) || []).length === 2 && /fetch\(service\.url \+ path/.test(web) && /redirect: 'error'/.test(web)
+  && !/XMLHttpRequest|sendBeacon|WebSocket\(/.test(src) && !/web\.js|providers\.js|openrouter\.ai/.test(inPage));
 check('S3', 'No externally_connectable / web_accessible_resources (websites can’t talk to it)', !mf.externally_connectable && !mf.web_accessible_resources);
 const htmlFiles = files.filter((f) => f.endsWith('.html')).map((f) => fs.readFileSync(path.join(REL, f), 'utf8')).join('');
 check('S4', 'No inline scripts or remote assets in extension pages', !/<script(?![^>]*src=)[^>]*>|\son\w+=["']|https?:\/\//.test(htmlFiles.replace(/<!doctype[^>]*>/i, '')));

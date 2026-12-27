@@ -3,7 +3,8 @@ import { readResume, parseResume, githubUser, githubProjects, githubItem, linkKi
 import { train } from '../story/net.js';
 import { draft, examples, faithful, COMMON } from '../story/write.js';
 
-const blank = () => ({ items: [], notes: '', goal: '', links: [], answers: {}, net: null });
+// resumeText, linkedin, repos: read only by the AI the user connects in “Company answers”
+const blank = () => ({ items: [], notes: '', goal: '', links: [], answers: {}, net: null, resumeText: '', linkedin: '', repos: [] });
 const KINDS = { job: 'Job', project: 'Project', activity: 'Activity', other: 'Other' };
 let story = blank();
 let ctx; // { el, toast, profile(), resume(), saved() }
@@ -41,7 +42,7 @@ async function learn() {
   if (me !== run) return; // edited again meanwhile
   story.net = net;
   // What the form filler uses: everything in one place
-  story.ready = { items: all.items, goal: story.goal, net, answers: story.answers };
+  story.ready = { items: all.items, goal: story.goal, net, answers: story.answers, resumeText: story.resumeText, linkedin: story.linkedin, repos: story.repos };
   for (const [kind, q] of COMMON) {
     const a = story.answers[kind];
     if (a?.edited) continue;
@@ -78,13 +79,35 @@ export async function useResume(quiet = false) {
     const { text, links } = await readResume(resume);
     const found = parseResume(text);
     story.links = links;
+    setResumeText(text);
     if (!ui.github.value) ui.github.value = githubUser(links.find((u) => linkKind(u) === 'github') || '');
-    if (!found.length) { await save(); draw(); return say(ui.resumeMsg, 'LazyForm couldn’t find jobs or projects in this layout. Add them with the button below.', true); }
+    if (!found.length) { changed(true); draw(); return say(ui.resumeMsg, 'LazyForm couldn’t find jobs or projects in this layout. Add them with the button below.', true); }
     story.items = found.concat(story.items.filter((i) => i.from !== 'resume'));
     draw();
     say(ui.resumeMsg, `Found ${found.length} ${found.length === 1 ? 'entry' : 'entries'} in ${resume.name}. Check them below.`);
     changed(true);
   } catch (e) { say(ui.resumeMsg, 'Couldn’t read that file. ' + e.message, true); }
+}
+
+// The whole text of the resume, for the AI. The jobs and projects above are what the drafts use
+const tidyText = (text) => String(text).split('\n').map((l) => l.replace(/[ \t]+/g, ' ').trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 20000);
+function setResumeText(text) {
+  story.resumeText = tidyText(text);
+  if (ui.resumeText) { ui.resumeText.box.value = story.resumeText; ui.resumeText.wrap.hidden = !story.resumeText; }
+}
+export function forgetResume() { setResumeText(''); changed(true); }
+
+async function useLinkedin(file) {
+  if (!file) return;
+  try {
+    const dataUrl = await new Promise((done, fail) => { const r = new FileReader(); r.onload = () => done(r.result); r.onerror = () => fail(new Error('Try again')); r.readAsDataURL(file); });
+    const { text } = await readResume({ name: file.name, dataUrl });
+    story.linkedin = tidyText(text);
+    ui.linkedin.value = story.linkedin;
+    ui.linkedinMore.open = true;
+    say(ui.liMsg, `Read ${file.name}. The text is below.`);
+    changed(true);
+  } catch (e) { say(ui.liMsg, 'Couldn’t read that file. ' + e.message, true); }
 }
 
 async function findGithub(input, list, msg) {
@@ -93,6 +116,8 @@ async function findGithub(input, list, msg) {
   try {
     const repos = await githubProjects(user);
     if (!repos.length) return say(msg, `${user} has no public projects of their own.`, true);
+    story.repos = repos.slice(0, 40).map((r) => `${r.name}${r.description ? ': ' + r.description : ''}${r.language ? ` (${r.language})` : ''}`);
+    changed();
     say(msg, `Pick the projects to use from ${repos.length} public ${repos.length === 1 ? 'one' : 'ones'}.`);
     const { el } = ctx;
     const boxes = repos.slice(0, 30).map((r, n) => {
@@ -108,7 +133,7 @@ async function findGithub(input, list, msg) {
           // The same project on the resume: keep the user's own lines and learn from the README too
           const key = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
           const twin = kept.find((i) => i.kind === 'project' && key(i.name) === key(item.name));
-          if (twin) { twin.more = [item.lines[0], item.more].filter(Boolean).join('\n'); twin.link = item.link; twin.tech = twin.tech || item.tech; } else kept.push(item);
+          if (twin) { twin.more = [item.lines[0], item.more].filter(Boolean).join('\n'); twin.link = item.link; twin.readme = item.readme; twin.tech = twin.tech || item.tech; } else kept.push(item);
         }
         story.items = kept;
         list.replaceChildren();
@@ -169,7 +194,7 @@ function drawLinks() {
     const msg = el('span', { class: 'story-msg' });
     const b = el('button', { type: 'button', class: 'btn small', text: 'Read this page', onclick: () => busy(b, 'Reading…', () => openSite(u, msg)) });
     return el('div', { class: 'story-link' }, el('span', { class: 'url', text: u.replace(/^https?:\/\/(www\.)?/, '') }), b, msg);
-  }), closed.length ? el('p', { class: 'hint', text: `Your resume also links to ${[...new Set(closed)].join(', ')}. ${closed.length === 1 ? 'That site doesn’t' : 'Those sites don’t'} let other apps read profiles, so type what matters in the box below.` }) : '');
+  }), closed.length ? el('p', { class: 'hint', text: `Your resume also links to ${[...new Set(closed)].join(', ')}. ${closed.length === 1 ? 'That site doesn’t' : 'Those sites don’t'} let other apps read profiles, so add your LinkedIn PDF below, and type anything else that matters under it.` }) : '');
 }
 
 const REWRITE = 'You tidy up a job applicant’s own draft answer. Keep it in the first person. Use plain, everyday words and short sentences of different lengths. Keep every fact, number and name exactly as given. Add no new facts, feelings or claims. No headings, lists or quotation marks. Reply with the answer only.';
@@ -239,13 +264,29 @@ export function renderStory(context) {
     t.value = story[key] || '';
     return el('div', { class: 'field wide' }, el('label', { htmlFor: t.id, text: label }), t, el('span', { class: 'hint', text: hint }));
   };
+  const text = (id, label, key) => {
+    const box = el('textarea', { id, rows: 8, oninput: () => { story[key] = box.value; changed(); } });
+    box.value = story[key] || '';
+    return { box, field: el('div', { class: 'field wide' }, el('label', { htmlFor: id, text: label }), box) };
+  };
+  const cv = text('story-resume-text', 'Text of your resume. Take out anything you don’t want the AI to see', 'resumeText');
+  const cvMore = el('details', { class: 'story-more', hidden: !story.resumeText }, el('summary', { text: 'See the text LazyForm read from it' }), cv.field);
+  ui.resumeText = { box: cv.box, wrap: cvMore };
+  const li = text('story-linkedin', 'Text of your LinkedIn profile. You can also paste it here', 'linkedin');
+  const liMore = el('details', { class: 'story-more', open: false }, el('summary', { text: story.linkedin ? 'See the text of your LinkedIn profile' : 'Paste it instead' }), li.field);
+  ui.linkedin = li.box;
+  ui.linkedinMore = liMore;
+  ui.liMsg = el('span', { class: 'story-msg', role: 'status' });
+  const liFile = el('input', { type: 'file', accept: '.pdf,.docx,.txt', hidden: true, id: 'story-linkedin-file', onchange: async () => { await useLinkedin(liFile.files[0]); liFile.value = ''; } });
   const add = el('button', { type: 'button', class: 'btn', text: '+ Add a job or project', onclick: () => { story.items.push({ id: 'm' + Date.now().toString(36), kind: 'project', name: '', lines: [], from: 'you', on: true, open: true }); drawItems(); ui.items.lastElementChild.querySelector('input').focus(); } });
   const wrap = el('div', {},
     el('h3', { class: 'sub-h', text: '1. Give it your material' }),
-    el('div', { class: 'story-row' }, read, ui.resumeMsg),
+    el('div', { class: 'story-row' }, read, ui.resumeMsg), cvMore,
     el('div', { class: 'field' }, el('label', { htmlFor: 'story-github', text: 'GitHub username' }), el('div', { class: 'story-row' }, gh, find), ui.ghMsg,
       el('span', { class: 'hint', text: 'LazyForm asks GitHub for your public projects when you press the button. Only the username is sent.' })),
     list, ui.links, ui.siteMsg,
+    el('div', { class: 'field' }, el('label', { htmlFor: 'story-linkedin-add', text: 'LinkedIn profile' }), el('div', { class: 'story-row' }, el('button', { type: 'button', class: 'btn', id: 'story-linkedin-add', text: 'Add my LinkedIn PDF', onclick: () => liFile.click() }), liFile, ui.liMsg),
+      el('span', { class: 'hint', text: 'LinkedIn doesn’t let other apps read profiles, but it can give you the file: open your profile on a computer, and choose “Save to PDF” in the menu below your name. Only used when you connect an AI below.' }), liMore),
     area('notes', 'Anything else, one per line', 'LeetCode numbers, awards, a mistake and what you learned, a time you worked with others, how you use AI tools.', 5, 'Solved 412 problems on LeetCode\nI once shipped a fix without testing it on old phones. I learned to keep one on my desk'),
     area('goal', 'What do you want in your next job?', 'One or two sentences in your own words. Used for “Why do you want to join us?”', 2, 'I want to work on something people use every day'),
     el('h3', { class: 'sub-h', text: '2. Check what it found' }), ui.items, add, ui.status,
@@ -254,5 +295,7 @@ export function renderStory(context) {
   draw();
   if (story.net) status(`Trained on your story, in this browser. It trains again whenever you change something.`);
   checkSmooth();
+  // Someone who added their resume before version 1.6 has no text stored yet
+  if (ctx.resume() && !story.resumeText && story.items.length) readResume(ctx.resume()).then(({ text: t }) => { setResumeText(t); changed(true); }, () => {});
   return wrap;
 }

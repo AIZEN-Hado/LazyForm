@@ -865,6 +865,136 @@
   }
 
   // ---------------------------------------------------------------------------
+  // Dates split over separate boxes: Month | Day | Year (Workday and many others)
+  // ---------------------------------------------------------------------------
+  const PART = { month: 'month', mm: 'month', mmm: 'month', day: 'day', dd: 'day', year: 'year', yyyy: 'year', yy: 'year' };
+  const PART_WORD = /\b(month|day|year|mm|dd|yyyy|yy)\b/gi;
+  const unjoin = (s) => String(s || '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[^A-Za-z0-9]+/g, ' ').trim().toLowerCase();
+  const JAN_TO_DEC = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleString('en', { month: 'long' }).toLowerCase());
+
+  // Which part of a date a control holds → { part, base, sure } or null. base: what is left of its label, "start date"
+  function datePart({ kind, el }) {
+    if (!['text', 'select', 'combo'].includes(kind) || el.tagName === 'TEXTAREA' || /^(date|month|email|tel|url)$/.test(el.type)) return null;
+    const workday = [el.getAttribute('data-automation-id'), el.id].map((x) => String(x || '').match(/(?:dateSection|^)(month|day|year)-input$/i)).find(Boolean);
+    if (workday) return { part: workday[1].toLowerCase(), base: '', sure: true };
+    const bday = (el.getAttribute('autocomplete') || '').match(/^bday-(month|day|year)$/);
+    if (bday) return { part: bday[1], base: 'birth date' };
+    const label = norm(labelText(el));
+    const rest = (t, word) => t.replace(new RegExp(`\\b${word}\\b`), ' ').replace(/\s+/g, ' ').trim().replace(/^(of|for) | (of|in)$/g, '');
+    if (kind === 'select') { // a list of months, days or years says so itself
+      const opts = [...el.options].map((o) => norm(o.text)).filter((t) => t && !PLACEHOLDER.test(t) && !PART[t]);
+      const part = JAN_TO_DEC.every((m) => opts.some((t) => t.includes(m.slice(0, 3)))) ? 'month'
+        : opts.length > 4 && opts.every((t) => /^(19|20)\d\d$/.test(t)) ? 'year' : opts.length === 31 && opts.every((t) => +t >= 1 && +t <= 31) ? 'day' : null;
+      if (part) return { part, base: rest(label, part) };
+    }
+    const own = label || norm(el.getAttribute('placeholder'));
+    if (PART[own]) return { part: PART[own], base: '' };
+    const word = (t) => t.match(/\b(month|day|year)$/)?.[1] || t.match(/^(month|day|year)\b/)?.[1];
+    if (own && word(own) && own.length < 60) return { part: word(own), base: rest(own, word(own)) };
+    if (own) return null;
+    const name = [el.name, el.id].map(unjoin).find(word);
+    return name ? { part: word(name), base: '' } : null;
+  }
+
+  // The question above a group of date boxes
+  function dateQuestion(els, base) {
+    if (base) return /\bdate\b/.test(base) || /^(from|to)$/.test(base) ? base : base + ' date';
+    const tidy = (t) => t.replace(/current value is.*$/i, ' ').replace(PART_WORD, ' ').replace(/[\s/.,:|-]+$/, '').replace(/\s+/g, ' ').trim();
+    let node = els[0].parentElement;
+    for (let i = 0; node && node !== document.body && i < 8; i++, node = node.parentElement) {
+      const inside = [...node.querySelectorAll('input:not([type=hidden]), select, textarea')].filter(isVisible);
+      if (inside.some((x) => !els.includes(x))) break;
+      if (!els.every((x) => node.contains(x))) continue;
+      const named = byIds(node.getAttribute('aria-labelledby'), node.getRootNode()) || node.getAttribute('aria-label') || '';
+      const t = tidy(named) || tidy(textOf(node));
+      if (/[a-z]{2}/i.test(t)) return clip(t, 220);
+    }
+    return tidy(contextText(els[0]));
+  }
+
+  // Neighbouring month, day and year boxes become one field, so a start date is asked for once
+  function joinDates(fields) {
+    const out = [];
+    for (let i = 0; i < fields.length; i++) {
+      const first = datePart(fields[i]);
+      if (!first) { out.push(fields[i]); continue; }
+      const parts = { [first.part]: fields[i] };
+      let base = first.base;
+      let n = i + 1;
+      for (; n < fields.length; n++) {
+        const next = datePart(fields[n]);
+        if (!next || parts[next.part] || !!next.sure !== !!first.sure || (base && next.base && next.base !== base)) break;
+        // Two boxes of different questions never share a small wrapper
+        const box = first.sure && fields[i].el.closest('[data-automation-id^="formField"]');
+        if (box && !box.contains(fields[n].el)) break;
+        base = base || next.base;
+        parts[next.part] = fields[n];
+      }
+      const group = fields.slice(i, n);
+      const members = group.map((f) => f.el);
+      const question = dateQuestion(members, base);
+      const wrapper = members[0].closest('[data-automation-id^="formField"]')?.getAttribute('data-automation-id') || '';
+      // "Total experience: [years] [months]" is a length of time, not a date
+      const length = group.length > 1 && /experience|notice|duration|how (long|many)|period|tenure/i.test(question);
+      if (length || (group.length < 2 && !first.sure) || !(parts.year || (parts.month && parts.day))) { if (length) group.forEach((f) => { f.length = true; f.d.display = clip(`${question} (${f.d.display.toLowerCase()})`, 90); }); out.push(...group); i = n - 1; continue; }
+      out.push({
+        kind: 'date', el: members[0], members, parts,
+        d: {
+          label: norm(question.replace(/\([^)]*\)/g, ' ')), attrs: unjoin(wrapper.replace(/^formField-?/, '') + ' ' + members[0].name).replace(PART_WORD, ' ').trim(), context: '',
+          full: question, display: clip(question.charAt(0).toUpperCase() + question.slice(1) || 'Date', 90), autocomplete: '',
+          required: group.some((f) => f.d.required) || /\*/.test(question),
+        },
+      });
+      i = n - 1;
+    }
+    return out;
+  }
+
+  // → { shown, guessed } or null when a box didn't take its value
+  async function fillDate(f, iso) {
+    const m = String(iso).match(/^(\d{4})-(\d{2})(?:-(\d{2}))?/);
+    if (!m) return null;
+    const value = { year: Number(m[1]), month: Number(m[2]), day: Number(m[3] || 1) };
+    for (const part of ['month', 'day', 'year']) {
+      const box = f.parts[part];
+      if (!box) continue;
+      const { el } = box;
+      const n = value[part];
+      const right = (t) => { const s = norm(t); return s !== '' && (Number(s) === n || (part === 'year' && Number(s) === n % 100 && s.length === 2) || (part === 'month' && (s.startsWith(JAN_TO_DEC[n - 1].slice(0, 3)) || s.split(' ').includes(JAN_TO_DEC[n - 1])))); };
+      if (box.kind === 'combo') {
+        if (!(await fillCombobox(el, part === 'month' ? JAN_TO_DEC[n - 1] : String(n), 'date'))) return null;
+        continue;
+      }
+      if (box.kind === 'select') {
+        const opts = [...el.options];
+        const o = opts.find((x) => right(x.text)) || opts.find((x) => right(x.value));
+        if (!o) return null;
+        el.focus({ preventScroll: true });
+        setNativeValue(el, o.value);
+        o.selected = true;
+        fire(el, 'input', 'change');
+        el.blur();
+        await sleep(30);
+        if (!right(el.options[el.selectedIndex]?.text) && !right(el.value)) return null;
+        continue;
+      }
+      const text = part === 'year' ? (el.maxLength === 2 || norm(el.placeholder) === 'yy' ? String(n).slice(2) : String(n)) : String(n).padStart(2, '0');
+      typeText(el, text);
+      await sleep(30);
+      if (right(el.value)) continue;
+      // Some boxes only listen to typing
+      el.focus({ preventScroll: true });
+      el.select?.();
+      document.execCommand('insertText', false, text);
+      el.blur();
+      await sleep(30);
+      if (!right(el.value)) return null;
+    }
+    const shown = [f.parts.day && String(value.day), f.parts.month && JAN_TO_DEC[value.month - 1].slice(0, 3).replace(/^./, (c) => c.toUpperCase()), f.parts.year && value.year].filter(Boolean).join(' ');
+    return { shown, guessed: !!(f.parts.day && !m[3]) };
+  }
+
+  // ---------------------------------------------------------------------------
   // Main: scan + fill
   // ---------------------------------------------------------------------------
   function buildFields() {
@@ -912,11 +1042,12 @@
       }
       if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') fields.push({ kind: 'text', el, d: describe(el) });
     }
-    return fields;
+    return joinDates(fields);
   }
 
   function isFilled(f) {
     const el = f.el;
+    if (f.kind === 'date') return Object.values(f.parts).every(isFilled);
     if (f.kind === 'radio' || f.kind === 'checkgroup') return f.members.some((m) => m.checked);
     if (f.kind === 'checkbox') return el.checked;
     if (f.kind === 'file') return el.files && el.files.length > 0;
@@ -951,6 +1082,9 @@
       const cls = classify(f.el, f.d, section);
       f.cls = cls;
       f.section = null;
+      // "Earliest start date" and "Graduation date" on a page headed "My experience" are not about a job there
+      const ownDate = section === 'experience' && (/graduat/.test(f.d.label) ? 'graduationDate' : /earliest|availab|when (can|could)/.test(f.d.label) ? 'availableStartDate' : '');
+      if (ownDate && cls && ['rangeStart', 'rangeEnd', 'availableStartDate'].includes(cls.key)) { cls.key = ownDate; continue; }
       if (cls && !cls.unsure && section && SECTION_MAP[section][cls.key]) {
         const ck = section + ':' + cls.key;
         f.section = section;
@@ -964,6 +1098,7 @@
   function resolve(f, values, qa, profile) {
     const question = f.d.display;
     if (isSensitive(question + ' ' + f.d.attrs)) return { sensitive: true };
+    if (f.length) return { key: 'yearsExperience', unsure: true };
     const cls = f.cls !== undefined ? f.cls : classify(f.el, f.d, sectionOf(f.el));
     if (f.section) {
       const list = profile[f.section] || [];
@@ -1059,7 +1194,7 @@
   let autoNext = true;
   const filledHere = new WeakSet();
   let running = false;
-  let writing = 0; // answers still on their way from OpenRouter
+  let writing = 0; // answers still on their way from the AI service
 
   async function fill(opts = {}) {
     if (running) return { busy: true, fieldCount: 0, filled: [], skipped: [] };
@@ -1076,7 +1211,7 @@
       const skipped = [];
       if (settings.highlight) { ensureStyle(); if (!opts.onlyNew) clearMarks(); }
 
-      const mark = (f, state) => settings.highlight && markTarget(f.el).setAttribute(MARK_ATTR, state);
+      const mark = (f, state) => settings.highlight && (f.kind === 'date' ? f.members : [f.el]).forEach((el) => markTarget(el).setAttribute(MARK_ATTR, state));
       const done = (f, key, value) => { filled.push({ label: f.d.display, key, value: clip(value, 60) }); filledHere.add(f.el); mark(f, 'filled'); };
       const skip = (f, reason, attention = false) => {
         skipped.push({ label: f.d.display, reason, required: !!f.d.required, attention: attention || !!f.d.required, el: f.el });
@@ -1086,10 +1221,11 @@
       const essays = [];
 
       for (const f of fields) {
-        if (opts.onlyNew && (touched.has(f.el) || f.el === focused)) continue;
+        if (opts.onlyNew && (touched.has(f.el) || f.el === focused || (f.kind === 'date' && f.members.includes(focused)))) continue;
         touched.add(f.el);
         if (f.members) f.members.forEach((m) => touched.add(m));
-        if (!settings.overwrite && isFilled(f)) { continue; }
+        // A date the user has begun is theirs to finish
+        if (!settings.overwrite && (f.kind === 'date' ? Object.values(f.parts).some(isFilled) : isFilled(f))) { continue; }
 
         if (f.kind === 'file') {
           const what = norm(f.d.label + ' ' + f.d.attrs + ' ' + f.d.context);
@@ -1121,6 +1257,16 @@
         if (!r) { skip(f, 'No matching info in your profile', f.d.required); continue; }
         if (r.quiet) continue;
         if (r.missing) { skip(f, r.reason || `Add your ${KEY_LABELS[r.key] || r.key} in LazyForm to fill this`, f.d.required || r.key === 'authorizedWithoutSponsorship'); continue; }
+        if (f.kind === 'date') {
+          const got = await fillDate(f, r.value);
+          if (!got) { skip(f, 'Couldn’t set this date — type it yourself', true); continue; }
+          done(f, r.key, got.shown);
+          if (got.guessed) {
+            skipped.push({ label: f.d.display, reason: 'Your profile has no day, so this says the 1st — check it', required: !!f.d.required, attention: true, el: f.el });
+            mark(f, 'review');
+          }
+          continue;
+        }
         const value = adaptValue(f.el, r.key, r.value);
 
         if (f.kind === 'select') {
@@ -1217,7 +1363,7 @@
     }
   }
 
-  // Swap in OpenRouter's answers when they arrive, except where the user has already started
+  // Swap in the AI service's answers when they arrive, except where the user has already started
   async function improve(coming, context, settings, opts, mark) {
     writing++;
     let res = null;
@@ -1249,13 +1395,13 @@
       ? lastResult.skipped.filter((s) => s.attention && fields.some((f) => f.el === s.el && (s.draft ? !readDrafts.has(f.el) : !answered(f))) && !optionalOptIn(s))
       : [];
     const empty = fields.filter((f) => f.d.required && !answered(f));
-    const invalid = fields.some((f) => f.el.getAttribute('aria-invalid') === 'true' || (f.el.willValidate && !f.el.validity.valid));
+    const invalid = fields.some((f) => (f.kind === 'date' ? f.members : [f.el]).some((el) => el.getAttribute('aria-invalid') === 'true' || (el.willValidate && !el.validity.valid)));
     const password = [...document.querySelectorAll('input[type=password]')].some(isVisible);
     return {
       id: location.pathname + '#' + heads + '#' + fields.map((f) => f.kind + f.d.display).join('|'),
       ready: autoNext && !running && !writing && !password && !invalid && !open.length && !empty.length && fields.length > 0,
       filled: fields.some((f) => filledHere.has(f.el)),
-      els: fields.map((f) => f.el),
+      els: fields.flatMap((f) => (f.kind === 'date' ? f.members : [f.el])),
       uploaded: fields.some((f) => f.kind === 'file' && isFilled(f)),
     };
   }
@@ -1293,7 +1439,7 @@
       const values = flatten(profile);
       const qa = profile.customQA || [];
       for (const f of fields) {
-        if (f.kind === 'file' || !isFilled(f)) continue;
+        if (f.kind === 'file' || f.kind === 'date' || !isFilled(f)) continue;
         if (isSensitive(f.d.display + ' ' + f.d.attrs) || (f.el.type || '') === 'password') continue;
         plan([f], profile);
         const r = resolve(f, values, qa, profile);

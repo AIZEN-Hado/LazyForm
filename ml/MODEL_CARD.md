@@ -100,7 +100,7 @@ Training on one person's material adds little over ready-made word meanings. One
 
 ## Company answers
 
-Version 1.5.0 can ask a hosted model through OpenRouter, if the user switches it on. LazyForm doesn't train or ship that model. Its own parts are the matching and the check on what comes back.
+If the user switches it on, LazyForm can ask a hosted model with the user's own API key: OpenAI, Claude, Gemini, OpenRouter, Groq, xAI, Mistral, DeepSeek, or any service or local model that accepts OpenAI's format. The model gets the user's whole background without contact details (`extension/story/background.js`). LazyForm doesn't train or ship that model. Its own parts are the matching and the check on what comes back.
 
 **Matching** (`extension/story/company.js`). Each thing a job asks for is compared with each line of the user's story by word meaning, at a cut-off of 0.5. On four made-up people and 47 requirements written with AI help:
 
@@ -115,7 +115,7 @@ The cut-off was chosen on these cases, so expect somewhat worse results on real 
 
 **The check** (`problem` in `extension/story/ai.js`). Rules, not a model. It turns down numbers and names that aren't in the facts, skills only the job post mentions, rows of general claims, and stock phrases. All 20 invented and 13 honest answers in `ml/answer_check.mjs` are judged correctly, but the rules were adjusted until they were, so that isn't an accuracy figure. Two small models (Qwen3 0.6B and Qwen2.5 1.5B) were given real job posts to find gaps. Bent facts still get through, such as "under 1 second" turned into "just over 1 second".
 
-**Not measured:** the quality of answers from the models LazyForm uses (GLM 5.3, Gemma 4).
+**Not measured:** the quality of answers from any of these models. No request has been made with a real key yet.
 
 ## Reproduce
 

@@ -191,6 +191,41 @@ try {
     await r.popup.close(); await page.close();
   }
 
+  // ------------------------------------------------------------ dates split over separate boxes
+  {
+    const saved = (await sw.evaluate(() => chrome.storage.local.get('profile'))).profile;
+    await sw.evaluate((p) => chrome.storage.local.set({ profile: p }), { ...saved, dateOfBirth: '1998-07-09', availableStartDate: '2026-12-15',
+      experience: [{ title: 'Senior Software Engineer', company: 'Example Payments', startDate: '2022-03' }, { title: 'Software Engineer', company: 'Old Shop', startDate: '2019-11', endDate: '2022-02' }],
+      education: [{ ...saved.education[0], startDate: '2015-08' }] });
+    const { page, tabId } = await openForm('http://127.0.0.1:8901/dates.html');
+    const r = await fillViaPopup(tabId, 'popup-dates.png');
+    const v = async (...ids) => (await Promise.all(ids.map((i) => page.inputValue('#' + i)))).map((x) => (/^\d+$/.test(x) ? Number(x) : x)).join('/');
+    const amber = (id) => page.evaluate((i) => document.getElementById(i).dataset.lazyform === 'review', id);
+    const is = async (name, want, ...ids) => { const got = await v(...ids); check(name, got === want, got); };
+    await is('Dates: month and year boxes of the current job', '3/2022', 's1m', 's1y');
+    await is('Dates: the current job gets no end date', '/', 'e1m', 'e1y');
+    await is('Dates: the second job gets its own start and end', '11/2019/2/2022', 's2m', 's2y', 'e2m', 'e2y');
+    await is('Dates: education that asks only for years', '2015/2019', 'fy', 'ly');
+    await is('Dates: month, day and year boxes that keep their own copy of the value', '12/15/2026', 'am', 'ad', 'ay');
+    check('Dates: three dropdowns, picked by month name and not by position', (await page.evaluate(() => ['bd', 'bm', 'by'].map((i) => document.getElementById(i).selectedOptions[0].text).join(' '))) === '9 July 1998', await v('bd', 'bm', 'by'));
+    await is('Dates: a month dropdown next to a year box', 'JUN/2019', 'gm', 'gy');
+    await is('Dates: “total experience: years, months” is not a date', '/', 'xy', 'xm');
+    check('Dates: boxes that refuse the value are marked, not called filled', (await v('nm', 'ny')) === '/' && (await amber('nm')), await v('nm', 'ny'));
+    check('Dates: a signature date is left for the user', (await v('sm', 'sd', 'sy')) === '//' && (await amber('sm')), await v('sm', 'sd', 'sy'));
+    await page.screenshot({ path: path.join(OUT, 'page-dates.png'), fullPage: true });
+    await r.popup.close(); await page.close();
+
+    // Only the month is known, and the form wants a day too. A date the user has begun is left alone
+    await sw.evaluate((p) => chrome.storage.local.set({ profile: p }), { ...saved, availableStartDate: '2026-12', dateOfBirth: '1998-07-09' });
+    const two = await openForm('http://127.0.0.1:8901/dates.html?again');
+    await two.page.selectOption('#by', '2001');
+    const r2 = await fillViaPopup(two.tabId);
+    const got = await two.page.evaluate(() => ['am', 'ad', 'ay', 'bd', 'bm', 'by'].map((i) => document.getElementById(i).value).join('/'));
+    check('Dates: a missing day becomes the 1st and is marked, and a date the user began is left alone', got === '12/01/2026///2001' && await two.page.evaluate(() => document.getElementById('am').dataset.lazyform === 'review'), got);
+    await sw.evaluate((p) => chrome.storage.local.set({ profile: p }), saved);
+    await r2.popup.close(); await two.page.close();
+  }
+
   // ------------------------------------------------------------ questions whose keywords mislead
   {
     const { page, tabId } = await openForm('http://127.0.0.1:8901/tricky.html');

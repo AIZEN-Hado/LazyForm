@@ -1,7 +1,7 @@
 /*
  * The only places where LazyForm goes online:
  *  get()  opens a public page, without cookies and without saying where the visit came from.
- *  ask()  sends a question to OpenRouter with the user's own key, and only once they switched it on.
+ *  ask()  sends a question to the AI service the user chose, with their own key, and only once they switched it on.
  */
 import { companyUrl } from './sites.js';
 
@@ -16,20 +16,33 @@ export async function get(url, { accept, site = false, max = 400000 } = {}) {
   return (await r.text()).slice(0, max);
 }
 
-const API = 'https://openrouter.ai/api/v1/';
-export async function ask(path, key, body, ms = 60000) {
+// service: from lib/providers.js, { name, url, key, headers, local }. The key goes to that address and nowhere else.
+export async function ask(service, path, body, ms = 150000) {
+  const { name } = service;
+  if (!service.url) throw new Error('Type the address of your AI service first');
   let r;
+  let text;
   try {
-    r = await fetch(API + path, {
-      method: body ? 'POST' : 'GET', credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(ms),
-      headers: { Authorization: 'Bearer ' + key, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    r = await fetch(service.url + path, {
+      method: body ? 'POST' : 'GET', credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', signal: AbortSignal.timeout(ms),
+      headers: { ...service.headers, ...(body ? { 'Content-Type': 'application/json' } : {}) },
       body: body ? JSON.stringify(body) : undefined,
     });
-  } catch (e) { throw new Error(e.name === 'TimeoutError' ? 'OpenRouter took too long' : 'Couldn’t reach OpenRouter'); }
-  if (r.status === 401) throw new Error('OpenRouter didn’t accept that key');
-  if (r.status === 402) throw new Error('OpenRouter says this key has no allowance left');
-  if (r.status === 429) throw new Error('The free limit is used up for now. Try again later');
-  if (r.status === 404) throw new Error('None of the approved free models is available right now');
-  if (!r.ok) throw new Error('OpenRouter answered with error ' + r.status);
-  return r.text();
+    text = await r.text();
+  } catch (e) { throw new Error(e.name === 'TimeoutError' ? `${name} took too long` : `Couldn’t reach ${name}${service.local ? '. Is it running, and does it accept browser extensions?' : ''}`); }
+  if (r.ok) return text;
+  let said = '';
+  try { const j = [JSON.parse(text)].flat()[0]; said = String(j.error?.metadata?.raw || j.error?.message || (typeof j.error === 'string' ? j.error : '') || j.message || ''); } catch {}
+  if (service.key) said = said.split(service.key).join('[key]');
+  said = said.replace(/\s+/g, ' ').trim().slice(0, 180);
+  const big = r.status === 413 || (r.status === 400 && /context|too (long|large|many)|maximum.{0,30}tokens|token limit/i.test(said));
+  const wrong = r.status === 401 || (r.status === 400 && /api.?key/i.test(said)); // Google answers 400 to a wrong key
+  const why = wrong ? `${name} didn’t accept that key`
+    : big ? `Your background is too long for this model. Pick a bigger one`
+      : r.status === 402 || /insufficient.{0,12}(quota|balance|credit)|credit balance is too low/i.test(said) ? `${name} says this key has no credit left`
+        : r.status === 429 ? `${name}’s limit is used up for now. Try again later`
+          : r.status === 403 ? (service.local ? `${name} turned LazyForm away. It has to be told to accept browser extensions` : `${name} doesn’t allow this key to do that${said ? ': ' + said : ''}`)
+            : r.status === 404 && service.openrouter ? 'Nobody offers that model without training on your text. Pick another one'
+              : `${name} answered with error ${r.status}${said ? ': ' + said : ''}`;
+  throw Object.assign(new Error(why.replace(/[.\s]+$/, '')), { big });
 }
