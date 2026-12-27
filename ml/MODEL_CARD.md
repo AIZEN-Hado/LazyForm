@@ -29,7 +29,7 @@ Scored once on 60 companies that were not used for training or tuning. The real 
 | Engine | Wrong fills | Wrong-fill rate (95% CI) | Coverage (95% CI) | Macro-F1 |
 | --- | --- | --- | --- | --- |
 | 1.1.0: regex rules only | 91 of 1010 | 9.0% (6.8 to 11.2) | 88.7% (86.3 to 90.9) | 0.736 |
-| 1.2.0: rules + model (shipped) | 18 of 945 | 1.9% (1.0 to 2.9) | 89.5% (86.7 to 92.2) | 0.789 |
+| 1.2.0: rules + model (shipped) | 17 of 944 | 1.8% (0.9 to 2.9) | 89.5% (86.7 to 92.2) | 0.790 |
 | model only | 14 of 938 | 1.5% (0.6 to 2.6) | 89.2% (86.4 to 92.1) | 0.807 |
 | MiniLM only (not shipped) | 10 of 939 | 1.1% (0.5 to 1.7) | 89.7% (86.7 to 92.7) | 0.847 |
 | rules + MiniLM (not shipped) | 60 of 1000 | 6.0% (4.5 to 7.7) | 90.7% (88.3 to 93.1) | 0.799 |
@@ -39,18 +39,18 @@ Scored once on 60 companies that were not used for training or tuning. The real 
 | Engine | Wrong fills | Wrong-fill rate (95% CI) | Coverage (95% CI) | Macro-F1 |
 | --- | --- | --- | --- | --- |
 | 1.1.0: regex rules only | 91 of 303 | 30.0% (24.0 to 35.6) | 70.4% (65.0 to 75.5) | 0.625 |
-| 1.2.0: rules + model (shipped) | 18 of 236 | 7.6% (4.0 to 11.8) | 72.4% (66.3 to 78.5) | 0.690 |
+| 1.2.0: rules + model (shipped) | 17 of 235 | 7.2% (3.7 to 11.5) | 72.4% (66.3 to 78.5) | 0.690 |
 | model only | 14 of 228 | 6.1% (2.6 to 10.3) | 71.1% (64.8 to 78.2) | 0.727 |
 | MiniLM only (not shipped) | 10 of 229 | 4.4% (2.1 to 6.8) | 72.8% (65.8 to 80.4) | 0.784 |
 | rules + MiniLM (not shipped) | 60 of 291 | 20.6% (16.1 to 25.8) | 76.7% (70.8 to 82.2) | 0.709 |
 
-Change from 1.1.0 to 1.2.0 on all questions, 95% interval from resampling whole companies: wrong-fill rate down 4.9 to 9.3 points; coverage between 0.5 points lower and 2.1 points higher, so no clear change.
+Change from 1.1.0 to 1.2.0 on all questions, 95% interval from resampling whole companies: wrong-fill rate down 5.1 to 9.4 points; coverage between 0.5 points lower and 2.1 points higher, so no clear change.
 
 The model's top answer is right for 97.2% of questions, and its confidence is well calibrated (expected calibration error 0.010): when it says 0.99, it is right 99% of the time.
 
 MiniLM (all-MiniLM-L6-v2, fine-tuned on four of the five development folds, tuned on the fifth) shows what a 90 MB transformer would add: 10 wrong fills instead of 14 when each works alone. "Rules + MiniLM" is not a fair comparison, because its single tuning fold chose a setting that never overrides the rules.
 
-**First run and shipped version.** The first run of the test set gave 14 wrong fills of 940 (1.5%) and 89.4% coverage; it is kept in [`results_first_run.json`](results_first_run.json). An existing form test then showed that "Location (City)" was being left blank, because rule and model used two names for one fact. The fix filled five more test questions, four of which count as wrong because the box also asks for the state. Nothing else changed after the first run.
+**First run and shipped version.** The first run of the test set gave 14 wrong fills of 940 (1.5%) and 89.4% coverage; it is kept in [`results_first_run.json`](results_first_run.json). An existing form test then showed that "Location (City)" was being left blank, because rule and model used two names for one fact. The fix filled five more test questions, four of which count as wrong because the box also asks for the state. Later, "Do you require a work permit?" was stopped from getting the "authorized to work" Yes. That mistake was seen in the test set, but the fix was made because development data showed the same one; it changed one test question. Nothing else changed after the first run.
 
 **An earlier version failed.** Round 1 was scored on 42 other companies. It cut wrong fills from 10.7% to 2.5% but coverage fell from 90.2% to 89.1%, which broke the ship rule. Those companies then became training data, thresholds were chosen by cross-validation, and the 60 test companies above were collected fresh.
 
@@ -58,7 +58,6 @@ MiniLM (all-MiniLM-L6-v2, fine-tuned on four of the five development folds, tune
 
 ## Known failures
 
-- "Do you require a work permit, visa…?" is answered with the work-authorization "Yes". Both versions get this wrong. Check that answer yourself.
 - "Will you require relocation?" is answered as if it asked "are you willing to relocate?".
 - "Which city and state…?" gets the city only.
 - "What is your current position at [this company]?" gets the current job title.

@@ -65,7 +65,8 @@
     // "Authorized to work WITHOUT sponsorship?" is the opposite question to "Do you need sponsorship?"
     { key: 'authorizedWithoutSponsorship', re: /(authori[sz]|eligible|entitled|permitted|allowed|right to work|able to work|can you|unrestricted).{0,140}(without|not (need|require)).{0,60}sponsor/, not: /(will|would|do) you( now)?.{0,40} (need|require)/ },
     { key: 'requireSponsorship', re: /sponsor/ },
-    { key: 'authorizedToWork', re: /(legally )?(authori[sz]ed|eligible|permitted|allowed) to work|right to work|work authori[sz]ation|work permit|employment eligibility/ },
+    // "Do you REQUIRE a work permit?" is not "Are you allowed to work?": a Yes there means the opposite
+    { key: 'authorizedToWork', not: /\b(do|will|would) you\b(?!.{0,80}\bwithout\b).{0,80}\b(require|need)\b/, re: /(legally )?(authori[sz]ed|eligible|permitted|allowed) to work|right to work|work authori[sz]ation|work permit|employment eligibility/ },
     { key: 'willingToRelocate', re: /relocat/ },
     { key: 'over18', re: /18 years|over 18|at least 18|eighteen|legal age/ },
     { key: 'pronouns', re: /pronoun/ },

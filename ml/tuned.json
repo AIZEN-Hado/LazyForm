@@ -18,7 +18,7 @@
     "new": {
       "keep": 0.01,
       "add": 0.6,
-      "wrong_rate": 0.026,
+      "wrong_rate": 0.0245,
       "coverage": 0.9012
     }
   }

@@ -202,6 +202,7 @@ try {
     check('Tricky: "state-of-the-art" does not get the state', (await v('#t4')) === '', await v('#t4'));
     check('Tricky: years of one skill does not get total years', (await v('#t5')) === '' && (await v('#t9')) === '6', `${await v('#t5')} | ${await v('#t9')}`);
     check('Tricky: pay and work-permission wording the rules miss is left for the user', (await v('#t6')) === '' && (await amber('#t6')) && (await v('#t7')) === '' && (await amber('#t7')));
+    check('Tricky: "do you require a work permit?" does not get the "authorized to work" Yes', (await v('#t12')) === '' && (await amber('#t12')), await v('#t12'));
     check('Tricky: plain fields still fill', (await v('#t10')) === PROFILE.email);
     check('Tricky: form NOT submitted', !(await page.evaluate(() => window.__submitted)));
     await page.screenshot({ path: path.join(OUT, 'page-tricky.png'), fullPage: true });
