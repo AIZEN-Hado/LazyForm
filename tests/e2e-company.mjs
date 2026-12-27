@@ -154,6 +154,7 @@ try {
   const offered = () => page.$$eval('#ai-models option', (o) => o.map((x) => x.value).join());
   check('OpenRouter: the two checked free models come first, and free ones that may train on a resume aren’t offered', (await offered()) === 'free:private,free:fast,maker/big-writer' && (await page.inputValue('#ai-models')) === 'free:private', await offered());
   await page.locator('#ai-preview > summary').click();
+  await page.waitForFunction(() => document.querySelector('#ai-preview-text').textContent); // filled in just after it opens
   const shown = await page.textContent('#ai-preview-text');
   check('Everything it will get can be read beforehand: resume, LinkedIn, GitHub and notes', /campus hackathon/.test(shown) && /likes slow problems/.test(shown) && /queue-sim/.test(shown) && /finding out why/.test(shown), shown);
 
@@ -245,14 +246,19 @@ try {
   check('No errors on the setup page', !errors.length, errors.join(' | '));
 
   // ------------------------------------------------------------ on a job form
-  await sw.evaluate(() => { self.__delay = 2500; });
+  await sw.evaluate(async () => {
+    self.__delay = 2500;
+    const { companies } = await chrome.storage.local.get('companies');
+    delete companies.globex.answers['How would you contribute to our team?']; // so this one has to be written on the form
+    await chrome.storage.local.set({ companies });
+  });
   f = await openForm();
   check('The user’s own answer for this company is used at once', (await f.v('why')) === mine, await f.v('why'));
   const early = await f.v('contrib');
   await f.form.click('#self');
   await f.form.keyboard.type('Hi, ');
   await f.form.waitForFunction(() => /single query/.test(document.getElementById('contrib').value) && /^You need/.test(document.getElementById('contrib').value), null, { timeout: 12000 });
-  check('An answer about the job replaces the draft when it arrives', true, early);
+  check('An answer about the job replaces the draft when it arrives', early.length > 20 && !/^You need/.test(early), early);
   check('A box the user has started is not touched', /^.*Hi, .*$/s.test(await f.v('self')) && !(await f.v('self')).startsWith('I like finding'), await f.v('self'));
   check('The cursor stays where the user was typing', (await f.form.evaluate(() => document.activeElement.id)) === 'self');
   const sentByForm = (await asked(sw)).filter((x) => /chat\/completions/.test(x.url)).map((x) => x.body).join('');
