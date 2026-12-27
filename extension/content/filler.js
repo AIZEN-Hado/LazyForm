@@ -1029,14 +1029,37 @@
       } catch {}
     }
     if (!company) company = (document.title.match(/\bat ([A-Z][\w&.' ]{1,40}?)(?:\s[|–—-]|$)/) || [])[1] || '';
+    if (!company) {
+      const site = document.querySelector('meta[property="og:site_name"]')?.content || '';
+      if (site.length < 40 && !/\b(careers?|jobs?|linkedin|indeed|greenhouse|lever|workday|workable|ashby|smartrecruiters|naukri|glassdoor|google forms)\b/i.test(site)) company = site;
+    }
     if (!job) job = [...document.querySelectorAll('h1,h2,[class*="description" i],[id*="description" i]')].filter(isVisible).slice(0, 8).map((n) => textOf(n)).join(' ');
     return { company: String(company).trim(), job: job.slice(0, 6000) };
+  }
+
+  // The words on the page without the form, menus or anything typed. Copied into an empty
+  // document first, so nothing loads or runs. Used only when AI answers are switched on.
+  function pageCopy() {
+    const copy = document.implementation.createHTMLDocument('').importNode(document.body, true);
+    const drop = (what) => copy.querySelectorAll(what).forEach((n) => n.remove());
+    drop(`script,style,noscript,svg,iframe,nav,footer,input,textarea,select,button,template,[contenteditable],[${UI_ATTR}]`);
+    // Some sites put the whole page inside one form
+    if ([...copy.querySelectorAll('form')].reduce((n, f) => n - f.textContent.length, copy.textContent.length) > 400) drop('form');
+    const head = [...document.querySelectorAll('title,meta[name="description"],meta[property="og:site_name"],script[type="application/ld+json"]')].map((n) => n.outerHTML).join('\n');
+    return (head.slice(0, 100000) + copy.innerHTML.replace(/ (class|style|data-[\w-]+|aria-[\w-]+)="[^"]*"/g, '')).slice(0, 300000);
+  }
+
+  // Set an answer without moving the cursor away from where the user is typing
+  function setQuietly(el, value) {
+    setNativeValue(el, value);
+    fire(el, 'input', 'change');
   }
   let lastResult = null;
   let lastFields = [];
   let autoNext = true;
   const filledHere = new WeakSet();
   let running = false;
+  let writing = 0; // answers still on their way from OpenRouter
 
   async function fill(opts = {}) {
     if (running) return { busy: true, fieldCount: 0, filled: [], skipped: [] };
@@ -1143,23 +1166,31 @@
         }
       }
 
+      let better = null;
       if (essays.length) {
-        let drafts = null;
-        try { drafts = await chrome.runtime.sendMessage({ type: 'story:draft', questions: essays.map(({ f }) => ({ text: f.d.display, max: f.el.maxLength })), ...jobContext() }); } catch {}
+        const questions = essays.map(({ f }) => ({ text: f.d.display, max: f.el.maxLength }));
+        const context = jobContext();
+        let res = null;
+        try { res = await chrome.runtime.sendMessage({ type: 'story:draft', questions, ...context }); } catch {}
+        const coming = [];
         essays.forEach(({ f, r }, i) => {
-          const d = drafts?.[i];
+          const d = res?.drafts?.[i];
           if (isFilled(f) || !f.el.isConnected) return; // the user got there first
-          if (!d?.text) {
+          const more = !!res?.more?.[i];
+          if (d?.text) {
+            typeText(f.el, d.text);
+            filled.push({ label: f.d.display, key: 'draft', value: clip(d.text, 60) });
+            filledHere.add(f.el);
+            watchDraft(f.el);
+            skipped.push({ label: f.d.display, reason: d.prepared ? `From ${d.source} — read it before you send` : d.own ? 'Your saved answer — check it fits this question' : `Draft from ${d.source} — read it before you send`, required: !!f.d.required, attention: true, draft: true, el: f.el });
+            mark(f, 'review');
+          } else {
             const known = r && (r.reason || (r.unsure ? `Not sure what this asks (maybe your ${KEY_LABELS[r.key] || r.key}) — answer it yourself` : `Add your ${KEY_LABELS[r.key] || r.key} in LazyForm to fill this`));
-            return skip(f, d?.reason || known || 'No matching info in your profile', !!d?.human || !!(r && r.unsure));
+            skip(f, d?.reason || known || 'No matching info in your profile', !!d?.human || !!(r && r.unsure));
           }
-          typeText(f.el, d.text);
-          filled.push({ label: f.d.display, key: 'draft', value: clip(d.text, 60) });
-          filledHere.add(f.el);
-          watchDraft(f.el);
-          skipped.push({ label: f.d.display, reason: d.own ? 'Your saved answer — check it fits this question' : `Draft from ${d.source} — read it before you send`, required: !!f.d.required, attention: true, draft: true, el: f.el });
-          mark(f, 'review');
+          if (more) { const line = skipped[skipped.length - 1]; coming.push({ f, line, was: line.reason, placed: f.el.value, question: questions[i] }); line.reason = 'Writing a better answer…'; }
         });
+        if (coming.length) better = () => improve(coming, context, settings, opts, mark);
       }
 
       // Keep a running list for the page so auto-apply mode can show everything left to do
@@ -1179,10 +1210,31 @@
         pageNeeds: lastResult.skipped.filter((s) => s.attention).length,
       };
       if (settings.showPanel && !opts.silent && fields.length) showPanel(lastResult);
+      better?.();
       return result;
     } finally {
       running = false;
     }
+  }
+
+  // Swap in OpenRouter's answers when they arrive, except where the user has already started
+  async function improve(coming, context, settings, opts, mark) {
+    writing++;
+    let res = null;
+    try { res = await chrome.runtime.sendMessage({ type: 'story:write', questions: coming.map((c) => c.question), company: context.company, html: pageCopy() }); } catch {}
+    coming.forEach(({ f, line, was, placed }, i) => {
+      line.reason = was;
+      const a = res?.answers?.[i];
+      if (!a?.text) { if (res?.error) line.reason += ` (${res.error})`; return; }
+      if (!f.el.isConnected || readDrafts.has(f.el) || f.el === document.activeElement || f.el.value !== placed) return;
+      setQuietly(f.el, a.text);
+      if (!line.draft) { lastResult?.filled.push({ label: f.d.display, key: 'draft', value: clip(a.text, 60) }); filledHere.add(f.el); watchDraft(f.el); }
+      Object.assign(line, { reason: `Written from ${a.source} — read it before you send`, attention: true, draft: true });
+      mark(f, 'review');
+    });
+    writing--;
+    if (settings.showPanel && !opts.silent && lastResult && document.getElementById('lazyform-panel-host')) showPanel(lastResult);
+    window.__lazyFormSession?.again?.();
   }
 
   // Styled dropdowns empty their text box after a pick and show the choice next to it
@@ -1201,7 +1253,7 @@
     const password = [...document.querySelectorAll('input[type=password]')].some(isVisible);
     return {
       id: location.pathname + '#' + heads + '#' + fields.map((f) => f.kind + f.d.display).join('|'),
-      ready: autoNext && !running && !password && !invalid && !open.length && !empty.length && fields.length > 0,
+      ready: autoNext && !running && !writing && !password && !invalid && !open.length && !empty.length && fields.length > 0,
       filled: fields.some((f) => filledHere.has(f.el)),
       els: fields.map((f) => f.el),
       uploaded: fields.some((f) => f.kind === 'file' && isFilled(f)),

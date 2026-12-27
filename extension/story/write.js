@@ -98,7 +98,7 @@ const flow = (lines, place) => lines.map((l, i) => {
   return i === 1 && /^I [a-z]/.test(t) && !/^I (also|was|am|spent)\b/.test(t) ? 'I also ' + t.slice(2) : t;
 });
 
-function limits(question, maxLength) {
+export function limits(question, maxLength) {
   const q = String(question || '');
   const n = (re) => { const m = q.match(re); return m ? Number(m[2] || m[1]) : 0; };
   const sentences = n(/(\d)\s*(?:-|–|to)?\s*(\d)?\s*(?:sentences|lines)/i) || (/\b(briefly|brief|a few sentences|short)\b/i.test(q) ? 3 : 0) || (/\btwo sentences\b/i.test(q) ? 2 : 0);
@@ -125,7 +125,7 @@ const AI_RE = /\b(ai|gpt|chatgpt|claude|copilot|cursor|llms?|gemini|machine lear
 const TEAM_RE = /\b(team|teammates?|with|together|colleagues?|mentor\w*|paired|collaborat\w*|taught|helped|volunteers?|students)\b/i;
 const LESSON_RE = /\b(mistakes?|my fault|went wrong|was wrong|got wrong|fail(ed|ure|s)|lessons?|learn(ed|t) (that|to|the hard way|not)|reali[sz]ed|should have|(do|did) differently)\b/i;
 
-function company(question, given) {
+export function company(question, given) {
   const m = String(question).match(/\b(?:at|join|joining|for|why)\s+([A-Z][\w&.-]*(?:\s+[A-Z][\w&.-]*){0,2})/);
   return m && !/^(You|This|The|Our|Us|We|I|Do|Are|Did|Should)\b/.test(m[1]) ? m[1].replace(/[?.!,]+$/, '') : given || '';
 }
@@ -134,9 +134,12 @@ function company(question, given) {
  * → { text, kind, item, source } to put in the box, or { reason } when it should be left to the user.
  * context: { company, job (text about the job on the page), maxLength }
  */
+export const EXACT_RE = /\b(salary|ctc|compensation|(expected|desired|current) pay|pay (range|rate|expectations?)|hourly rate|visa|notice period)\b/i;
 export function draft(question, story, context = {}) {
   const items = (story?.items || []).filter((i) => i.on !== false && (i.lines || []).length);
   if (wantsHuman(question)) return { reason: 'This asks for an answer written without AI, so write it yourself', human: true };
+  // "What salary do you want, and why?" is not a question about liking the company
+  if (EXACT_RE.test(question)) return null;
   let { kind, p } = askKind(question);
   if (kind === 'none') {
     // "Have you worked with hardware?" is worth a try, but only if the story clearly covers it

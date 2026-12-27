@@ -1,5 +1,6 @@
 import { SECTIONS, REPEATS, DEFAULT_SETTINGS } from './schema.js';
 import { renderStory, setStory, getStory, storyCount, useResume } from './story.js';
+import { renderCompany, setCompany, getCompanies, companyCount, redrawCompany } from './company.js';
 
 const SITE_ORIGINS = ['https://*/*', 'http://*/*'];
 const MAX_RESUME = 5 * 1024 * 1024;
@@ -273,7 +274,9 @@ function renderSettings() {
       if (!['auto', 'DD/MM/YYYY', 'MM/DD/YYYY'].includes(settings.dateFormat)) settings.dateFormat = 'auto';
       resume = data.resume && typeof data.resume.dataUrl === 'string' && data.resume.dataUrl.startsWith('data:') ? data.resume : resume;
       if (data.story && Array.isArray(data.story.items)) setStory(data.story);
-      await chrome.storage.local.set({ profile, settings, story: getStory(), ...(resume ? { resume } : {}) });
+      // A backup never carries the OpenRouter key; the one in this browser stays
+      if (data.companies && typeof data.companies === 'object') setCompany((await chrome.storage.local.get('ai')).ai, data.companies);
+      await chrome.storage.local.set({ profile, settings, story: getStory(), companies: getCompanies(), ...(resume ? { resume } : {}) });
       render();
       toast('Backup imported');
     } catch (e) { toast('Couldn’t import: ' + e.message); }
@@ -282,16 +285,16 @@ function renderSettings() {
 
   wrap.append(el('div', { class: 'row-actions' },
     el('button', { type: 'button', class: 'btn', text: 'Export backup', onclick: () => {
-      const blob = new Blob([JSON.stringify({ app: 'LazyForm', version: 1, profile, settings, resume, story: getStory() }, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ app: 'LazyForm', version: 1, profile, settings, resume, story: getStory(), companies: getCompanies() }, null, 2)], { type: 'application/json' });
       const a = el('a', { href: URL.createObjectURL(blob), download: 'lazyform-profile.json' });
       a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     } }),
     el('button', { type: 'button', class: 'btn', text: 'Import backup', onclick: () => importInput.click() }),
     importInput,
     el('button', { type: 'button', class: 'btn ghost danger', text: 'Delete all my data', onclick: async () => {
-      if (!confirm('Delete your whole LazyForm profile, resume and saved answers from this browser? This can’t be undone.')) return;
+      if (!confirm('Delete your whole LazyForm profile, resume, saved answers and OpenRouter key from this browser? This can’t be undone.')) return;
       await chrome.storage.local.clear();
-      profile = {}; settings = { ...DEFAULT_SETTINGS }; resume = null; setStory(null);
+      profile = {}; settings = { ...DEFAULT_SETTINGS }; resume = null; setStory(null); setCompany(null, null);
       render(); toast('All data deleted');
     } }),
   ));
@@ -319,6 +322,7 @@ function sectionCount(sec) {
   if (sec.special === 'qa') return String((profile.customQA || []).filter((q) => q.question && q.answer).length || '');
   if (sec.special === 'resume') return resume ? '✓' : '';
   if (sec.special === 'story') return storyCount();
+  if (sec.special === 'company') return companyCount();
   return '';
 }
 
@@ -341,7 +345,8 @@ function render() {
       : sec.repeat ? renderRepeat(sec)
       : sec.special === 'qa' ? renderQA()
       : sec.special === 'resume' ? renderResume()
-      : sec.special === 'story' ? renderStory({ el, toast, profile: () => profile, resume: () => resume, saved: updateNavCounts })
+      : sec.special === 'story' ? renderStory({ el, toast, profile: () => profile, resume: () => resume, saved: () => { updateNavCounts(); redrawCompany(); } })
+      : sec.special === 'company' ? renderCompany({ el, toast, profile: () => profile, saved: updateNavCounts })
       : renderSettings();
     form.append(el('section', { class: 'card', id: sec.id, 'aria-labelledby': sec.id + '-h' },
       el('h2', { id: sec.id + '-h', text: sec.title }),
@@ -359,12 +364,13 @@ function render() {
 }
 
 async function init() {
-  const data = await chrome.storage.local.get(['profile', 'settings', 'resume', 'story']);
+  const data = await chrome.storage.local.get(['profile', 'settings', 'resume', 'story', 'ai', 'companies']);
   profile = data.profile || {};
   const { autoDetect, ...saved } = data.settings || {};
   settings = { ...DEFAULT_SETTINGS, ...saved };
   resume = data.resume || null;
   setStory(data.story);
+  setCompany(data.ai, data.companies);
   renderSettings.granted = await chrome.permissions.contains({ origins: SITE_ORIGINS });
   render();
   try {

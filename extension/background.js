@@ -1,18 +1,11 @@
-import { draft } from './story/write.js';
+import { draft, wantsHuman } from './story/write.js';
+import { readPage, readCompany, brief, nameOf, siteOf, prepared, companyKey } from './story/company.js';
+import { ready, route, write } from './story/ai.js';
 import { fillTab, FILES, SITE_ORIGINS } from './lib/run.js';
+import { ATS_DOMAINS } from './lib/sites.js';
 
-// Job-application platforms a career page commonly hands you off to.
-// Auto-apply mode keeps working on these and on the site where it was started;
+// Auto-apply mode keeps working on the known job platforms (lib/sites.js) and on the site where it was started;
 // any other site asks first.
-const ATS_DOMAINS = [
-  'greenhouse.io', 'lever.co', 'ashbyhq.com', 'myworkdayjobs.com', 'myworkday.com', 'workday.com', 'myworkdaysite.com',
-  'smartrecruiters.com', 'icims.com', 'taleo.net', 'successfactors.com', 'successfactors.eu', 'sapsf.com', 'sapsf.eu',
-  'jobvite.com', 'bamboohr.com', 'workable.com', 'recruitee.com', 'breezy.hr', 'applytojob.com', 'teamtailor.com',
-  'personio.de', 'personio.com', 'oraclecloud.com', 'freshteam.com', 'zohorecruit.com', 'zohorecruit.in',
-  'darwinbox.in', 'darwinbox.com', 'keka.com', 'rippling.com', 'rippling-ats.com', 'dover.com', 'wellfound.com',
-  'jazzhr.com', 'paylocity.com', 'adp.com', 'ultipro.com', 'ukg.com', 'avature.net', 'eightfold.ai', 'phenompeople.com',
-  'hirebridge.com', 'pinpointhq.com', 'homerun.co', 'comeet.com', 'comeet.co', 'gem.com', 'hire.trakstar.com',
-];
 const MAX_STEPS = 60; // most steps auto-apply will leave by itself in one session
 const IDLE_LIMIT_MS = 3 * 60 * 60 * 1000; // a session ends after 3 hours without activity
 
@@ -107,20 +100,57 @@ chrome.tabs.onRemoved.addListener((tabId) => withLock(async () => {
   if (sessions[tabId]) { delete sessions[tabId]; await saveSessions(sessions); }
 }));
 
-// Long questions: the page sends the wording, this worker drafts an answer from the user's story.
-// Only our own content scripts can send this; a website cannot.
+// Long questions: the page sends the wording, this worker answers from the user's story.
+//  story:draft  at once, on this computer
+//  story:write  a better version from OpenRouter, only if the user switched that on
+// Only our own content scripts can send these; a website cannot.
+async function companyFor(page, url) {
+  const post = readPage(String(page?.html || '').slice(0, 300000), url);
+  const name = nameOf(post) || String(page?.company || '').slice(0, 60);
+  const { companies = {} } = await chrome.storage.local.get('companies');
+  const known = companies[companyKey(name)];
+  const now = brief([post], { name });
+  if (known) return { company: known.name, title: now.title || known.title, facts: known.facts.length ? known.facts : now.facts, needs: now.needs.length ? now.needs : known.needs };
+  const site = siteOf(post, name);
+  let pages = [];
+  if (site && (await chrome.permissions.contains({ origins: [site + '*'] }))) {
+    const id = 'site:' + site;
+    const had = (await chrome.storage.session.get(id))[id];
+    if (had) return { company: now.name, title: now.title, needs: now.needs, facts: now.facts.concat(had).slice(0, 10) };
+    try { pages = await readCompany(site); } catch {}
+    await chrome.storage.session.set({ [id]: brief(pages, { name }).facts });
+  }
+  const all = brief([post, ...pages], { name });
+  return { company: all.name, title: now.title, facts: all.facts, needs: now.needs };
+}
+
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
-  if (sender.id !== chrome.runtime.id || msg.type !== 'story:draft' || !sender.tab) return;
+  if (sender.id !== chrome.runtime.id || !['story:draft', 'story:write'].includes(msg.type) || !sender.tab) return;
   (async () => {
-    const { story } = await chrome.storage.local.get('story');
-    const list = Array.isArray(msg.questions) ? msg.questions.slice(0, 40) : [];
-    return list.map((q) => draft(String(q.text || '').slice(0, 2000), story?.ready, { maxLength: Number(q.max) || 0, company: String(msg.company || '').slice(0, 80), job: String(msg.job || '').slice(0, 6000) }));
-  })().then(reply, () => reply(null));
+    const { story, ai, companies, profile } = await chrome.storage.local.get(['story', 'ai', 'companies', 'profile']);
+    const list = (Array.isArray(msg.questions) ? msg.questions.slice(0, 40) : []).map((q) => ({ text: String(q.text || '').slice(0, 2000), max: Number(q.max) || 0 }));
+    const company = String(msg.company || '').slice(0, 80);
+    if (msg.type === 'story:draft') {
+      const context = { company, job: String(msg.job || '').slice(0, 6000) };
+      return {
+        drafts: list.map((q) => {
+          const mine = prepared(companies, company, q.text);
+          if (mine && !wantsHuman(q.text) && (!(q.max > 0) || mine.text.length <= q.max)) return { text: mine.text, source: `your ${mine.company} answers`, own: true, prepared: true };
+          return draft(q.text, story?.ready, { ...context, maxLength: q.max });
+        }),
+        // Which of them OpenRouter will be asked about
+        more: ready(ai) ? list.map((q) => !prepared(companies, company, q.text) && route(q.text, story?.ready, { ...context, maxLength: q.max, facts: [1] }).send) : [],
+      };
+    }
+    if (!ready(ai)) return null;
+    const context = await companyFor({ html: msg.html, company }, sender.url);
+    return { answers: await write(list.slice(0, 15), story?.ready, context, ai, profile) };
+  })().then(reply, (e) => reply({ error: e.message }));
   return true;
 });
 
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
-  if (sender.id !== chrome.runtime.id || msg.type === 'story:draft') return;
+  if (sender.id !== chrome.runtime.id || ['story:draft', 'story:write'].includes(msg.type)) return;
   withLock(async () => {
     // From the popup / settings (our own extension pages)
     if (sender.url && sender.url.startsWith(chrome.runtime.getURL(''))) {

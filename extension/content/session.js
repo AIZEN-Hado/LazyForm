@@ -266,5 +266,5 @@
 
   window.addEventListener('pagehide', () => { if (active && seen) send({ type: 'session:left', id: seen }); });
 
-  window.__lazyFormSession = { start, stop: stopLocal };
+  window.__lazyFormSession = { start, stop: stopLocal, again: () => { lastRun = 0; schedule(); } };
 })();

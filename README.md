@@ -8,8 +8,8 @@
 <br>
 
 [![Chrome](https://img.shields.io/badge/Chrome-Manifest_V3-0a0a0a?style=for-the-badge&logo=googlechrome&logoColor=white)](#-install)
-[![On-device](https://img.shields.io/badge/profile-stays_on--device-0a0a0a?style=for-the-badge&logo=shieldsdotio&logoColor=white)](#-privacy)
-[![Tests](https://img.shields.io/badge/tests-177_passing-16a34a?style=for-the-badge&logo=playwright&logoColor=white)](#-tested-in-a-real-browser)
+[![AI answers off by default](https://img.shields.io/badge/AI_answers-off_by_default-0a0a0a?style=for-the-badge&logo=shieldsdotio&logoColor=white)](#-privacy)
+[![Tests](https://img.shields.io/badge/tests-207_passing-16a34a?style=for-the-badge&logo=playwright&logoColor=white)](#-tested-in-a-real-browser)
 [![Wrong fills](https://img.shields.io/badge/wrong_fills-8.7%25_→_1.7%25-0a0a0a?style=for-the-badge)](#-how-accurate-is-it)
 [![License](https://img.shields.io/badge/license-MIT-0a0a0a?style=for-the-badge)](LICENSE)
 
@@ -43,7 +43,7 @@ Keyword rules plus a 296 KB machine-learning model that runs on your device. It 
 <td width="33%" valign="top">
 
 ### ⛨ &nbsp;Private by design
-No server and no analytics. Your profile and resume live in `chrome.storage.local` and are never uploaded. The only thing LazyForm looks up online is your GitHub projects or a site you linked, when you press the button.
+No server and no analytics. Your profile and resume live in `chrome.storage.local`. The resume file is never uploaded. Parts of your story go to OpenRouter only if you switch on AI answers.
 
 </td>
 </tr>
@@ -64,6 +64,9 @@ Answer a new question yourself, click **Save my new answers**, and it fills that
 
 ### ✎ &nbsp;Drafts from your story
 "What was your biggest challenge?" gets a draft built from your own resume and projects, by a small neural network trained in your browser. You read every draft before it goes.
+
+### ⌕ &nbsp;Knows the company
+"Why do you want to work here?" Paste a job link: LazyForm reads the post and the company's site, shows where your story matches, and can write answers with a free AI model.
 
 ### ⌘ &nbsp;Keyboard first
 <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> fills the page. <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd> toggles auto-apply.
@@ -233,6 +236,33 @@ More detail is in the [model card](ml/MODEL_CARD.md#drafted-answers).
 
 <br>
 
+## ⌕ Company answers
+
+For questions the drafts above can't answer well: "Why do you want to work here?", "How are you a good fit?", "How would you contribute?", "Why should we hire you?".
+
+1. **Paste a link** to a job post or a company website under **Company answers** on the setup page. LazyForm pulls out what the company says about itself and what the job asks for. If a site can't be read, paste the text instead.
+2. **See the match.** Each thing the job asks for is shown next to the line of your story that covers it, or listed as missing. This part runs in your browser and needs no key.
+3. **Write the answers.** Switch on AI answers and add your own free [OpenRouter](https://openrouter.ai) key. There are 24 common questions ready to go, and a box for any other. On a job form, the answers replace the offline drafts when they arrive, unless you've started typing.
+
+**What is sent to OpenRouter:** the question, up to 18 lines of your story with the names of those jobs and projects, your skills, degree and goal, up to three answers you edited (so it can match how you write), and what the company says about itself. Your name, email, phone, address and links are taken out first. Your employers and projects can still be recognisable. **See exactly what was sent last time** on the setup page shows the full message.
+
+**Which models:** most free models train on what they're sent, so LazyForm uses only free versions whose listed policy says they don't. That was checked on 27 December 2026 and can change.
+
+| Choice | Keeps your text? | Trains on it? |
+| --- | --- | --- |
+| GLM 5.3 (default) | No | No |
+| Gemma 4 | Up to 55 days, by Google | No |
+
+**What gets thrown away:** an answer with a number or name that isn't in the facts, one that claims a skill only the job post mentions, or one full of stock AI phrases. It gets one more try, then you keep the offline draft. The check was tuned on 33 hand-written answers and on what two small models wrote from real job posts, so it will miss things. It can't tell when a true fact has been bent, such as "under 1 second" becoming "just over 1 second". Read every answer.
+
+**Not sent at all:** questions about pay, visas, health, religion or criminal records, and any question that says not to use AI.
+
+**How well does the matching work?** On four made-up people, it found the right line for 19 of 27 job requirements they could meet, missed 8, and never picked a wrong one. It claimed none of the 20 they couldn't meet. So it's careful, and some things under "aren't in your story" may be there in other words.
+
+**Not measured yet:** how good the finished answers from these models are. The tests use a stand-in for OpenRouter. The model names and the wrong-key error were checked against the real service. Free accounts get about 50 requests a day, and one request covers up to five questions.
+
+<br>
+
 ## ⛨ Privacy
 
 <picture>
@@ -246,9 +276,15 @@ More detail is in the [model card](ml/MODEL_CARD.md#drafted-answers).
 | `activeTab` + `scripting` | Fill the current tab, only when you click the icon or use a shortcut |
 | *Optional:* site access | Asked only when you first start auto-apply, so it can keep filling as pages change. Turn it off in **Settings → Allow auto-apply mode**. |
 
-**What goes online:** nothing, unless you press **Find my projects** (sends your GitHub username to GitHub) or **Read this page** (opens a site your resume links to, after Chrome asks you). Neither sends your profile or resume.
+**What goes online:** nothing, unless you do one of these. Your resume file is never sent.
 
-**Backups:** *Settings → Export backup* saves a JSON copy of your profile. Keep it private: it contains your personal details. *Import backup* restores it on a new computer.
+| You | What happens |
+| --- | --- |
+| Press **Find my projects** | Your GitHub username goes to GitHub |
+| Press **Read this page** or **Read it** | LazyForm opens that site, after Chrome asks you, without your cookies |
+| Switch on **AI answers** (off by default) | The question and parts of your story go to OpenRouter, [as listed above](#-company-answers). If you've allowed access to all sites for auto-apply, it may also open the company's own website |
+
+**Backups:** *Settings → Export backup* saves a JSON copy of your profile. Keep it private: it contains your personal details. Your OpenRouter key is left out. *Import backup* restores it on a new computer.
 
 <br>
 
@@ -261,12 +297,13 @@ Every check loads the real extension into Chromium with Playwright and drives it
 | `npm run test:fill` | **67** | Past employers, job country and sponsorship, ethnicity groups, Greenhouse-, Lever- and React-style forms, misleading questions, ranges, EEO, resume upload, iframes, trap fields, learning answers |
 | `npm run test:auto` | **42** | Pressing Next and knowing when not to, Multi-step career page, multiple jobs, next page, new-site prompt, Stop, hostile page trying to press the buttons |
 | `npm run test:story` | **32** | Reading a PDF resume, GitHub and a website, training in the browser, drafts, refusing to invent, questions that forbid AI, waiting for you to read drafts |
+| `npm run test:company` | **30** | Reading a job link, matching, the key, what is sent, throwing out invented claims, form answers, running out of free requests |
 | `npm run test:release` | **36** | Packaged zip, permissions, removing site access, shortcuts, accessibility, light/dark contrast, backups, performance, worker restarts |
 
 ```bash
 npm install          # installs Playwright
 npx playwright install chromium
-npm test             # fill, auto-apply and story suites
+npm test             # fill, auto-apply, story and company suites
 npm run test:release # packages the zip and runs the release checklist
 ```
 
@@ -287,9 +324,9 @@ LazyForm/
 │   │   ├── facts.js           answers that depend on the company or country
 │   │   ├── model.js           the trained weights (generated)
 │   │   └── session.js         auto-apply bar, watches for new steps
-│   ├── story/                 reads your material, trains, drafts answers
+│   ├── story/                 reads your material, trains, drafts answers, reads companies
 │   ├── vendor/                PDF.js, for reading resumes
-│   ├── lib/run.js             injection helpers
+│   ├── lib/                   injection helpers, the only file that goes online
 │   └── shared/tokens.css      design tokens (light + dark)
 ├── ml/                        data collection, training, evaluation, model card
 ├── tests/                     Playwright end-to-end suites + fixtures
@@ -305,6 +342,8 @@ LazyForm/
 
 - Auto-apply recognises Next, Continue, Save and continue, and Review buttons in English. If a site uses “Continue” on its very last step without showing a Submit button, that press could send the form. Use **Stay here**, or turn off **Press Next for me** in Settings.
 - Drafted answers are only as good as the lines in your story, and work in English only. Resumes with unusual layouts or scanned pages may need fixing by hand under **Check what it found**.
+- Company answers need a page with readable text. Sites that build everything with JavaScript, or block visitors that aren't signed in, have to be pasted.
+- Your OpenRouter key is stored unencrypted in Chrome, like the rest of your data. Make one just for LazyForm, so you can delete it.
 - LinkedIn and LeetCode don't let other apps read profiles, so type those details in.
 - Optional questions it can't answer stay blank when it moves on.
 - Very custom widgets (drag-to-pick dates, rich-text editors, some Workday dropdowns) may need a manual pick. They're outlined in amber.
@@ -317,7 +356,6 @@ LazyForm/
 ## ✎ Roadmap
 
 - [ ] Chrome Web Store listing
-- [ ] Per-job tailored cover letters
 - [ ] Workday split-date support
 - [ ] Firefox build
 

@@ -114,7 +114,7 @@ function hero(t, name) {
   text(g, 'Fill in your details once.', 100, 300, { size: 34, weight: 500, color: t.text, track: -1 });
   text(g, 'Every job application fills itself.', 100, 344, { size: 34, weight: 500, color: t.text2, track: -1 });
   pill(g, 160, 430, 'Chrome · Manifest V3', t, { dark: true, size: 14 });
-  pill(g, 347, 430, '100% on-device', t, { size: 14 });
+  pill(g, 347, 430, 'Runs on your device', t, { size: 14 });
   pill(g, 508, 430, 'Never submits', t, { size: 14 });
 }
 
@@ -122,7 +122,7 @@ function hero(t, name) {
 function architecture(t, name) {
   const W = 1600, H = 760, g = make(name, W, H, t);
   text(g, 'How the pieces fit', 64, 76, { size: 30, weight: 700, color: t.text, track: -1 });
-  text(g, 'Everything runs inside Chrome on your machine. There is no server.', 64, 108, { size: 16, color: t.text2 });
+  text(g, 'Everything runs inside Chrome on your machine. LazyForm has no server.', 64, 108, { size: 16, color: t.text2 });
   // browser frame
   rr(g, 48, 140, W - 96, H - 188, 26); g.strokeStyle = t.line; g.lineWidth = 1.5; g.setLineDash([6, 7]); g.stroke(); g.setLineDash([]);
   pill(g, 150, 140, 'Your Chrome profile', t, { size: 12.5 });
@@ -135,7 +135,7 @@ function architecture(t, name) {
   const BG = [610, 300, 360, 120];
   box(g, ...BG, t, 'Background worker', 'Tracks auto-apply sessions per tab', { icon: sym.gear(t), dark: true, r: 22 });
   const ST = [610, 540, 360, 96];
-  box(g, ...ST, t, 'chrome.storage.local', 'Your profile never leaves it', { icon: sym.db(t) });
+  box(g, ...ST, t, 'chrome.storage.local', 'Your profile lives here', { icon: sym.db(t) });
 
   const P = [1120, 190, 400, 480];
   rr(g, ...P, 22); g.fillStyle = t.panel; g.fill(); g.strokeStyle = t.line; g.stroke();
@@ -262,7 +262,8 @@ function privacy(t, name) {
   g.save(); g.strokeStyle = t.text3; g.lineWidth = 2.5;
   g.beginPath(); g.arc(cx - 60, cy + 10, 38, Math.PI * .5, Math.PI * 1.5); g.arc(cx - 10, cy - 30, 52, Math.PI, Math.PI * 1.9); g.arc(cx + 58, cy + 5, 44, Math.PI * 1.4, Math.PI * .5); g.closePath(); g.stroke();
   g.strokeStyle = t.bad; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(cx - 120, cy + 80); g.lineTo(cx + 120, cy - 90); g.stroke(); g.restore();
-  text(g, 'No server · no analytics · profile never uploaded', 1290, 370, { size: 15, weight: 600, color: t.text2, align: 'center' });
+  text(g, 'No LazyForm server · no analytics', 1290, 370, { size: 15, weight: 600, color: t.text2, align: 'center' });
+  text(g, 'If you switch on AI answers, a few story lines go to OpenRouter', 1290, 394, { size: 13, color: t.text3, align: 'center' });
 }
 
 const all = { hero, architecture, pipeline, autoflow, privacy };
