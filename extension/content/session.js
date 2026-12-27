@@ -9,6 +9,8 @@
 
   const isTop = window.top === window;
   let cfg = null;
+  let allowed = false; // decided by the background worker, see lib/gate.js
+  let insecure = false;
   let active = false;
   let observer = null;
   let timer = null;
@@ -18,12 +20,6 @@
   let countdown = null; // top frame: { until, tick } while a step is about to change
 
   const ATTR_FILTER = ['class', 'style', 'hidden', 'aria-hidden', 'disabled', 'open'];
-
-  function siteAllowed() {
-    if (!cfg) return false;
-    const host = location.hostname;
-    return cfg.origins.includes(location.origin) || cfg.ats.some((d) => host === d || host.endsWith('.' + d));
-  }
 
   function send(msg) {
     try { chrome.runtime.sendMessage(msg).catch(() => {}); } catch { /* extension reloaded */ }
@@ -168,7 +164,8 @@
   }
 
   // --------------------------------------------------------------- banner (top frame only)
-  // Closed shadow root + isTrusted checks: page scripts can't read or press these buttons.
+  // Closed shadow root + isTrusted checks: page scripts can't read or press these buttons. A page could still
+  // move the bar under the user's own click, so nothing here gives anything away: approving a site is in the popup.
   function trusted(fn) {
     return (e) => { if (e.isTrusted) fn(e); };
   }
@@ -197,18 +194,15 @@
           button{font:500 12.5px/1 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;border-radius:999px;padding:9px 14px;border:0;background:#262626;color:#fafafa;white-space:nowrap}
           button:hover{background:#333}
           button:focus-visible{outline:2px solid #8ea2ff;outline-offset:2px}
-          .go{background:#fafafa;color:#0a0a0a}
-          .go:hover{background:#e5e5e5}
           .acts{display:flex;gap:6px;flex:none}
           [hidden]{display:none!important}
           @media (prefers-color-scheme: dark){.bar{background:#fafafa;color:#0a0a0a}.sub{color:#555}
-            button{background:#ebebeb;color:#0a0a0a}button:hover{background:#dcdcdc}.go{background:#0a0a0a;color:#fafafa}.go:hover{background:#262626}}
+            button{background:#ebebeb;color:#0a0a0a}button:hover{background:#dcdcdc}}
         </style>
         <div class="bar" role="region" aria-label="LazyForm auto-apply mode">
           <span class="dot" aria-hidden="true"></span>
           <span class="txt" aria-live="polite"><b class="t1"></b><span class="sub t2"></span></span>
           <span class="acts">
-            <button class="go" type="button" hidden>Fill on this site</button>
             <button class="stay" type="button" hidden>Stay here</button>
             <button class="review" type="button" hidden>Review</button>
             <button class="stop" type="button">Stop</button>
@@ -217,20 +211,17 @@
       root.querySelector('.stop').addEventListener('click', trusted(() => { send({ type: 'session:stop' }); stopLocal(); }));
       root.querySelector('.review').addEventListener('click', trusted(() => window.__lazyForm?.showPanel()));
       root.querySelector('.stay').addEventListener('click', trusted(() => { send({ type: 'session:stay' }); showCountdown(0); }));
-      root.querySelector('.go').addEventListener('click', trusted(() => send({ type: 'session:allowSite' })));
       (document.body || document.documentElement).appendChild(host);
       banner = { host, root };
     }
     const { root } = banner;
-    const allowed = siteAllowed();
     root.querySelector('.dot').classList.toggle('wait', !allowed);
-    root.querySelector('.go').hidden = allowed;
     root.querySelector('.stay').hidden = !countdown;
     root.querySelector('.review').hidden = !allowed || !totals.needs || !!countdown;
     root.querySelector('.t1').textContent = countdown ? `Next step in ${Math.max(1, Math.ceil((countdown.until - Date.now()) / 1000))}s` : allowed ? 'Auto-apply is on' : `Auto-apply paused on ${location.hostname}`;
     root.querySelector('.t2').textContent = allowed
       ? `${totals.filled} filled${totals.needs ? ` · ${totals.needs} need you` : ''} · nothing is submitted`
-      : 'New site — fill here too?';
+      : insecure ? 'This site has no secure connection' : 'To fill here too, click the LazyForm icon in the toolbar';
   }
 
   function showCountdown(ms) {
@@ -240,10 +231,15 @@
   }
 
   // --------------------------------------------------------------- control
-  function start(nextCfg) {
+  async function start(nextCfg) {
     cfg = nextCfg;
     totals = nextCfg.totals || totals;
-    if (siteAllowed()) {
+    let here = null;
+    try { here = await chrome.runtime.sendMessage({ type: 'session:here' }); } catch { /* extension reloaded */ }
+    if (!here) return stopLocal(); // the session has ended
+    allowed = here.ok;
+    insecure = here.insecure;
+    if (allowed) {
       active = true;
       observe();
       lastRun = 0;

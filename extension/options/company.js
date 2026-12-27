@@ -1,7 +1,7 @@
 // “Company answers” in the setup page: read a job link, show where the user matches, answer questions about it.
 import { get } from '../lib/web.js';
 import { companyUrl, isAts } from '../lib/sites.js';
-import { readPage, readCompany, brief, siteOf, match, fromText, companyKey } from '../story/company.js';
+import { readPage, readCompany, brief, siteOf, match, fromText, companyKey, ownCompany } from '../story/company.js';
 import { write, connect, QUESTIONS } from '../story/ai.js';
 import { background, hasBackground } from '../story/background.js';
 import { PROVIDERS, aiSettings, address, detect, origin, ready, service } from '../lib/providers.js';
@@ -16,7 +16,7 @@ let ui = {};
 let sent = null;
 let working = false;
 
-export const setCompany = (a, c) => { ai = aiSettings(a); companies = c && typeof c === 'object' ? c : {}; now = Object.keys(companies).sort((x, y) => (companies[y].at || 0) - (companies[x].at || 0))[0] || null; };
+export const setCompany = (a, c) => { ai = aiSettings(a); sent = null; companies = c && typeof c === 'object' ? c : {}; now = Object.keys(companies).sort((x, y) => (companies[y].at || 0) - (companies[x].at || 0))[0] || null; };
 export const getCompanies = () => companies;
 export const companyCount = () => String(Object.keys(companies).length || '');
 
@@ -37,13 +37,27 @@ async function busy(button, label, fn) {
 }
 // Chrome asks the user about one site. Has to be the first thing a click does.
 const allow = async (url, origins = [new URL(url).origin + '/*']) => { return (await chrome.permissions.contains({ origins })) || chrome.permissions.request({ origins }); };
+// One reading needs one visit, so access to a company's site is given back afterwards
+async function visit(url, fn) {
+  const origins = [new URL(url).origin + '/*'];
+  const had = await chrome.permissions.contains({ origins });
+  if (!had && !(await chrome.permissions.request({ origins }))) return false;
+  try { await fn(); } finally { if (!had) chrome.permissions.remove({ origins }).catch(() => {}); }
+  return true;
+}
+// The AI service that is no longer used can't be reached any more either
+async function leave(was) {
+  const o = origin(was);
+  if (!o || o === origin(ai) || (await chrome.permissions.contains({ origins: ['https://*/*'] }))) return;
+  chrome.permissions.remove({ origins: [o] }).catch(() => {});
+}
 
 // ---------------------------------------------------------------- reading
 function keep(b, extra = {}) {
   if (!b.name) throw new Error('LazyForm couldn’t tell which company this is. Type its name in the box');
   if (!b.facts.length && !b.needs.length) throw new Error('There was no readable text there. Copy the job post and paste it in the box instead');
   const key = companyKey(b.name);
-  const was = companies[key];
+  const was = ownCompany(companies, b.name);
   const facts = (extra.add ? was.facts : []).concat(b.facts).filter((f, i, a) => a.findIndex((x) => x.text === f.text) === i).slice(0, 10);
   companies[key] = { name: b.name, title: b.title || was?.title || '', facts: facts.length ? facts : was?.facts || [], needs: b.needs.length ? b.needs : was?.needs || [], answers: was?.answers || {}, url: extra.url || was?.url || '', site: extra.site || was?.site || '', readSite: extra.readSite || was?.readSite || false, at: Date.now() };
   now = key;
@@ -55,7 +69,10 @@ async function readLink() {
   const typed = ui.link.value.trim();
   const url = companyUrl(/^https?:/i.test(typed) ? typed : 'https://' + typed);
   if (!url) return say(ui.msg, 'Paste the full link to a job post or a company website.', true);
-  if (!(await allow(url))) return say(ui.msg, 'Chrome wasn’t allowed to open that site.', true);
+  const ok = await visit(url, () => readJob(url));
+  if (!ok) say(ui.msg, 'Chrome wasn’t allowed to open that site.', true);
+}
+async function readJob(url) {
   try {
     const page = readPage(await get(url, { site: true, max: 6000000 }), url);
     const host = new URL(url).hostname;
@@ -70,11 +87,13 @@ async function readLink() {
 }
 
 async function readOwnSite(c) {
-  if (!(await allow(c.site))) return ctx.toast('Chrome wasn’t allowed to open that site.');
-  try {
-    const b = brief(await readCompany(c.site), { name: c.name });
-    keep({ ...b, name: c.name, title: '', needs: [], facts: b.facts.length ? b.facts : c.facts }, { add: true, readSite: true });
-  } catch (e) { ctx.toast(e.message); }
+  const ok = await visit(c.site, async () => {
+    try {
+      const b = brief(await readCompany(c.site), { name: c.name });
+      keep({ ...b, name: c.name, title: '', needs: [], facts: b.facts.length ? b.facts : c.facts }, { add: true, readSite: true });
+    } catch (e) { ctx.toast(e.message); }
+  });
+  if (!ok) ctx.toast('Chrome wasn’t allowed to open that site.');
 }
 
 function readPasted() {
@@ -205,7 +224,7 @@ export function renderCompany(context) {
     models.value = ai.model;
   };
   // A key only ever goes to the service it was typed for
-  const change = (to) => { typed[ai.provider] = ai.key; ai = { ...ai, provider: to, key: typed[to] || '', model: '', list: [] }; key.value = ai.key; say(keyMsg, ''); show(); };
+  const change = (to) => { const was = ai; typed[ai.provider] = ai.key; ai = { ...ai, provider: to, key: typed[to] || '', model: '', list: [] }; key.value = ai.key; say(keyMsg, ''); show(); leave(was); };
   const go = el('button', { type: 'button', class: 'btn', id: 'ai-check', text: 'Connect', onclick: () => busy(go, 'Connecting…', async () => {
     if (!PROVIDERS[ai.provider].url && !address(ai.url)) return say(keyMsg, 'Type the address first. It has to start with https://, unless it’s on this computer.', true);
     if (!ai.key && ai.provider !== 'custom') { key.focus(); return say(keyMsg, 'Paste your key first.', true); }
@@ -232,7 +251,13 @@ export function renderCompany(context) {
     preview);
   on.addEventListener('change', async () => { ai.on = on.checked; setup.hidden = !ai.on; await saveAi(); if (ai.on && !ai.key) key.focus(); });
   who.addEventListener('change', () => { change(who.value); saveAi(); });
-  url.addEventListener('input', () => { ai = { ...ai, url: url.value.trim(), model: '', list: [] }; say(keyMsg, ''); show(); saveAi(); });
+  url.addEventListener('input', () => {
+    const was = ai;
+    ai = { ...ai, url: url.value.trim(), model: '', list: [] };
+    // A key that worked at one address is not for another
+    if (was.model && origin(was) !== origin(ai)) { ai.key = ''; key.value = ''; leave(was); }
+    say(keyMsg, ''); show(); saveAi();
+  });
   key.addEventListener('input', () => {
     const v = key.value.trim();
     const theirs = detect(v);

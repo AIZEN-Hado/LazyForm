@@ -17,20 +17,56 @@ const decode = (s) => s.replace(/&(#x?[\da-f]+|\w+);/gi, (m, e) => {
   const n = /^#x/i.test(e) ? parseInt(e.slice(2), 16) : Number(e.slice(1));
   return n > 31 && n < 0x110000 ? String.fromCodePoint(n) : ' ';
 });
-const clean = (s) => decode(String(s || '').replace(/<[^>]*>/g, ' ')).replace(/[\u200b\u00ad\ufeff]/g, '').replace(/\p{Extended_Pictographic}|\ufe0f/gu, '').replace(/\s+/g, ' ').replace(/ ([.,;:!?])/g, '$1').trim();
+const clean = (s) => decode(String(s || '').replace(/<[^<>]*>/g, ' ')).replace(/[\u200b\u00ad\ufeff]/g, '').replace(/\p{Extended_Pictographic}|\ufe0f/gu, '').replace(/\s+/g, ' ').replace(/ ([.,;:!?])/g, '$1').trim();
 
 // ------------------------------------------------------------------ one page
+/*
+ * Pages come from anyone. One full of half-open tags could keep a plain search busy for minutes, so the
+ * blocks that aren't text are cut out in a single pass: when a tag is never closed, it isn't looked for again.
+ */
+function blocks(s, tags) { // → [{ from, to, tag, attrs, body }]
+  const open = new RegExp(`<(${tags})\\b([^<>]*)>`, 'gi');
+  const never = new Set();
+  const out = [];
+  for (let m = open.exec(s); m; m = open.exec(s)) {
+    const tag = m[1].toLowerCase();
+    if (never.has(tag)) continue;
+    const close = new RegExp(`</${tag}\\s{0,9}>`, 'gi');
+    close.lastIndex = open.lastIndex;
+    const end = close.exec(s);
+    if (!end) { never.add(tag); continue; }
+    out.push({ from: m.index, to: close.lastIndex, tag, attrs: m[2], body: s.slice(open.lastIndex, end.index) });
+    open.lastIndex = close.lastIndex;
+  }
+  return out;
+}
+function without(s, tags) {
+  let out = '';
+  let at = 0;
+  for (const b of blocks(s, tags)) { out += s.slice(at, b.from) + '\n'; at = b.to; }
+  return out + s.slice(at);
+}
+export function noComments(s, open = '<!--', close = '-->') {
+  let out = '';
+  let at = 0;
+  for (let a = s.indexOf(open); a >= 0; a = s.indexOf(open, at)) {
+    const b = s.indexOf(close, a + open.length);
+    if (b < 0) break;
+    out += s.slice(at, a) + ' ';
+    at = b + close.length;
+  }
+  return out + s.slice(at);
+}
+
 // → [{ h: heading?, li: bullet?, t: text }]
 export function lines(html) {
-  const s = String(html || '')
-    .replace(/<!--[\s\S]*?-->/g, ' ')
-    .replace(/<(script|style|noscript|svg|template|nav|footer|select|button|textarea|iframe)\b[\s\S]*?<\/\1\s*>/gi, '\n')
+  const s = without(noComments(String(html || '')), 'script|style|noscript|svg|template|nav|footer|select|button|textarea|iframe')
     .replace(/\s+/g, ' ')
-    .replace(/<h[1-6]\b[^>]*>/gi, '\n\u0001').replace(/<\/h[1-6]>/gi, '\n')
-    .replace(/<li\b[^>]*>/gi, '\n\u0002')
+    .replace(/<h[1-6]\b[^<>]*>/gi, '\n\u0001').replace(/<\/h[1-6]>/gi, '\n')
+    .replace(/<li\b[^<>]*>/gi, '\n\u0002')
     // A paragraph that is only bold text is a heading too: many job posts are written that way
-    .replace(/<(p|div)\b[^>]*>\s*<(strong|b)\b[^>]*>([^<]{2,80})<\/\2>\s*(<br\s*\/?>)?\s*<\/\1>/gi, '\n\u0001$3\n')
-    .replace(/<\/?(p|div|section|article|header|main|aside|ul|ol|li|br|hr|table|tr|td|th|dl|dt|dd|blockquote|figure|figcaption|form|label|title)\b[^>]*>/gi, '\n');
+    .replace(/<(p|div)\b[^<>]*>\s?<(strong|b)\b[^<>]*>([^<]{2,80})<\/\2>\s*(<br\s*\/?>)?\s*<\/\1>/gi, '\n\u0001$3\n')
+    .replace(/<\/?(p|div|section|article|header|main|aside|ul|ol|li|br|hr|table|tr|td|th|dl|dt|dd|blockquote|figure|figcaption|form|label|title)\b[^<>]*>/gi, '\n');
   const out = [];
   const seen = new Set();
   for (const raw of s.split('\n')) {
@@ -56,22 +92,23 @@ function structured(html) {
     else if (/\b(Organization|Corporation|LocalBusiness)\b/.test(type) && n.name) found.org = found.org || n;
     walk(n['@graph'], depth + 1);
   };
-  for (const [, body] of String(html).matchAll(/<script\b[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) { try { walk(JSON.parse(body)); } catch {} }
+  for (const { attrs, body } of blocks(html, 'script')) if (/application\/ld\+json/i.test(attrs)) { try { walk(JSON.parse(body)); } catch {} }
   return found;
 }
 
-export function readPage(html, url = '') {
+export function readPage(source, url = '') {
+  const html = String(source || '');
   const { job, org } = structured(html);
   const metas = {};
-  for (const [tag] of String(html).matchAll(/<meta\b[^>]*>/gi)) { const k = (attr(tag, 'name') || attr(tag, 'property')).toLowerCase(); if (k && !metas[k]) metas[k] = clean(attr(tag, 'content')); }
+  for (const [tag] of html.matchAll(/<meta\b[^<>]{0,4000}>/gi)) { const k = (attr(tag, 'name') || attr(tag, 'property')).toLowerCase(); if (k && !metas[k]) metas[k] = clean(attr(tag, 'content')); }
   const links = [];
-  for (const [, tag, text] of String(html).matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
+  for (const { attrs: tag, body: text } of blocks(html, 'a')) {
     if (links.length > 400) break;
-    try { links.push({ url: new URL(attr(tag, 'href'), url || undefined).href, text: clean(text).slice(0, 80) }); } catch {}
+    try { links.push({ url: new URL(attr(tag.slice(0, 4000), 'href'), url || undefined).href, text: clean(text.slice(0, 2000)).slice(0, 80) }); } catch {}
   }
   return {
-    url, job, org, links, site: metas['og:site_name'] || '', about: metas.description || metas['og:description'] || '',
-    title: clean((String(html).match(/<title\b[^>]*>([\s\S]*?)<\/title>/i) || [])[1]), lines: lines(html),
+    url, job, org, links, site: (metas['og:site_name'] || '').slice(0, 200), about: (metas.description || metas['og:description'] || '').slice(0, 2000),
+    title: clean((blocks(html, 'title')[0]?.body || '').slice(0, 1000)).slice(0, 300), lines: lines(html),
   };
 }
 
@@ -225,9 +262,11 @@ export const fromText = (text) => readPage(String(text || '').split(/\n+/).map((
   : l.length < 60 && !/[.,;]$/.test(l) ? `<h3>${esc(l)}</h3>` : `<p>${esc(l)}</p>`)).join('\n'));
 
 export const companyKey = (name) => slug(tidyName(name || ''));
+// Not companies[key]: for a company called “Constructor” that finds a part of JavaScript itself
+export const ownCompany = (companies, name) => (companies && Object.hasOwn(companies, companyKey(name)) ? companies[companyKey(name)] : undefined);
 // An answer the user already has for this company, from the setup page
 export function prepared(companies, name, question) {
-  const c = companies?.[companyKey(name)];
+  const c = ownCompany(companies, name);
   if (!c?.answers || EXACT_RE.test(question)) return null;
   const hit = Object.entries(c.answers).find(([q, a]) => a.text && normalise(q) === normalise(question));
   if (hit) return { text: hit[1].text, company: c.name };

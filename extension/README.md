@@ -30,7 +30,7 @@ From then on, in that tab only, it fills by itself:
 - extra blocks that appear (e.g. after "Add another"),
 - the next page of the application, and hand-offs to job platforms like Workday, Greenhouse, Lever, Ashby, SmartRecruiters, iCIMS, Taleo, SuccessFactors and others.
 
-If the application moves to a site it doesn't recognise, it pauses and asks **"Fill on this site?"** first. A small bar in the bottom-left shows it's on and how much it filled. Press **Stop** there or in the popup; closing the tab or 3 hours without activity also stops it. It never touches other tabs, never changes something you've edited, and never submits.
+If the application moves to a site it doesn't recognise, it pauses and shows **?** on its icon. Click the icon to see the site's name and press **Fill on this site too**. It doesn't run on pages without https. A small bar in the bottom-left shows it's on and how much it filled. Press **Stop** there or in the popup; closing the tab or 3 hours without activity also stops it. It never touches other tabs, never changes something you've edited, and never submits.
 
 **Just this page**
 Click the ⚡ icon → **Fill this page once**, or press **Alt+Shift+F**.
@@ -55,6 +55,8 @@ Names, email, phone, address, city/state/country, LinkedIn/GitHub/portfolio, cur
 - Tick consent / terms / “I certify” boxes — you should read those.
 - Overwrite fields that already have something in them (switchable in Settings).
 - Fill hidden or invisible fields (a known trick to harvest autofill data).
+- Fill a form that another site placed inside the page, unless it's a known job platform or you approve it in the popup.
+- Fill a page without a secure connection, unless you press **Fill anyway**.
 - Fill or remember sensitive numbers: government IDs (PAN, Aadhaar, SSN, passport), bank, card or tax details, passwords.
 - Reuse a saved answer that names one company on another company's form.
 - Solve CAPTCHAs or type passwords.
@@ -102,4 +104,6 @@ lib/providers.js     the AI services and how to reach them
 lib/web.js           the only file that goes online
 vendor/              PDF.js (see THIRD_PARTY.md)
 lib/run.js           shared injection helpers
+lib/gate.js          decides which page may receive your details
+lib/backup.js        checks an imported backup value by value
 ```

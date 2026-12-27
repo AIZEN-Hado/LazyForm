@@ -118,5 +118,14 @@ if (aiSettings({ on: true, key: 'k', models: 'fast' }).model !== 'free:fast' || 
 const claude = readStream('event: x\ndata: {"type":"content_block_delta","delta":{"type":"thinking_delta","thinking":"hm"}}\ndata: {"type":"content_block_delta","delta":{"type":"text_delta","text":"Hi."}}\ndata: {"type":"message_delta","delta":{"stop_reason":"max_tokens"}}');
 if (claude.text !== 'Hi.' || !claude.cut || readStream('{"choices":[{"message":{"content":"yo"}}]}').text !== 'yo') fail('reading other replies');
 try { readStream('data: {"type":"message_delta","delta":{"stop_reason":"refusal"}}'); fail('a declined answer'); } catch (e) { if (!/declined/.test(e.message)) throw e; }
+// Addresses, handles and phone numbers that name the person, in forms a resume uses
+const who = { firstName: 'Yash', lastName: 'Example', phone: '+91 98765 43210', portfolio: 'https://yash-example.dev/', github: 'https://github.com/yash-codes', linkedin: 'https://www.linkedin.com/in/yash-example-42/', twitter: '@design' };
+for (const [text, gone, kept] of [['See yash-example.dev or github: yash-codes', /yash/i, 'github'], ['LinkedIn yash-example-42', /yash/i, 'LinkedIn'], ['Call 98765-43210 now', /43210/, 'now'], ['call (+91) 9876543210', /98765/, 'call'], ['I like design and Node.js, socket.io and Booking.com', /\[/, 'design and Node.js, socket.io and Booking.com']]) {
+  const out = scrub(text, who);
+  if (gone.test(out) || !out.includes(kept)) fail(`scrub: "${text}" became "${out}"`);
+}
+const slowest = performance.now();
+for (const s of ['a', 'a.', 'a@', '1 ', '<', 'address ']) scrub(s.repeat(60000 / s.length), who);
+if (performance.now() - slowest > 3000) fail('scrub is slow on text made to be slow');
 console.log(bad ? `${bad} problems` : 'All good');
 process.exit(bad ? 1 : 0);

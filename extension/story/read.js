@@ -5,6 +5,7 @@
  */
 import { startsLikeBullet } from './write.js';
 import { get } from '../lib/web.js';
+import { noComments } from './company.js';
 
 const clean = (s) => String(s || '').replace(/[\u200b\u00ad]/g, '').replace(/\s+/g, ' ').trim();
 
@@ -58,7 +59,17 @@ async function docxText(buf) {
     const f = at(path);
     if (!f) return null;
     const s = f.method ? new Blob([f.data]).stream().pipeThrough(new DecompressionStream('deflate-raw')) : new Blob([f.data]).stream();
-    return new DOMParser().parseFromString(await new Response(s).text(), 'application/xml');
+    // A small file can unpack to gigabytes, so stop at a size no resume reaches
+    const parts = [];
+    let size = 0;
+    for (const r = s.getReader(); ;) {
+      const { done, value } = await r.read();
+      if (done) break;
+      size += value.length;
+      if (size > 20e6) { r.cancel().catch(() => {}); throw new Error('It is too big'); }
+      parts.push(value);
+    }
+    return new DOMParser().parseFromString(await new Blob(parts).text(), 'application/xml');
   };
   const doc = await open('word/document.xml');
   if (!doc) throw new Error('not a Word file');
@@ -71,6 +82,7 @@ async function docxText(buf) {
 // resume: what LazyForm stores, { name, dataUrl } → { text, links }
 // Also reads the PDF that LinkedIn makes of a profile
 export async function readResume(resume) {
+  if (resume.dataUrl.length > 7.5e6) throw new Error('It is too big. The limit is 5 MB');
   const raw = atob(resume.dataUrl.split(',')[1] || '');
   const data = Uint8Array.from(raw, (c) => c.charCodeAt(0));
   const got = /\.pdf$/i.test(resume.name) ? await pdfText(data)
@@ -166,8 +178,8 @@ export async function githubProjects(user) {
 // The first real paragraph and the feature list of a README, without badges, code and tables,
 // and `all`: its readable text, for the AI the user connected
 export function readmeLines(md) {
-  const text = String(md).replace(/<!--[\s\S]*?-->/g, '').replace(/```[\s\S]*?```/g, '\n').replace(/<[^>]+>/g, ' ')
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`]{1,3}([^*_`\n]+)[*_`]{1,3}/g, '$1');
+  const text = noComments(noComments(String(md).slice(0, 60000)), '```', '```').replace(/<[^<>]+>/g, ' ')
+    .replace(/!\[[^\]]{0,300}\]\([^)]{0,600}\)/g, '').replace(/\[([^\]]{0,300})\]\([^)]{0,600}\)/g, '$1').replace(/[*_`]{1,3}([^*_`\n]+)[*_`]{1,3}/g, '$1');
   const out = [];
   let about = '';
   let section = '';

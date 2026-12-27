@@ -5,6 +5,20 @@
  */
 import { companyUrl } from './sites.js';
 
+// Reads an answer up to a length, so an endless one can't fill the computer's memory
+async function read(r, max) {
+  const reader = r.body?.getReader();
+  if (!reader) return '';
+  const words = new TextDecoder();
+  let out = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return (out + words.decode()).slice(0, max);
+    out += words.decode(value, { stream: true });
+    if (out.length >= max) { reader.cancel().catch(() => {}); return out.slice(0, max); }
+  }
+}
+
 // site: the address came from a web page, not from the user, so it has to stay on the public web
 export async function get(url, { accept, site = false, max = 400000 } = {}) {
   if (site && !companyUrl(url)) throw new Error('That address can’t be opened');
@@ -13,7 +27,7 @@ export async function get(url, { accept, site = false, max = 400000 } = {}) {
   if (r.status === 404) throw new Error('Not found');
   if (!r.ok) throw new Error('The site answered with error ' + r.status);
   if (site && r.url && !companyUrl(r.url)) throw new Error('That address can’t be opened');
-  return (await r.text()).slice(0, max);
+  return read(r, max);
 }
 
 // service: from lib/providers.js, { name, url, key, headers, local }. The key goes to that address and nowhere else.
@@ -28,7 +42,7 @@ export async function ask(service, path, body, ms = 150000) {
       headers: { ...service.headers, ...(body ? { 'Content-Type': 'application/json' } : {}) },
       body: body ? JSON.stringify(body) : undefined,
     });
-    text = await r.text();
+    text = await read(r, 8000000);
   } catch (e) { throw new Error(e.name === 'TimeoutError' ? `${name} took too long` : `Couldn’t reach ${name}${service.local ? '. Is it running, and does it accept browser extensions?' : ''}`); }
   if (r.ok) return text;
   let said = '';
