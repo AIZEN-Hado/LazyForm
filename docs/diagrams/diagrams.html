@@ -3,7 +3,7 @@
 <head><meta charset="utf-8"><title>LazyForm diagrams</title>
 <style>body{margin:0;background:#888;display:grid;gap:20px;padding:20px}canvas{display:block}</style></head>
 <body>
-<!-- Every README graphic is drawn here with the Canvas 2D API, then exported to PNG by render.mjs -->
+<!-- The drawings in docs/ are made here with the Canvas 2D API, then exported to PNG by render.mjs -->
 <script>
 const THEMES = {
   light: { bg: '#ffffff', panel: '#f5f5f5', panel2: '#ececec', line: '#e2e2e2', text: '#0a0a0a', text2: '#555555', text3: '#8a8a8a', ink: '#0a0a0a', inkText: '#ffffff', ok: '#16a34a', warn: '#d98a1c', bad: '#d23b42' },
@@ -87,36 +87,6 @@ const sym = {
   orb: () => (g, x, y) => orb(g, x, y, 12),
   eye: (t) => (g, x, y, dk) => { const c = dk ? t.inkText : t.text; g.save(); g.strokeStyle = c; g.lineWidth = 1.7; g.beginPath(); g.moveTo(x - 12, y); g.quadraticCurveTo(x, y - 12, x + 12, y); g.quadraticCurveTo(x, y + 12, x - 12, y); g.stroke(); g.beginPath(); g.arc(x, y, 3.5, 0, 7); g.fill(); g.restore(); },
 };
-
-/* ---------------- 1. hero ---------------- */
-function hero(t, name) {
-  const W = 1600, H = 600, g = make(name, W, H, t);
-  // soft orb glow
-  const glow = g.createRadialGradient(1170, 300, 0, 1170, 300, 420);
-  glow.addColorStop(0, 'rgba(196,182,255,.35)'); glow.addColorStop(.5, 'rgba(255,190,214,.15)'); glow.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = glow; g.fillRect(0, 0, W, H);
-  // dotted grid
-  g.fillStyle = t.line;
-  for (let x = 40; x < W; x += 32) for (let y = 40; y < H; y += 32) { g.beginPath(); g.arc(x, y, 1.1, 0, 7); g.fill(); }
-  orb(g, 1170, 300, 150);
-  // floating field cards around the orb
-  const cards = [[880, 150, 'First name', 'Riya'], [1300, 110, 'Email', 'riya@…'], [1360, 440, 'Years of experience', '3–5 years'], [870, 430, 'Authorized to work?', 'Yes'], [1390, 275, 'Resume', 'Riya_CV.pdf']];
-  cards.forEach(([x, y, l, v]) => {
-    g.save(); g.shadowColor = 'rgba(0,0,0,.12)'; g.shadowBlur = 24; g.shadowOffsetY = 8;
-    rr(g, x - 95, y - 30, 190, 60, 16); g.fillStyle = t.bg; g.fill(); g.restore();
-    rr(g, x - 95, y - 30, 190, 60, 16); g.strokeStyle = t.line; g.stroke();
-    text(g, l, x - 78, y - 6, { size: 12, weight: 500, color: t.text3 });
-    text(g, v, x - 78, y + 15, { size: 15, weight: 600, color: t.text });
-    g.beginPath(); g.arc(x + 70, y, 11, 0, 7); g.fillStyle = t.ok; g.fill(); check(g, x + 70, y, 14, '#fff');
-  });
-  // headline
-  text(g, 'LazyForm', 96, 230, { size: 92, weight: 700, color: t.text, track: -4 });
-  text(g, 'Fill in your details once.', 100, 300, { size: 34, weight: 500, color: t.text, track: -1 });
-  text(g, 'Every job application fills itself.', 100, 344, { size: 34, weight: 500, color: t.text2, track: -1 });
-  pill(g, 160, 430, 'Chrome · Manifest V3', t, { dark: true, size: 14 });
-  pill(g, 347, 430, 'Runs on your device', t, { size: 14 });
-  pill(g, 508, 430, 'Never submits', t, { size: 14 });
-}
 
 /* ---------------- 2. architecture ---------------- */
 function architecture(t, name) {
@@ -243,30 +213,7 @@ function autoflow(t, name) {
   text(g, 'Never submits. Never touches other tabs.', 360, 562, { size: 13, weight: 600, color: t.text3 });
 }
 
-/* ---------------- 5. privacy ---------------- */
-function privacy(t, name) {
-  const W = 1600, H = 420, g = make(name, W, H, t);
-  text(g, 'Where your data lives', 64, 76, { size: 30, weight: 700, color: t.text, track: -1 });
-  rr(g, 64, 120, 900, 250, 26); g.fillStyle = t.panel; g.fill();
-  text(g, 'Your browser', 96, 162, { size: 17, weight: 650, color: t.text });
-  [['Profile', sym.form(t)], ['Resume', sym.window(t)], ['Saved answers', sym.db(t)]].forEach(([l, ic], i) => {
-    const x = 96 + i * 284;
-    rr(g, x, 190, 260, 140, 18); g.fillStyle = t.bg; g.fill(); g.strokeStyle = t.line; g.stroke();
-    ic(g, x + 34, 232, false);
-    text(g, l, x + 24, 290, { size: 18, weight: 600, color: t.text });
-    text(g, 'chrome.storage.local', x + 24, 314, { size: 12.5, color: t.text3 });
-  });
-  // wall + crossed cloud
-  g.fillStyle = t.line; g.fillRect(1020, 120, 6, 250);
-  const cx = 1290, cy = 245;
-  g.save(); g.strokeStyle = t.text3; g.lineWidth = 2.5;
-  g.beginPath(); g.arc(cx - 60, cy + 10, 38, Math.PI * .5, Math.PI * 1.5); g.arc(cx - 10, cy - 30, 52, Math.PI, Math.PI * 1.9); g.arc(cx + 58, cy + 5, 44, Math.PI * 1.4, Math.PI * .5); g.closePath(); g.stroke();
-  g.strokeStyle = t.bad; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(cx - 120, cy + 80); g.lineTo(cx + 120, cy - 90); g.stroke(); g.restore();
-  text(g, 'No LazyForm server · no analytics', 1290, 370, { size: 15, weight: 600, color: t.text2, align: 'center' });
-  text(g, 'If you connect an AI, your background goes to that service', 1290, 394, { size: 13, color: t.text3, align: 'center' });
-}
-
-const all = { hero, architecture, pipeline, autoflow, privacy };
+const all = { architecture, pipeline, autoflow };
 for (const [name, fn] of Object.entries(all)) for (const th of ['light', 'dark']) fn(THEMES[th], `${name}-${th}`);
 window.__ready = true;
 </script>
