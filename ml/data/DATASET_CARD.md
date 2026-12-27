@@ -11,7 +11,7 @@
 
 **What is published.** `labels.csv` holds a hash of each question and its label. The question text is not in this repository, because the API documentation is public but gives no licence to republish the content. `collect.py` fetches current questions for anyone who wants to repeat the work.
 
-**Labels.** Each label is the profile entry that answers the question, or `other`. `a|b` means either is acceptable, and the first is used for training. An AI assistant wrote the labels by reading the questions. They were not derived from what the keyword rules output. **No person has checked them yet.** A 200-question sheet is prepared for that.
+**Labels.** Each label is the profile entry that answers the question, or `other`. `a|b` means either is acceptable, and the first is used for training. An AI assistant wrote the labels by reading the questions. They were not derived from what the keyword rules output. An AI assistant later re-read a 200-question sample and the endings of all 204 long test questions, and corrected four labels. **No person has checked them yet.**
 
 **Split.** By company. The test companies were picked by hash from a separate list, and no company is in both sets.
 

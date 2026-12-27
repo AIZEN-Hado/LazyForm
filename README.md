@@ -9,8 +9,8 @@
 
 [![Chrome](https://img.shields.io/badge/Chrome-Manifest_V3-0a0a0a?style=for-the-badge&logo=googlechrome&logoColor=white)](#-install)
 [![On-device](https://img.shields.io/badge/data-100%25_on--device-0a0a0a?style=for-the-badge&logo=shieldsdotio&logoColor=white)](#-privacy)
-[![Tests](https://img.shields.io/badge/tests-120_passing-16a34a?style=for-the-badge&logo=playwright&logoColor=white)](#-tested-in-a-real-browser)
-[![Wrong fills](https://img.shields.io/badge/wrong_fills-9.0%25_→_1.8%25-0a0a0a?style=for-the-badge)](#-how-accurate-is-it)
+[![Tests](https://img.shields.io/badge/tests-121_passing-16a34a?style=for-the-badge&logo=playwright&logoColor=white)](#-tested-in-a-real-browser)
+[![Wrong fills](https://img.shields.io/badge/wrong_fills-8.7%25_→_1.7%25-0a0a0a?style=for-the-badge)](#-how-accurate-is-it)
 [![License](https://img.shields.io/badge/license-MIT-0a0a0a?style=for-the-badge)](LICENSE)
 
 **[⬇ Download](dist/lazyform-extension.zip)** &nbsp;·&nbsp; **[⚙ Install](#-install)** &nbsp;·&nbsp; **[◐ How it works](#-how-it-works)** &nbsp;·&nbsp; **[⛨ Privacy](#-privacy)**
@@ -184,13 +184,13 @@ Version 1.2 checks every keyword match with a small model trained on real applic
 
 | Engine | Wrong fills | Wrong-fill rate (95% CI) | Coverage (95% CI) | Macro-F1 |
 | --- | --- | --- | --- | --- |
-| 1.1.0: regex rules only | 91 of 1010 | 9.0% (6.8 to 11.2) | 88.7% (86.3 to 90.9) | 0.736 |
-| **1.2.0: rules + model (shipped)** | 17 of 944 | 1.8% (0.9 to 2.9) | 89.5% (86.7 to 92.2) | 0.790 |
-| For reference: MiniLM, a 90 MB transformer | 10 of 939 | 1.1% (0.5 to 1.7) | 89.7% (86.7 to 92.7) | 0.847 |
+| 1.1.0: regex rules only | 88 of 1010 | 8.7% (6.6 to 10.9) | 88.7% (86.3 to 90.9) | 0.735 |
+| **1.2.0: rules + model (shipped)** | 16 of 944 | 1.7% (0.8 to 2.7) | 89.2% (86.5 to 91.9) | 0.787 |
+| For reference: MiniLM, a 90 MB transformer | 10 of 939 | 1.1% (0.5 to 1.7) | 89.3% (86.3 to 92.4) | 0.844 |
 
 - **Wrong-fill rate** is the number that matters most: a wrong answer on a job application is worse than a blank one.
 - **Coverage is about the same**, not better. The difference is within the margin of error.
-- Common fields such as name and email were already right. The gain is on unusual wording, where wrong fills fell from 30.0% to 7.2%.
+- Common fields such as name and email were already right. The gain is on unusual wording, where wrong fills fell from 29.0% to 6.8%.
 
 | Question | 1.1 | 1.2 |
 | --- | --- | --- |
@@ -200,7 +200,7 @@ Version 1.2 checks every keyword match with a small model trained on real applic
 | How many years of **Kubernetes** experience do you have? | your total years ✗ | left for you |
 | Do you **require** a work permit or visa? | Yes ✗ | left for you |
 
-**Read these numbers with care.** The labels are AI-assisted and no person has verified them yet. All questions come from Greenhouse forms, so other job sites are unmeasured. It still makes mistakes: for example, "Will you require relocation?" is answered as if it asked whether you are willing to relocate. Check your answers before you submit. The [model card](ml/MODEL_CARD.md) has the method, the failures and an earlier version that didn't pass; the [dataset card](ml/data/DATASET_CARD.md) covers the data.
+**Read these numbers with care.** The labels are AI-assisted and re-checked by AI, but no person has verified them yet. All questions come from Greenhouse forms, so other job sites are unmeasured. It still makes mistakes: for example, "Will you require relocation?" is answered as if it asked whether you are willing to relocate. Check your answers before you submit. The [model card](ml/MODEL_CARD.md) has the method, the failures and an earlier version that didn't pass; the [dataset card](ml/data/DATASET_CARD.md) covers the data.
 
 ```bash
 npm run test:model   # recomputes these numbers and checks browser and Python agree (needs Python + numpy)
@@ -233,7 +233,7 @@ Every check loads the real extension into Chromium with Playwright and drives it
 | --- | :---: | --- |
 | `npm run test:fill` | **53** | Greenhouse-, Lever- and React-style forms, misleading questions, ranges, EEO, resume upload, iframes, trap fields, learning answers |
 | `npm run test:auto` | **32** | Multi-step career page, multiple jobs, next page, new-site prompt, Stop, hostile page trying to press the buttons |
-| `npm run test:release` | **35** | Packaged zip, permissions, shortcuts, accessibility, light/dark contrast, backups, performance, worker restarts |
+| `npm run test:release` | **36** | Packaged zip, permissions, removing site access, shortcuts, accessibility, light/dark contrast, backups, performance, worker restarts |
 
 ```bash
 npm install          # installs Playwright

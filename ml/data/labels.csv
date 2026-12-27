@@ -550,7 +550,7 @@ question_hash,label
 2cdfee1f568833a0,authorizedToWork|other
 2d029eb8eccf0ae3,other
 2d071658cc3b7120,authorizedToWork|authorizedWithoutSponsorship
-2d0fd9eb558294db,other
+2d0fd9eb558294db,other|willingToRelocate
 2d179ab6a9ee18b6,other
 2d28bf6fae585a7e,other
 2d3490ce9cfb07f2,other
@@ -1999,7 +1999,7 @@ a39a908fa96604f6,other
 a39b10378954ea66,other
 a39d3a2ca2d976dc,other
 a3be992f86b28a8d,other
-a3f0a3100d80d167,other
+a3f0a3100d80d167,languages
 a450217c6bd1d1e6,other
 a45d741bc5926342,github
 a45e496f77cdd918,howHeard
@@ -2729,7 +2729,7 @@ ddee891752abdfc9,location|city
 ddf105fda9844733,other
 de18ec6b5deaefe4,other
 de3336ea322b1e0f,other
-de61b247dba47822,other
+de61b247dba47822,other|willingToRelocate
 de7c2c7d8b8be4ac,other
 de9feaea8b66f7ba,gender
 dea5a46bb8a3cabf,other
@@ -2743,7 +2743,7 @@ def89b5aa222073c,requireSponsorship
 def949479c0c66cd,disability
 df3bb45e6462a33f,requireSponsorship
 df59d05c5569b739,other
-df5fcc76a7083dd7,other
+df5fcc76a7083dd7,portfolio|other
 df87a098e5580145,other
 df89d9cb1a67e550,other
 df9de8ddbb7a810f,other
