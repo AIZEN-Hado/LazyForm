@@ -238,6 +238,8 @@ function renderSettings() {
           toast('Auto-apply mode turned off everywhere');
         }
       }),
+    toggle('s-next', 'Press Next for me in auto-apply mode', 'When every question on a step is answered, LazyForm waits a few seconds and presses Next or Save and continue. It stops if anything needs you, and never presses Submit or Apply.', settings.autoNext,
+      (on) => { settings.autoNext = on; scheduleSave(); }),
     toggle('s-over', 'Replace answers already on the form', 'Off by default, so LazyForm never overwrites something you or the site already filled in.', settings.overwrite,
       (on) => { settings.overwrite = on; scheduleSave(); }),
     toggle('s-hl', 'Highlight filled fields', 'Green outline for filled fields, dashed amber for ones you should check.', settings.highlight,

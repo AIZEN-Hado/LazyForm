@@ -12,6 +12,7 @@ const ATS_DOMAINS = [
   'jazzhr.com', 'paylocity.com', 'adp.com', 'ultipro.com', 'ukg.com', 'avature.net', 'eightfold.ai', 'phenompeople.com',
   'hirebridge.com', 'pinpointhq.com', 'homerun.co', 'comeet.com', 'comeet.co', 'gem.com', 'hire.trakstar.com',
 ];
+const MAX_STEPS = 60; // most steps auto-apply will leave by itself in one session
 const IDLE_LIMIT_MS = 3 * 60 * 60 * 1000; // a session ends after 3 hours without activity
 
 // ------------------------------------------------------------------ session state
@@ -42,7 +43,7 @@ async function injectSession(tabId, session) {
     try { await chrome.scripting.executeScript({ target: { tabId }, files: [...FILES, 'content/session.js'] }); }
     catch { return false; } // restricted page (chrome://, Web Store) — try again on the next page
   }
-  const cfg = { origins: session.origins, ats: ATS_DOMAINS, totals: totalsOf(session) };
+  const cfg = { origins: session.origins, ats: ATS_DOMAINS, totals: totalsOf(session), advanced: session.advanced || [] };
   try {
     await chrome.scripting.executeScript({
       target: { tabId, allFrames: true },
@@ -134,6 +135,25 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
       s.last = Date.now();
       await saveSessions(sessions);
       await injectSession(tabId, s);
+      return reply({ ok: true });
+    }
+    if (msg.type === 'session:next') { // a frame is about to press Next: the bar in the top frame shows it
+      const ms = Math.max(0, Math.min(15000, Number(msg.ms) || 0));
+      try { await chrome.tabs.sendMessage(tabId, { type: 'session:next', ms }, { frameId: 0 }); } catch {}
+      return reply({ ok: true });
+    }
+    if (msg.type === 'session:stay' && sender.frameId === 0) {
+      try { await chrome.tabs.sendMessage(tabId, { type: 'session:stay' }); } catch {}
+      return reply({ ok: true });
+    }
+    if (msg.type === 'session:advance' || msg.type === 'session:left') {
+      // Each step is left once, so going Back never bounces the user forward again
+      s.advanced = s.advanced || [];
+      const id = String(msg.id || '').slice(0, 16);
+      if (!id || s.advanced.includes(id) || s.advanced.length >= MAX_STEPS) return reply({ ok: false });
+      s.advanced.push(id);
+      s.last = Date.now();
+      await saveSessions(sessions);
       return reply({ ok: true });
     }
     if (msg.type === 'session:filled') {

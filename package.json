@@ -1,6 +1,6 @@
 {
   "name": "lazyform",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "description": "Chrome extension that fills job application forms from a profile you save once. Runs fully on-device.",
   "type": "module",

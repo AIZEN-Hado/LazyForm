@@ -2611,7 +2611,7 @@ d49d71baf0c79ed1,authorizedToWork
 d4b357cf9c1cbe6a,requireSponsorship
 d51612d3b63dc43f,other
 d53c191ee70fcaff,other|willingToRelocate
-d55502f02d146cfb,other
+d55502f02d146cfb,other|citizenOf
 d55bef8a1c4481f9,other
 d55ef41607b233d7,other
 d584d0070cae417a,other
@@ -2674,7 +2674,7 @@ d9b4976b390359e4,state
 d9d292fa854d49a5,other
 d9f542f8c4d2553a,other
 d9fb507f06480b65,other
-da0b34bb2a96fa3a,other
+da0b34bb2a96fa3a,other|citizenOf
 da2a4dd1260d62cc,authorizedToWork
 da2ed13a9d20bd9d,other
 da409d1e2027f666,other
