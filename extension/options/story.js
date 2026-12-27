@@ -198,6 +198,7 @@ async function smooth(kind, q) {
   finally { session?.destroy?.(); }
 }
 
+const mine = (kind) => (kind === 'why' ? 'Your version. With AI answers on, it’s adapted to each company.' : 'Your version. LazyForm uses it as it is.');
 function drawAnswers() {
   if (!ui.answers || ui.answers.contains(document.activeElement)) return;
   const { el } = ctx;
@@ -206,10 +207,10 @@ function drawAnswers() {
   if (ui.answersHead.hidden) return ui.answers.replaceChildren();
   ui.answers.replaceChildren(...COMMON.map(([kind, q]) => {
     const a = story.answers[kind] || {};
-    const note = el('span', { class: 'hint', text: a.edited ? 'Your version. LazyForm uses it as it is.' : a.text ? `Draft from: ${a.source}. Edit it to make it yours.` : a.reason });
+    const note = el('span', { class: 'hint', text: a.edited ? mine(kind) : a.text ? `Draft from: ${a.source}. Edit it to make it yours.` : a.reason });
     const box = el('textarea', { rows: a.text ? 4 : 2, id: 'ans-' + kind, placeholder: 'Write your own answer', oninput: () => {
       story.answers[kind] = box.value.trim() ? { ...story.answers[kind], text: box.value.trim(), edited: true } : {};
-      note.textContent = box.value.trim() ? 'Your version. LazyForm uses it as it is.' : 'Empty. LazyForm will write a new draft.';
+      note.textContent = box.value.trim() ? mine(kind) : 'Empty. LazyForm will write a new draft.';
       changed();
     } });
     box.value = a.text || '';

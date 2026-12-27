@@ -18,15 +18,18 @@ execSync(`unzip -q ${path.join(ROOT, "dist", "lazyform-extension.zip")} -d ${REL
 const files = execSync(`cd ${REL} && find . -type f | sort`).toString().trim().split('\n');
 const mf = JSON.parse(fs.readFileSync(path.join(REL, 'manifest.json')));
 check('P1', 'Zip contains only extension files (no tests, keys, dotfiles)', !files.some((f) => /test|fixture|\.git|\.env|\.pem|node_modules|\.DS_Store/.test(f)), `${files.length} files`);
-check('P2', 'Manifest V3, version set, no test flag, no always-on host access', mf.manifest_version === 3 && mf.version === '1.4.0' && !mf.version_name && !mf.host_permissions && !mf.content_scripts);
+check('P2', 'Manifest V3, version set, no test flag, no always-on host access', mf.manifest_version === 3 && mf.version === '1.5.0' && !mf.version_name && !mf.host_permissions && !mf.content_scripts);
 check('P3', 'All icon sizes present', ['16', '32', '48', '128'].every((s) => fs.existsSync(path.join(REL, mf.icons[s]))));
 const src = files.filter((f) => f.endsWith('.js')).map((f) => fs.readFileSync(path.join(REL, f), 'utf8')).join('\n');
 const vendor = files.filter((f) => f.endsWith('.mjs')).map((f) => fs.readFileSync(path.join(REL, f), 'utf8')).join('\n');
 check('S1', 'No remote code / eval / new Function', !/\beval\(|new Function\(|importScripts\(\s*['"]http/.test(src + vendor));
 const calls = src.match(/\bfetch\([^)]*/g) || [];
-const reader = fs.readFileSync(path.join(REL, 'story/read.js'), 'utf8');
-check('S2', 'Network calls: only the stored resume, and the story reader (no cookies, no referrer, never from a job page)', calls.length === 2 && src.includes('fetch(resume.dataUrl)') && /fetch\(url, \{ credentials: 'omit', referrerPolicy: 'no-referrer'/.test(reader)
-  && !/XMLHttpRequest|sendBeacon|WebSocket\(/.test(src) && !/read\.js/.test(files.filter((f) => /content\/|background\.js|popup|story\/(net|write)/.test(f)).map((f) => fs.readFileSync(path.join(REL, f), 'utf8')).join('')));
+const web = fs.readFileSync(path.join(REL, 'lib/web.js'), 'utf8');
+// Pages are read and OpenRouter is asked in one file only, and nothing that runs inside a website can use it
+const inPage = files.filter((f) => /content\//.test(f)).map((f) => fs.readFileSync(path.join(REL, f), 'utf8')).join('');
+check('S2', 'Network calls: only the stored resume and lib/web.js (no cookies, no referrer, OpenRouter as the only fixed address), none from inside a website', calls.length === 3 && src.includes('fetch(resume.dataUrl)')
+  && (web.match(/\bfetch\(/g) || []).length === 2 && (web.match(/credentials: 'omit'/g) || []).length === 2 && (web.match(/referrerPolicy: 'no-referrer'/g) || []).length === 2 && /fetch\(API \+ /.test(web) && /const API = 'https:\/\/openrouter\.ai\/api\/v1\/'/.test(web)
+  && !/XMLHttpRequest|sendBeacon|WebSocket\(/.test(src) && !/web\.js|openrouter\.ai/.test(inPage));
 check('S3', 'No externally_connectable / web_accessible_resources (websites can’t talk to it)', !mf.externally_connectable && !mf.web_accessible_resources);
 const htmlFiles = files.filter((f) => f.endsWith('.html')).map((f) => fs.readFileSync(path.join(REL, f), 'utf8')).join('');
 check('S4', 'No inline scripts or remote assets in extension pages', !/<script(?![^>]*src=)[^>]*>|\son\w+=["']|https?:\/\//.test(htmlFiles.replace(/<!doctype[^>]*>/i, '')));
@@ -124,6 +127,9 @@ try {
       return { worst: Math.round(worst * 100) / 100, which };
     });
   }
+  // Folded and switched-off parts count too. Chrome doesn't update colours inside a folded one
+  await opts.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); document.querySelector('.ai-setup').hidden = false; });
+  await wait(100);
   const light = await contrastSet(opts);
   check('A5', 'Text contrast ≥ 4.5:1 (light mode)', light.worst >= 4.5, `lowest ${light.worst} on ${light.which}`);
   await opts.emulateMedia({ colorScheme: 'dark' });

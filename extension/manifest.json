@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "LazyForm – Job Application Autofill",
   "short_name": "LazyForm",
-  "version": "1.4.0",
-  "description": "Save your details once, then fill job applications in one click — or switch on auto-apply mode and it fills every step until you stop. Everything stays on your device.",
+  "version": "1.5.0",
+  "description": "Fill job applications in one click, or step by step. Your details stay on your device unless you turn on AI answers.",
   "minimum_chrome_version": "116",
   "icons": {
     "16": "icons/icon16.png",

@@ -1,9 +1,10 @@
 /*
  * Reads the user's own material: the resume file they saved, their public GitHub projects,
  * and websites they linked. Runs only in the setup page, and only when a button is pressed.
- * The two web requests in LazyForm are both here. Nothing from the profile is sent with them.
+ * Nothing from the profile is sent with these requests.
  */
 import { startsLikeBullet } from './write.js';
+import { get } from '../lib/web.js';
 
 const clean = (s) => String(s || '').replace(/[\u200b\u00ad]/g, '').replace(/\s+/g, ' ').trim();
 
@@ -152,14 +153,6 @@ export function parseResume(text) {
 // ------------------------------------------------------------------ GitHub
 export const githubUser = (s) => { const m = String(s || '').trim().match(/^(?:https?:\/\/)?(?:www\.)?github\.com\/([A-Za-z0-9-]{1,39})(?:[/?#]|$)|^@?([A-Za-z0-9-]{1,39})$/i); return m ? m[1] || m[2] : ''; };
 
-async function get(url, accept) {
-  const r = await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer', headers: accept ? { Accept: accept } : {}, signal: AbortSignal.timeout(15000) });
-  if (r.status === 403 || r.status === 429) throw new Error('That site is limiting requests. Try again in an hour');
-  if (r.status === 404) throw new Error('Not found');
-  if (!r.ok) throw new Error('The site answered with error ' + r.status);
-  return (await r.text()).slice(0, 400000);
-}
-
 export async function githubProjects(user) {
   let list;
   try { list = JSON.parse(await get(`https://api.github.com/users/${encodeURIComponent(user)}/repos?per_page=100&sort=pushed&type=owner`)); }
@@ -189,7 +182,7 @@ export function readmeLines(md) {
 
 export async function githubItem(repo) {
   let read = { about: '', lines: [] };
-  try { read = readmeLines(await get(`https://api.github.com/repos/${encodeURIComponent(repo.owner)}/${encodeURIComponent(repo.name)}/readme`, 'application/vnd.github.raw+json')); } catch (e) { if (e.message !== 'Not found') throw e; }
+  try { read = readmeLines(await get(`https://api.github.com/repos/${encodeURIComponent(repo.owner)}/${encodeURIComponent(repo.name)}/readme`, { accept: 'application/vnd.github.raw+json' })); } catch (e) { if (e.message !== 'Not found') throw e; }
   const { name } = repo;
   const what = repo.description || read.about.split(/(?<=[.!?])\s/)[0] || '';
   const tech = [repo.language, ...repo.topics].filter(Boolean).join(', ');

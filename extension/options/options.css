@@ -124,9 +124,9 @@ legend.item-title { font-size: 13px; font-weight: 600; color: var(--text); paddi
 /* Your story */
 #story .sub-h { margin-top: 26px; }
 #story > div > .sub-h:first-child { margin-top: 0; }
-#story .field { margin-top: 16px; }
-#story .grid .field { margin-top: 0; }
-#story .hint { font-size: 12px; color: var(--text-3); }
+#story .field, #company .field { margin-top: 16px; }
+#story .grid .field, #company .grid .field { margin-top: 0; }
+#story .hint, #company .hint { font-size: 12px; color: var(--text-3); }
 .story-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; }
 .story-row input { flex: 1 1 200px; width: auto; }
 .story-msg { font-size: 13px; color: var(--text-2); }
@@ -149,3 +149,17 @@ legend.item-title { font-size: 13px; font-weight: 600; color: var(--text); paddi
 .story-more { margin-top: 12px; font-size: 12.5px; color: var(--text-3); }
 .story-more p { white-space: pre-line; max-height: 180px; overflow: auto; }
 .story-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+
+/* Company answers */
+.ai-setup { padding-top: 16px; }
+#co-card:not(:empty) { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+#company h4 { font-size: 13px; font-weight: 600; margin: 20px 0 8px; }
+.co-head { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.co-head strong { font-size: 17px; }
+.co-head .danger { margin-left: auto; }
+.co-list { list-style: none; margin: 0; padding: 0; font-size: 13px; color: var(--text-2); }
+.co-list li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.co-list li:last-child { border-bottom: 0; }
+.co-you { flex-basis: 100%; color: var(--text); font-weight: 500; }
+#company details.story-item > .field:last-child { margin-bottom: 18px; }
+.btn.on { background: var(--text); color: var(--bg); }

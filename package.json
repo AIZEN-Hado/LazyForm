@@ -1,17 +1,18 @@
 {
   "name": "lazyform",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
-  "description": "Chrome extension that fills job application forms from a profile you save once. Runs fully on-device.",
+  "description": "Chrome extension that fills job application forms from a profile you save once. Runs on-device; AI answers through OpenRouter are optional.",
   "type": "module",
   "scripts": {
-    "test": "node tests/e2e.mjs && node tests/e2e-auto.mjs && node tests/e2e-story.mjs",
+    "test": "node tests/e2e.mjs && node tests/e2e-auto.mjs && node tests/e2e-story.mjs && node tests/e2e-company.mjs",
     "test:fill": "node tests/e2e.mjs",
     "test:auto": "node tests/e2e-auto.mjs",
     "test:story": "node tests/e2e-story.mjs",
+    "test:company": "node tests/e2e-company.mjs",
     "test:release": "npm run package && node tests/checklist.mjs",
     "package": "cd extension && rm -f ../dist/lazyform-extension.zip && mkdir -p ../dist && zip -qr -X ../dist/lazyform-extension.zip . -x 'README.md' -x '.*'",
-    "test:model": "python3 ml/parity.py --check && node ml/parity.mjs && python3 ml/evaluate.py && node ml/essay_parity.mjs && node ml/story_eval.mjs --check",
+    "test:model": "python3 ml/parity.py --check && node ml/parity.mjs && python3 ml/evaluate.py && node ml/essay_parity.mjs && node ml/story_eval.mjs --check && node ml/company_eval.mjs --check && node ml/answer_check.mjs",
     "diagrams": "node docs/diagrams/render.mjs",
     "screenshots": "node tests/screenshots.mjs"
   },

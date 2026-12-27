@@ -1,0 +1,9 @@
+{
+ "threshold": 0.5,
+ "can_do": 27,
+ "right": 19,
+ "wrong": 0,
+ "missed": 8,
+ "cannot_do": 20,
+ "claimed_anyway": 0
+}
