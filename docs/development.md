@@ -54,7 +54,17 @@ LazyForm/
 
 | Command | Makes |
 | --- | --- |
-| `npm run walkthrough` | The README video, from the real extension filling a made-up application (needs `ffmpeg`) |
+| `npm run walkthrough` | The README video, from the real extension filling a made-up application (needs `ffmpeg`). Add `-- --dark` for the website's version |
 | `npm run diagrams` | The drawings in these guides |
 | `python3 docs/diagrams/animate.py` | The moving pictures in the README (needs `fonttools` and the Inter font) |
 | `npm run screenshots` | The screenshots and the Chrome Web Store pictures |
+
+## Website
+
+[lazyform.fizzmoth.dev](https://lazyform.fizzmoth.dev) is made from the `site/` folder, these guides and the extension's own fill engine.
+
+| Command | Does |
+| --- | --- |
+| `npm run site` | Builds it into `site/dist` and stops if a link leads nowhere |
+| `npm run test:site` | Builds it, then uses the live demo in a real browser |
+| `npx wrangler deploy --config site/wrangler.jsonc` | Publishes it on Cloudflare. Do this after every release, because the site has its own copy of the download |

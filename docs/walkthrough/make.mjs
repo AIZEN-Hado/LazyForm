@@ -3,6 +3,7 @@
  * 1. Drives the real extension through a made-up application and takes pictures of every step.
  * 2. stage.html puts those pictures in motion. render(t) draws any moment, so every frame is exact.
  * 3. ffmpeg turns the frames into docs/assets/walkthrough.mp4 and .gif
+ * Add --dark for the website's version, docs/assets/walkthrough-dark.mp4
  */
 import { chromium } from 'playwright';
 import { spawn, execFileSync } from 'node:child_process';
@@ -14,7 +15,9 @@ const ROOT = path.resolve(HERE, '../..');
 const TMP = path.join(ROOT, 'tests', 'out-walkthrough');
 const EXT = path.join(TMP, 'ext');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const only = process.argv[2]; // "shots", "check" (a few frames) or nothing for everything
+const dark = process.argv.includes('--dark');
+const args = process.argv.slice(2).filter((a) => a !== '--dark');
+const only = args[0]; // "shots", "check" (a few frames) or nothing for everything
 
 const PROFILE = {
   firstName: 'Riya', lastName: 'Mehta', email: 'riya.mehta@example.com', phone: '+91 90000 12345', city: 'Pune', state: 'Maharashtra', country: 'India',
@@ -42,7 +45,7 @@ async function shots() {
   Object.assign(mf, { host_permissions: ['<all_urls>'], version_name: 'test' }); // headless can't click Chrome's own prompt
   fs.writeFileSync(path.join(EXT, 'manifest.json'), JSON.stringify(mf));
   const srv = spawn('python3', ['-m', 'http.server', '8933', '--bind', '127.0.0.1', '-d', HERE], { stdio: 'ignore' });
-  const ctx = await chromium.launchPersistentContext('', { channel: 'chromium', headless: true, colorScheme: 'light', deviceScaleFactor: 2.5, viewport: { width: 896, height: 442 }, args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`] });
+  const ctx = await chromium.launchPersistentContext('', { channel: 'chromium', headless: true, colorScheme: dark ? 'dark' : 'light', deviceScaleFactor: 2.5, viewport: { width: 896, height: 442 }, args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`] });
   const rects = {};
   try {
     const sw = ctx.serviceWorkers()[0] || await ctx.waitForEvent('serviceworker');
@@ -120,7 +123,7 @@ async function frames(list, dir) {
   await Promise.all([0, 1, 2, 3].map(async () => {
     const browser = await chromium.launch();
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5 });
-    await page.goto('file://' + path.join(HERE, 'stage.html'));
+    await page.goto('file://' + path.join(HERE, 'stage.html') + (dark ? '#dark' : ''));
     await page.evaluate(() => window.ready);
     for (let f = todo.shift(); f !== undefined; f = todo.shift()) {
       await page.evaluate((t) => window.render(t), f / FPS);
@@ -133,11 +136,11 @@ async function frames(list, dir) {
 if (only !== 'check' && only !== 'video') await shots();
 if (only === 'shots') process.exit();
 const length = Number(fs.readFileSync(path.join(HERE, 'stage.html'), 'utf8').match(/const LENGTH = ([\d.]+)/)[1]);
-if (only === 'check') { await frames(process.argv.slice(3).map((t) => Math.round(t * FPS)), path.join(TMP, 'check')); process.exit(); }
+if (only === 'check') { await frames(args.slice(1).map((t) => Math.round(t * FPS)), path.join(TMP, 'check')); process.exit(); }
 const dir = path.join(TMP, 'frames');
 await frames(Array.from({ length: Math.round(length * FPS) }, (_, i) => i), dir);
-const out = path.join(ROOT, 'docs', 'assets', 'walkthrough');
+const out = path.join(ROOT, 'docs', 'assets', dark ? 'walkthrough-dark' : 'walkthrough');
 const ff = (...a) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(dir, '%05d.jpg'), ...a]);
 ff('-c:v', 'libx264', '-crf', '21', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out + '.mp4');
-ff('-vf', 'fps=12,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=full[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle', out + '.gif');
-for (const x of ['.mp4', '.gif']) console.log(x, Math.round(fs.statSync(out + x).size / 1024), 'KB');
+if (!dark) ff('-vf', 'fps=12,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=full[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle', out + '.gif');
+for (const x of dark ? ['.mp4'] : ['.mp4', '.gif']) console.log(x, Math.round(fs.statSync(out + x).size / 1024), 'KB');
