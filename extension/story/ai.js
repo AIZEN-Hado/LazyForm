@@ -174,7 +174,7 @@ export function problem(text, about, given, question = '') {
       const low = w.toLowerCase();
       if (SMALL.has(low) || !normalise(w)) continue;
       // The first word of a sentence is only a name if it isn't an ordinary word
-      if (i === 0 && !has(known, w)) { if (/[A-Z].*[A-Z]|[\d+#]/.test(w)) return `"${w}" is not in the facts`; continue; }
+      if (i === 0 && !/[A-Z].*[A-Z]|[\d+#]/.test(w)) continue;
       if (!has(known, w)) return `"${w}" is not in the facts`;
       const companyName = given && wordsIn(given.split('\n').slice(0, 2).join(' ')).includes(` ${normalise(w)} `);
       if (claim && !has(mine, w) && !companyName) return `it claims "${w}", which is only in the job post`;

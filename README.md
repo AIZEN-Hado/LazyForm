@@ -253,13 +253,13 @@ For questions the drafts above can't answer well: "Why do you want to work here?
 | GLM 5.3 (default) | No | No |
 | Gemma 4 | Up to 55 days, by Google | No |
 
-**What gets thrown away:** an answer with a number or name that isn't in the facts, one that claims a skill only the job post mentions, or one full of stock AI phrases. It gets one more try, then you keep the offline draft. The check was tuned on 32 hand-written answers and on what two small models wrote from real job posts, so it will miss things. It can't tell when a true fact has been bent, such as "under 1 second" becoming "just over 1 second". Read every answer.
+**What gets thrown away:** an answer with a number or name that isn't in the facts, one that claims a skill only the job post mentions, or one full of stock AI phrases. It gets one more try, then you keep the offline draft. The check was tuned on 33 hand-written answers and on what two small models wrote from real job posts, so it will miss things. It can't tell when a true fact has been bent, such as "under 1 second" becoming "just over 1 second". Read every answer.
 
 **Not sent at all:** questions about pay, visas, health, religion or criminal records, and any question that says not to use AI.
 
 **How well does the matching work?** On four made-up people, it found the right line for 19 of 27 job requirements they could meet, missed 8, and never picked a wrong one. It claimed none of the 20 they couldn't meet. So it's careful, and some things under "aren't in your story" may be there in other words.
 
-**Not measured yet:** how good the finished answers from these models are. The tests use a stand-in for OpenRouter. Free accounts get about 50 requests a day, and one request covers up to five questions.
+**Not measured yet:** how good the finished answers from these models are. The tests use a stand-in for OpenRouter. The model names and the wrong-key error were checked against the real service. Free accounts get about 50 requests a day, and one request covers up to five questions.
 
 <br>
 

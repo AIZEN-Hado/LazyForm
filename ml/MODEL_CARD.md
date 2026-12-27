@@ -113,7 +113,7 @@ Version 1.5.0 can ask a hosted model through OpenRouter, if the user switches it
 
 The cut-off was chosen on these cases, so expect somewhat worse results on real people.
 
-**The check** (`problem` in `extension/story/ai.js`). Rules, not a model. It turns down numbers and names that aren't in the facts, skills only the job post mentions, rows of general claims, and stock phrases. All 20 invented and 12 honest answers in `ml/answer_check.mjs` are judged correctly, but the rules were adjusted until they were, so that isn't an accuracy figure. Two small models (Qwen3 0.6B and Qwen2.5 1.5B) were given real job posts to find gaps. Bent facts still get through, such as "under 1 second" turned into "just over 1 second".
+**The check** (`problem` in `extension/story/ai.js`). Rules, not a model. It turns down numbers and names that aren't in the facts, skills only the job post mentions, rows of general claims, and stock phrases. All 20 invented and 13 honest answers in `ml/answer_check.mjs` are judged correctly, but the rules were adjusted until they were, so that isn't an accuracy figure. Two small models (Qwen3 0.6B and Qwen2.5 1.5B) were given real job posts to find gaps. Bent facts still get through, such as "under 1 second" turned into "just over 1 second".
 
 **Not measured:** the quality of answers from the models LazyForm uses (GLM 5.3, Gemma 4).
 

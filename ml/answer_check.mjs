@@ -32,6 +32,7 @@ const honest = [
   'I would start with the slowest queries, since that is what I did at Kartwheel. After that I want to learn how your backend services fit together.',
   'I organised our college tech festival with 30 volunteers. Most of the work was making sure people knew what to do next.',
   'I know Python, Dart and SQL. Python is the one I use most.',
+  'Building BusLate was the first time I saw people use my work. Clear writing helped me most.',
   'I can help with the slow database queries in your order system. At Kartwheel I replaced one query per cart item with a single query.',
   'Riding the bus every day gave me the idea for BusLate. I built the app in Flutter and wrote the prediction service in Python.',
   "I'm good at finding out why something is slow. That's how the Kartwheel order page went from 9 seconds to under 1 second.",
