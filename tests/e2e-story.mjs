@@ -146,7 +146,8 @@ try {
   await page.waitForFunction(() => /kept yours/.test(document.querySelector('#toast').textContent));
   check('A rewrite that adds new facts is thrown away', (await page.inputValue('#ans-challenge')) === before);
   await page.evaluate(() => { window.__reply = 'The order page at Kartwheel timed out every evening. I got load time from 9 seconds to under 1 second.'; });
-  await press();
+  // Chrome takes the focus off a button that is switched off, but not always before a quick rewrite is done. Here it never does
+  await page.evaluate(() => { const b = document.querySelector('.story-answer:has(#ans-challenge) button'); Object.defineProperty(b, 'disabled', { set() {} }); b.focus(); b.click(); });
   await page.waitForFunction(() => /^The order page at Kartwheel/.test(document.querySelector('#ans-challenge').value));
   check('A rewrite that keeps to the facts is used', true);
   await wait(2500); // let the last training finish

@@ -222,6 +222,8 @@ async function smooth(kind, q) {
     story.answers[kind] = { ...a, text, edited: true };
     await save();
     changed(true);
+    // Answers aren't redrawn while one is in use, and the button just pressed can still count as that
+    if (document.activeElement?.tagName === 'BUTTON') document.activeElement.blur();
     drawAnswers();
   } catch (e) { ctx.toast('Chrome’s AI couldn’t do that: ' + (e.message || 'unknown error')); }
   finally { session?.destroy?.(); }

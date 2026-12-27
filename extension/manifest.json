@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "LazyForm – Job Application Autofill",
   "short_name": "LazyForm",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "Fill job applications in one click, or step by step. Your details stay on your device unless you connect an AI.",
   "minimum_chrome_version": "116",
   "icons": {
