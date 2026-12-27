@@ -19,3 +19,5 @@
 - The labeller read the test questions before the model and rules were final. The rule for "years of" questions and all thresholds were chosen from development data only, but the test was not blind in the strictest sense.
 - Greenhouse only, mostly US technology companies, mostly English.
 - Company names are replaced by `[company]`, but some short forms and product names remain in the text used for training.
+
+**Long questions.** `essay_labels.csv` sorts 305 of the collected questions (222 for development, 83 for testing; a few appear twice in the file) by the kind of answer they want, for drafted answers. Same method: hashes only, labelled by an AI assistant before any training, not checked by a person. The interview questions and resume lines in `ml/essay_seeds.py` and the people in `ml/story_cases.mjs` are invented.

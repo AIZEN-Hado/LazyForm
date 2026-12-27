@@ -1,0 +1,22 @@
+{
+ "same_words": {
+  "questions": 33,
+  "both": 32,
+  "network": 31,
+  "nearest_meaning": 32,
+  "word_matching": 29
+ },
+ "other_words": {
+  "questions": 16,
+  "both": 10,
+  "network": 9,
+  "nearest_meaning": 9,
+  "word_matching": 0
+ },
+ "never_done": {
+  "questions": 16,
+  "drafted": 1
+ },
+ "drafts": 65,
+ "drafts_with_new_numbers_or_names": 0
+}

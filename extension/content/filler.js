@@ -1001,6 +1001,37 @@
   // Fields already handled once in this page; auto-apply mode never touches them again,
   // so a value the user changed or cleared is left alone.
   const touched = new WeakSet();
+  // Drafted answers the user has looked at (clicked into or typed in)
+  const readDrafts = new WeakSet();
+  function watchDraft(el) {
+    const seen = (e) => {
+      if (!e.isTrusted) return;
+      readDrafts.add(el);
+      if (markTarget(el).hasAttribute(MARK_ATTR)) markTarget(el).setAttribute(MARK_ATTR, 'filled');
+      ['pointerdown', 'keydown', 'input'].forEach((t) => el.removeEventListener(t, seen));
+    };
+    ['pointerdown', 'keydown', 'input'].forEach((t) => el.addEventListener(t, seen));
+  }
+
+  // Questions that want a written answer, not a detail from the profile
+  const isEssay = (f) => f.kind === 'text' && (f.el.tagName === 'TEXTAREA' || (f.el.type === 'text' && f.d.display.length > 30))
+    && !(f.el.maxLength > 0 && f.el.maxLength < 80);
+
+  // What the page says about the job, so a draft can lead with the closest experience
+  function jobContext() {
+    let company = '';
+    let job = '';
+    for (const s of document.querySelectorAll('script[type="application/ld+json"]')) {
+      try {
+        const find = (n) => (Array.isArray(n) ? n.map(find).find(Boolean) : n && typeof n === 'object' ? (n['@type'] === 'JobPosting' ? n : find(n['@graph'])) : null);
+        const p = find(JSON.parse(s.textContent));
+        if (p) { company = p.hiringOrganization?.name || company; job = `${p.title || ''} ${String(p.description || '').replace(/<[^>]+>/g, ' ')}`; }
+      } catch {}
+    }
+    if (!company) company = (document.title.match(/\bat ([A-Z][\w&.' ]{1,40}?)(?:\s[|–—-]|$)/) || [])[1] || '';
+    if (!job) job = [...document.querySelectorAll('h1,h2,[class*="description" i],[id*="description" i]')].filter(isVisible).slice(0, 8).map((n) => textOf(n)).join(' ');
+    return { company: String(company).trim(), job: job.slice(0, 6000) };
+  }
   let lastResult = null;
   let lastFields = [];
   let autoNext = true;
@@ -1029,6 +1060,7 @@
         if (attention || f.d.required) mark(f, 'review');
       };
       const focused = document.activeElement;
+      const essays = [];
 
       for (const f of fields) {
         if (opts.onlyNew && (touched.has(f.el) || f.el === focused)) continue;
@@ -1061,6 +1093,7 @@
           continue;
         }
 
+        if (isEssay(f) && (!r || r.unsure || (r.missing && !f.section))) { essays.push({ f, r }); continue; }
         if (r && r.unsure) { skip(f, r.reason || `Not sure what this asks (maybe your ${KEY_LABELS[r.key] || r.key}) — answer it yourself`, true); continue; }
         if (!r) { skip(f, 'No matching info in your profile', f.d.required); continue; }
         if (r.quiet) continue;
@@ -1110,9 +1143,28 @@
         }
       }
 
+      if (essays.length) {
+        let drafts = null;
+        try { drafts = await chrome.runtime.sendMessage({ type: 'story:draft', questions: essays.map(({ f }) => ({ text: f.d.display, max: f.el.maxLength })), ...jobContext() }); } catch {}
+        essays.forEach(({ f, r }, i) => {
+          const d = drafts?.[i];
+          if (isFilled(f) || !f.el.isConnected) return; // the user got there first
+          if (!d?.text) {
+            const known = r && (r.reason || (r.unsure ? `Not sure what this asks (maybe your ${KEY_LABELS[r.key] || r.key}) — answer it yourself` : `Add your ${KEY_LABELS[r.key] || r.key} in LazyForm to fill this`));
+            return skip(f, d?.reason || known || 'No matching info in your profile', !!d?.human || !!(r && r.unsure));
+          }
+          typeText(f.el, d.text);
+          filled.push({ label: f.d.display, key: 'draft', value: clip(d.text, 60) });
+          filledHere.add(f.el);
+          watchDraft(f.el);
+          skipped.push({ label: f.d.display, reason: d.own ? 'Your saved answer — check it fits this question' : `Draft from ${d.source} — read it before you send`, required: !!f.d.required, attention: true, draft: true, el: f.el });
+          mark(f, 'review');
+        });
+      }
+
       // Keep a running list for the page so auto-apply mode can show everything left to do
       if (opts.onlyNew && lastResult) {
-        const stillOpen = lastResult.skipped.filter((s) => s.el && s.el.isConnected && !isFilledEl(s.el));
+        const stillOpen = lastResult.skipped.filter((s) => s.el && s.el.isConnected && (s.draft ? !readDrafts.has(s.el) : !isFilledEl(s.el)));
         lastResult = { filled: lastResult.filled.concat(filled), skipped: stillOpen.concat(skipped) };
       } else {
         lastResult = { filled, skipped };
@@ -1142,7 +1194,7 @@
     const heads = [...document.querySelectorAll('h1,h2,h3,legend')].filter(isVisible).map((n) => textOf(n)).join('|').slice(0, 400);
     const optionalOptIn = (s) => !s.required && s.el.type === 'checkbox' && /subscribe|newsletter|marketing|text messages|\bsms\b|future (job|role|opportunit|opening)|talent (pool|community|network)/.test(norm(s.label));
     const open = lastResult
-      ? lastResult.skipped.filter((s) => s.attention && fields.some((f) => f.el === s.el && !answered(f)) && !optionalOptIn(s))
+      ? lastResult.skipped.filter((s) => s.attention && fields.some((f) => f.el === s.el && (s.draft ? !readDrafts.has(f.el) : !answered(f))) && !optionalOptIn(s))
       : [];
     const empty = fields.filter((f) => f.d.required && !answered(f));
     const invalid = fields.some((f) => f.el.getAttribute('aria-invalid') === 'true' || (f.el.willValidate && !f.el.validity.valid));

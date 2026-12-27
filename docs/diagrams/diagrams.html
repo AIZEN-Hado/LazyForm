@@ -262,7 +262,7 @@ function privacy(t, name) {
   g.save(); g.strokeStyle = t.text3; g.lineWidth = 2.5;
   g.beginPath(); g.arc(cx - 60, cy + 10, 38, Math.PI * .5, Math.PI * 1.5); g.arc(cx - 10, cy - 30, 52, Math.PI, Math.PI * 1.9); g.arc(cx + 58, cy + 5, 44, Math.PI * 1.4, Math.PI * .5); g.closePath(); g.stroke();
   g.strokeStyle = t.bad; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(cx - 120, cy + 80); g.lineTo(cx + 120, cy - 90); g.stroke(); g.restore();
-  text(g, 'No server · no analytics · no network calls', 1290, 370, { size: 15, weight: 600, color: t.text2, align: 'center' });
+  text(g, 'No server · no analytics · profile never uploaded', 1290, 370, { size: 15, weight: 600, color: t.text2, align: 'center' });
 }
 
 const all = { hero, architecture, pipeline, autoflow, privacy };

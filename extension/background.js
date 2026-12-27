@@ -1,3 +1,4 @@
+import { draft } from './story/write.js';
 import { fillTab, FILES, SITE_ORIGINS } from './lib/run.js';
 
 // Job-application platforms a career page commonly hands you off to.
@@ -106,8 +107,20 @@ chrome.tabs.onRemoved.addListener((tabId) => withLock(async () => {
   if (sessions[tabId]) { delete sessions[tabId]; await saveSessions(sessions); }
 }));
 
+// Long questions: the page sends the wording, this worker drafts an answer from the user's story.
+// Only our own content scripts can send this; a website cannot.
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
-  if (sender.id !== chrome.runtime.id) return;
+  if (sender.id !== chrome.runtime.id || msg.type !== 'story:draft' || !sender.tab) return;
+  (async () => {
+    const { story } = await chrome.storage.local.get('story');
+    const list = Array.isArray(msg.questions) ? msg.questions.slice(0, 40) : [];
+    return list.map((q) => draft(String(q.text || '').slice(0, 2000), story?.ready, { maxLength: Number(q.max) || 0, company: String(msg.company || '').slice(0, 80), job: String(msg.job || '').slice(0, 6000) }));
+  })().then(reply, () => reply(null));
+  return true;
+});
+
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (sender.id !== chrome.runtime.id || msg.type === 'story:draft') return;
   withLock(async () => {
     // From the popup / settings (our own extension pages)
     if (sender.url && sender.url.startsWith(chrome.runtime.getURL(''))) {

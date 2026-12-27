@@ -1,0 +1,284 @@
+[
+[
+"What excites you about joining our startup?",
+"ask",
+"why",
+0.976236
+],
+[
+"Why does this opportunity interest you?",
+"ask",
+"why",
+0.89766
+],
+[
+"Tell us why you picked us over other companies",
+"ask",
+"why",
+0.486113
+],
+[
+"Why should we choose you over others?",
+"ask",
+"strengths",
+0.733206
+],
+[
+"What do you do better than most people?",
+"ask",
+"none",
+0.603076
+],
+[
+"What strengths would help you succeed here?",
+"ask",
+"none",
+0.681418
+],
+[
+"What was the biggest challenge you faced in a project, and how did you handle it?",
+"ask",
+"challenge",
+0.930795
+],
+[
+"Tell us about the trickiest issue you ever had to debug",
+"ask",
+"teamwork",
+0.386867
+],
+[
+"Describe a time when things did not go smoothly and how you dealt with it",
+"ask",
+"challenge",
+0.366875
+],
+[
+"Tell us about a project and what you did in it",
+"ask",
+"project",
+0.917919
+],
+[
+"Pick one project you enjoyed and describe how you built it",
+"ask",
+"project",
+0.938559
+],
+[
+"What is the coolest thing you have made?",
+"ask",
+"achievement",
+0.460974
+],
+[
+"Describe a time you showed ownership",
+"ask",
+"ownership",
+0.742671
+],
+[
+"When have you taken charge of something without being told?",
+"ask",
+"ownership",
+0.538329
+],
+[
+"Give us an example of your leadership skills",
+"ask",
+"ownership",
+0.889211
+],
+[
+"How did you deal with a teammate who disagreed with you?",
+"ask",
+"none",
+0.498313
+],
+[
+"Tell us about working with others to reach a goal",
+"ask",
+"teamwork",
+0.914943
+],
+[
+"Describe a conflict at work and how it ended",
+"ask",
+"challenge",
+0.549124
+],
+[
+"What did you learn from a failure?",
+"ask",
+"improve",
+0.588074
+],
+[
+"What is one weakness you are working on?",
+"ask",
+"none",
+0.709644
+],
+[
+"Tell us about a mistake you made at work",
+"ask",
+"achievement",
+0.322062
+],
+[
+"What achievement are you proudest of?",
+"ask",
+"achievement",
+0.793916
+],
+[
+"What is your biggest accomplishment so far?",
+"ask",
+"improve",
+0.817252
+],
+[
+"Tell us about a success you had",
+"ask",
+"achievement",
+0.56638
+],
+[
+"In what ways do you use AI day to day?",
+"ask",
+"aiUse",
+0.966027
+],
+[
+"Describe how you work with AI coding assistants",
+"ask",
+"aiUse",
+0.541025
+],
+[
+"What is your experience with Docker and Kubernetes?",
+"ask",
+"experience",
+0.981082
+],
+[
+"Describe your experience working with customers",
+"ask",
+"experience",
+0.900452
+],
+[
+"Anything we should know before the interview?",
+"ask",
+"none",
+0.474521
+],
+[
+"Please explain any gaps in your employment dates",
+"ask",
+"none",
+0.983137
+],
+[
+"What is your preferred office location?",
+"ask",
+"none",
+0.970149
+],
+[
+"How would you improve our onboarding flow?",
+"ask",
+"none",
+0.896415
+],
+[
+"Fixed a memory leak that crashed the server every night",
+"line",
+"challenge",
+0.974316
+],
+[
+"Cut build time by 60% by fixing the cache",
+"line",
+"challenge",
+0.973223
+],
+[
+"Built a chat app using Node.js and Socket.io",
+"line",
+"project",
+0.967897
+],
+[
+"Developed an image classifier with PyTorch",
+"line",
+"project",
+0.943327
+],
+[
+"Led a team of 5 engineers",
+"line",
+"ownership",
+0.964437
+],
+[
+"Headed the marketing team for a student event",
+"line",
+"ownership",
+0.962422
+],
+[
+"Collaborated with a team of 4 on the final year project",
+"line",
+"teamwork",
+0.972801
+],
+[
+"Coordinated between the support and engineering teams",
+"line",
+"teamwork",
+0.875425
+],
+[
+"Ranked in the top 1% of the entrance exam",
+"line",
+"achievement",
+0.917871
+],
+[
+"Project received 200 stars on GitHub",
+"line",
+"achievement",
+0.927449
+],
+[
+"Skills: Java, Python, SQL",
+"line",
+"none",
+0.953259
+],
+[
+"Prepared monthly reports",
+"line",
+"none",
+0.991963
+],
+[
+"",
+"ask",
+"none",
+0.963883
+],
+[
+"zzz qqq",
+"ask",
+"none",
+0.995376
+],
+[
+"D\u00e9crivez votre projet",
+"ask",
+"none",
+0.911902
+]
+]

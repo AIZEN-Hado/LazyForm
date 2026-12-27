@@ -18,11 +18,15 @@ execSync(`unzip -q ${path.join(ROOT, "dist", "lazyform-extension.zip")} -d ${REL
 const files = execSync(`cd ${REL} && find . -type f | sort`).toString().trim().split('\n');
 const mf = JSON.parse(fs.readFileSync(path.join(REL, 'manifest.json')));
 check('P1', 'Zip contains only extension files (no tests, keys, dotfiles)', !files.some((f) => /test|fixture|\.git|\.env|\.pem|node_modules|\.DS_Store/.test(f)), `${files.length} files`);
-check('P2', 'Manifest V3, version set, no test flag, no always-on host access', mf.manifest_version === 3 && mf.version === '1.3.0' && !mf.version_name && !mf.host_permissions && !mf.content_scripts);
+check('P2', 'Manifest V3, version set, no test flag, no always-on host access', mf.manifest_version === 3 && mf.version === '1.4.0' && !mf.version_name && !mf.host_permissions && !mf.content_scripts);
 check('P3', 'All icon sizes present', ['16', '32', '48', '128'].every((s) => fs.existsSync(path.join(REL, mf.icons[s]))));
 const src = files.filter((f) => f.endsWith('.js')).map((f) => fs.readFileSync(path.join(REL, f), 'utf8')).join('\n');
-check('S1', 'No remote code / eval / new Function', !/\beval\(|new Function\(|importScripts\(\s*['"]http/.test(src));
-check('S2', 'No network calls except reading the stored resume (data: URL)', (src.match(/fetch\(/g) || []).length === 1 && /fetch\(resume\.dataUrl\)/.test(src) && !/XMLHttpRequest|sendBeacon|WebSocket\(/.test(src));
+const vendor = files.filter((f) => f.endsWith('.mjs')).map((f) => fs.readFileSync(path.join(REL, f), 'utf8')).join('\n');
+check('S1', 'No remote code / eval / new Function', !/\beval\(|new Function\(|importScripts\(\s*['"]http/.test(src + vendor));
+const calls = src.match(/\bfetch\([^)]*/g) || [];
+const reader = fs.readFileSync(path.join(REL, 'story/read.js'), 'utf8');
+check('S2', 'Network calls: only the stored resume, and the story reader (no cookies, no referrer, never from a job page)', calls.length === 2 && src.includes('fetch(resume.dataUrl)') && /fetch\(url, \{ credentials: 'omit', referrerPolicy: 'no-referrer'/.test(reader)
+  && !/XMLHttpRequest|sendBeacon|WebSocket\(/.test(src) && !/read\.js/.test(files.filter((f) => /content\/|background\.js|popup|story\/(net|write)/.test(f)).map((f) => fs.readFileSync(path.join(REL, f), 'utf8')).join('')));
 check('S3', 'No externally_connectable / web_accessible_resources (websites can’t talk to it)', !mf.externally_connectable && !mf.web_accessible_resources);
 const htmlFiles = files.filter((f) => f.endsWith('.html')).map((f) => fs.readFileSync(path.join(REL, f), 'utf8')).join('');
 check('S4', 'No inline scripts or remote assets in extension pages', !/<script(?![^>]*src=)[^>]*>|\son\w+=["']|https?:\/\//.test(htmlFiles.replace(/<!doctype[^>]*>/i, '')));
