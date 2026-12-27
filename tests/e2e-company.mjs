@@ -249,15 +249,16 @@ try {
   await sw.evaluate(async () => {
     self.__delay = 2500;
     const { companies } = await chrome.storage.local.get('companies');
-    delete companies.globex.answers['How would you contribute to our team?']; // so this one has to be written on the form
+    // so these have to be written on the form
+    ['How would you contribute to our team?', 'How are you a good fit for this role?'].forEach((q) => delete companies.globex.answers[q]);
     await chrome.storage.local.set({ companies });
   });
   f = await openForm();
   check('The user’s own answer for this company is used at once', (await f.v('why')) === mine, await f.v('why'));
-  const early = await f.v('contrib');
+  const early = await f.v('fit');
   await f.form.click('#self');
   await f.form.keyboard.type('Hi, ');
-  await f.form.waitForFunction(() => /single query/.test(document.getElementById('contrib').value) && /^You need/.test(document.getElementById('contrib').value), null, { timeout: 12000 });
+  await f.form.waitForFunction(() => ['fit', 'contrib'].every((id) => /^You need/.test(document.getElementById(id).value)), null, { timeout: 12000 });
   check('An answer about the job replaces the draft when it arrives', early.length > 20 && !/^You need/.test(early), early);
   check('A box the user has started is not touched', /^.*Hi, .*$/s.test(await f.v('self')) && !(await f.v('self')).startsWith('I like finding'), await f.v('self'));
   check('The cursor stays where the user was typing', (await f.form.evaluate(() => document.activeElement.id)) === 'self');
@@ -275,7 +276,7 @@ try {
   await sw.evaluate(() => { self.__delay = 50; self.__mode = 'limit'; });
   f = await openForm();
   await wait(2500);
-  check('Free limit used up: the offline draft stays', /Kartwheel/.test(await f.v('fit')), await f.v('fit'));
+  check('Free limit used up: the offline draft stays', /Kartwheel/.test(await f.v('fit')) && !/^You need/.test(await f.v('fit')), await f.v('fit'));
   await f.close();
 } catch (e) {
   check('Unexpected error', false, e.stack);
