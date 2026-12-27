@@ -1,4 +1,4 @@
-import { fillTab, SITE_ORIGINS } from './lib/run.js';
+import { fillTab, FILES, SITE_ORIGINS } from './lib/run.js';
 
 // Job-application platforms a career page commonly hands you off to.
 // Auto-apply mode keeps working on these and on the site where it was started;
@@ -37,9 +37,9 @@ async function setBadge(tabId, on) {
 
 async function injectSession(tabId, session) {
   try {
-    await chrome.scripting.executeScript({ target: { tabId, allFrames: true }, files: ['content/filler.js', 'content/session.js'] });
+    await chrome.scripting.executeScript({ target: { tabId, allFrames: true }, files: [...FILES, 'content/session.js'] });
   } catch {
-    try { await chrome.scripting.executeScript({ target: { tabId }, files: ['content/filler.js', 'content/session.js'] }); }
+    try { await chrome.scripting.executeScript({ target: { tabId }, files: [...FILES, 'content/session.js'] }); }
     catch { return false; } // restricted page (chrome://, Web Store) — try again on the next page
   }
   const cfg = { origins: session.origins, ats: ATS_DOMAINS, totals: totalsOf(session) };

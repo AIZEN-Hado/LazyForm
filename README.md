@@ -9,7 +9,8 @@
 
 [![Chrome](https://img.shields.io/badge/Chrome-Manifest_V3-0a0a0a?style=for-the-badge&logo=googlechrome&logoColor=white)](#-install)
 [![On-device](https://img.shields.io/badge/data-100%25_on--device-0a0a0a?style=for-the-badge&logo=shieldsdotio&logoColor=white)](#-privacy)
-[![Tests](https://img.shields.io/badge/tests-111_passing-16a34a?style=for-the-badge&logo=playwright&logoColor=white)](#-tested-in-a-real-browser)
+[![Tests](https://img.shields.io/badge/tests-119_passing-16a34a?style=for-the-badge&logo=playwright&logoColor=white)](#-tested-in-a-real-browser)
+[![Wrong fills](https://img.shields.io/badge/wrong_fills-9.0%25_→_1.9%25-0a0a0a?style=for-the-badge)](#-how-accurate-is-it)
 [![License](https://img.shields.io/badge/license-MIT-0a0a0a?style=for-the-badge)](LICENSE)
 
 **[⬇ Download](dist/lazyform-extension.zip)** &nbsp;·&nbsp; **[⚙ Install](#-install)** &nbsp;·&nbsp; **[◐ How it works](#-how-it-works)** &nbsp;·&nbsp; **[⛨ Privacy](#-privacy)**
@@ -36,7 +37,7 @@ Switch it on once per tab. It fills each section, each **Next** step, newly adde
 <td width="33%" valign="top">
 
 ### ◎ &nbsp;Understands questions
-Reads labels, ARIA, placeholders, nearby text and the section heading. Handles "5–10 years" ranges, "I am / I am not" wording and Workday-style pickers.
+Keyword rules plus a 296 KB machine-learning model that runs on your device. It knows "authorized **without** sponsorship?" from "need sponsorship?", and leaves a question to you when it isn't sure.
 
 </td>
 <td width="33%" valign="top">
@@ -147,7 +148,9 @@ Open a job application
   <img src="docs/assets/pipeline-light.png" alt="Fill pipeline: detect, understand, match, fill, review" width="100%">
 </picture>
 
-<br><br>
+<p align="center"><sub>“Match” is where rules and model work together: they agree → fill, they disagree → amber. Work authorization, sponsorship, age, salary and diversity questions are never filled on the model's word alone.</sub></p>
+
+<br>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/autoflow-dark.png">
@@ -175,6 +178,35 @@ flowchart LR
 
 <br>
 
+## ◎ How accurate is it?
+
+Version 1.2 checks every keyword match with a small model trained on real application questions. To measure it, the extension filled **1,664 real questions from 60 companies** that were never used to build it:
+
+| Engine | Wrong fills | Wrong-fill rate (95% CI) | Coverage (95% CI) | Macro-F1 |
+| --- | --- | --- | --- | --- |
+| 1.1.0: regex rules only | 91 of 1010 | 9.0% (6.8 to 11.2) | 88.7% (86.3 to 90.9) | 0.736 |
+| **1.2.0: rules + model (shipped)** | 18 of 945 | 1.9% (1.0 to 2.9) | 89.5% (86.7 to 92.2) | 0.789 |
+| For reference: MiniLM, a 90 MB transformer | 10 of 939 | 1.1% (0.5 to 1.7) | 89.7% (86.7 to 92.7) | 0.847 |
+
+- **Wrong-fill rate** is the number that matters most: a wrong answer on a job application is worse than a blank one.
+- **Coverage is about the same**, not better. The difference is within the margin of error.
+- Common fields such as name and email were already right. The gain is on unusual wording, where wrong fills fell from 30.0% to 7.6%.
+
+| Question | 1.1 | 1.2 |
+| --- | --- | --- |
+| Are you authorized to work in the US **without sponsorship**? | No ✗ | Yes ✓ |
+| What is your experience with email marketing? | your email address ✗ | left for you |
+| Which state-of-the-art tools have you used? | your state ✗ | left for you |
+| How many years of **Kubernetes** experience do you have? | your total years ✗ | left for you |
+
+**Read these numbers with care.** The labels are AI-assisted and no person has verified them yet. All questions come from Greenhouse forms, so other job sites are unmeasured. It still makes mistakes: for example, "Do you require a work permit or visa?" can get the wrong "Yes", so check work-permission answers before you submit. The [model card](ml/MODEL_CARD.md) has the method, the failures and an earlier version that didn't pass; the [dataset card](ml/data/DATASET_CARD.md) covers the data.
+
+```bash
+npm run test:model   # recomputes these numbers and checks browser and Python agree (needs Python + numpy)
+```
+
+<br>
+
 ## ⛨ Privacy
 
 <picture>
@@ -198,7 +230,7 @@ Every check loads the real extension into Chromium with Playwright and drives it
 
 | Suite | Checks | Covers |
 | --- | :---: | --- |
-| `npm run test:fill` | **44** | Greenhouse-, Lever- and React-style forms, ranges, EEO, resume upload, iframes, trap fields, learning answers |
+| `npm run test:fill` | **52** | Greenhouse-, Lever- and React-style forms, misleading questions, ranges, EEO, resume upload, iframes, trap fields, learning answers |
 | `npm run test:auto` | **32** | Multi-step career page, multiple jobs, next page, new-site prompt, Stop, hostile page trying to press the buttons |
 | `npm run test:release` | **35** | Packaged zip, permissions, shortcuts, accessibility, light/dark contrast, backups, performance, worker restarts |
 
@@ -222,9 +254,12 @@ LazyForm/
 │   ├── options.html · options/  profile setup page
 │   ├── content/
 │   │   ├── filler.js          detect → understand → match → fill
+│   │   ├── matcher.js         runs the model, plain JavaScript
+│   │   ├── model.js           the trained weights (generated)
 │   │   └── session.js         auto-apply bar, watches for new steps
 │   ├── lib/run.js             injection helpers
 │   └── shared/tokens.css      design tokens (light + dark)
+├── ml/                        data collection, training, evaluation, model card
 ├── tests/                     Playwright end-to-end suites + fixtures
 ├── docs/
 │   ├── diagrams/              Canvas 2D source for every README graphic

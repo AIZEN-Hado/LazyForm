@@ -18,7 +18,7 @@ execSync(`unzip -q ${path.join(ROOT, "dist", "lazyform-extension.zip")} -d ${REL
 const files = execSync(`cd ${REL} && find . -type f | sort`).toString().trim().split('\n');
 const mf = JSON.parse(fs.readFileSync(path.join(REL, 'manifest.json')));
 check('P1', 'Zip contains only extension files (no tests, keys, dotfiles)', !files.some((f) => /test|fixture|\.git|\.env|\.pem|node_modules|\.DS_Store/.test(f)), `${files.length} files`);
-check('P2', 'Manifest V3, version set, no test flag, no always-on host access', mf.manifest_version === 3 && mf.version === '1.1.0' && !mf.version_name && !mf.host_permissions && !mf.content_scripts);
+check('P2', 'Manifest V3, version set, no test flag, no always-on host access', mf.manifest_version === 3 && mf.version === '1.2.0' && !mf.version_name && !mf.host_permissions && !mf.content_scripts);
 check('P3', 'All icon sizes present', ['16', '32', '48', '128'].every((s) => fs.existsSync(path.join(REL, mf.icons[s]))));
 const src = files.filter((f) => f.endsWith('.js')).map((f) => fs.readFileSync(path.join(REL, f), 'utf8')).join('\n');
 check('S1', 'No remote code / eval / new Function', !/\beval\(|new Function\(|importScripts\(\s*['"]http/.test(src));

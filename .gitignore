@@ -6,3 +6,6 @@ tests/out*/
 Thumbs.db
 *.log
 .env
+ml/data/raw/
+ml/.venv/
+__pycache__/

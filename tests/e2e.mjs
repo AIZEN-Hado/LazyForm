@@ -191,6 +191,33 @@ try {
     await r.popup.close(); await page.close();
   }
 
+  // ------------------------------------------------------------ questions whose keywords mislead
+  {
+    const { page, tabId } = await openForm('http://127.0.0.1:8901/tricky.html');
+    const r = await fillViaPopup(tabId, 'popup-tricky.png');
+    const v = (s) => page.inputValue(s);
+    const amber = (s) => page.evaluate((q) => document.querySelector(q).dataset.lazyform === 'review', s);
+    check('Tricky: "authorized without sponsorship?" is Yes, "need sponsorship?" is No', (await v('#t1')) === '1' && (await v('#t2')) === '0', `${await v('#t1')} | ${await v('#t2')}`);
+    check('Tricky: email-marketing question does not get the email address', (await v('#t3')) === '' && (await amber('#t3')), await v('#t3'));
+    check('Tricky: "state-of-the-art" does not get the state', (await v('#t4')) === '', await v('#t4'));
+    check('Tricky: years of one skill does not get total years', (await v('#t5')) === '' && (await v('#t9')) === '6', `${await v('#t5')} | ${await v('#t9')}`);
+    check('Tricky: pay and work-permission wording the rules miss is left for the user', (await v('#t6')) === '' && (await amber('#t6')) && (await v('#t7')) === '' && (await amber('#t7')));
+    check('Tricky: plain fields still fill', (await v('#t10')) === PROFILE.email);
+    check('Tricky: form NOT submitted', !(await page.evaluate(() => window.__submitted)));
+    await page.screenshot({ path: path.join(OUT, 'page-tricky.png'), fullPage: true });
+    await r.popup.close(); await page.close();
+
+    // Half the facts are not enough to answer a question about both
+    const saved = (await sw.evaluate(() => chrome.storage.local.get('profile'))).profile;
+    await sw.evaluate((p) => chrome.storage.local.set({ profile: p }), { ...saved, requireSponsorship: '' });
+    const half = await openForm('http://127.0.0.1:8901/tricky.html?half');
+    const r2 = await fillViaPopup(half.tabId);
+    check('Tricky: "without sponsorship?" is left for the user when the profile has only half the answer',
+      (await half.page.inputValue('#t1')) === '' && await half.page.evaluate(() => document.querySelector('#t1').dataset.lazyform === 'review'));
+    await sw.evaluate((p) => chrome.storage.local.set({ profile: p }), saved);
+    await r2.popup.close(); await half.page.close();
+  }
+
   // ------------------------------------------------------------ cross-origin iframe embed
   {
     const { page, tabId } = await openForm('http://127.0.0.1:8901/iframe.html');

@@ -1,6 +1,6 @@
 {
   "name": "lazyform",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Chrome extension that fills job application forms from a profile you save once. Runs fully on-device.",
   "type": "module",
@@ -10,6 +10,7 @@
     "test:auto": "node tests/e2e-auto.mjs",
     "test:release": "npm run package && node tests/checklist.mjs",
     "package": "cd extension && rm -f ../dist/lazyform-extension.zip && mkdir -p ../dist && zip -qr -X ../dist/lazyform-extension.zip . -x 'README.md' -x '.*'",
+    "test:model": "python3 ml/parity.py --check && node ml/parity.mjs && python3 ml/evaluate.py",
     "diagrams": "node docs/diagrams/render.mjs",
     "screenshots": "node tests/screenshots.mjs"
   },
