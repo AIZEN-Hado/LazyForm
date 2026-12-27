@@ -37,6 +37,13 @@ function restrictedMessage() {
 let autoShortcut = 'Alt+Shift+Y';
 
 function autoCard(st) {
+  if (st?.paused) {
+    return el('div', { class: 'auto on' },
+      el('div', { class: 'auto-head' }, el('strong', { text: 'This tab moved to a new site' })),
+      el('p', {}, el('b', { class: 'host', text: st.paused }), st.insecure ? ' has no secure connection, so auto-apply doesn’t run there.' : ' hasn’t been given any of your details. Fill it in too?'),
+      st.insecure ? null : el('button', { class: 'btn primary', type: 'button', id: 'auto-allow', text: 'Fill on this site too', onclick: startAuto }),
+      el('button', { class: 'btn stop', type: 'button', id: 'auto-stop', text: 'Stop auto-apply', onclick: stopAuto }));
+  }
   if (st && st.active) {
     return el('div', { class: 'auto on' },
       el('div', { class: 'auto-head' }, el('span', { class: 'orb', 'aria-hidden': 'true' }), el('strong', { text: 'Auto-apply is on in this tab' })),
@@ -54,7 +61,7 @@ async function sessionStatus() {
 }
 
 async function startAuto() {
-  const btn = document.getElementById('auto-start');
+  const btn = document.getElementById('auto-start') || document.getElementById('auto-allow');
   // If Chrome closes this popup while showing the permission prompt, the background finishes starting
   await chrome.runtime.sendMessage({ type: 'popup:pendingStart', tabId }).catch(() => {});
   // Asked here, inside the click, because Chrome only shows permission prompts for a user action
@@ -67,6 +74,7 @@ async function startAuto() {
   btn.textContent = 'Starting…';
   const res = await chrome.runtime.sendMessage({ type: 'popup:start', tabId });
   if (res?.restricted) { view.replaceChildren(restrictedMessage()); return; }
+  if (res?.insecure) { btn.replaceWith(el('p', { class: 'err', role: 'alert', text: `${res.insecure} has no secure connection (https), so others on your network could read what is filled in. Auto-apply doesn’t run there.` })); return; }
   start();
 }
 
@@ -80,23 +88,28 @@ function home(status, st) {
     status,
     autoCard(st),
     el('div', { class: 'divider' }, el('span', { text: 'or just this page' })),
-    el('button', { class: 'fill', id: 'fill', type: 'button', onclick: doFill }, 'Fill this page once'),
+    el('button', { class: 'fill', id: 'fill', type: 'button', onclick: () => doFill() }, 'Fill this page once'),
     el('p', { class: 'hint' }, 'Shortcut: ', el('kbd', { text: shortcut }), ' · nothing is submitted'),
   );
 }
 
-async function doFill() {
-  const btn = document.getElementById('fill');
+async function doFill(options = {}) {
+  const btn = document.getElementById('fill') || document.querySelector('.again');
   btn.disabled = true;
   btn.replaceChildren(el('span', { class: 'spinner', 'aria-hidden': 'true' }), 'Filling…');
   try {
-    const res = await fillTab(tabId);
+    const res = await fillTab(tabId, options);
+    if (res.insecure) {
+      view.replaceChildren(el('div', { class: 'err', role: 'alert' }, el('strong', { text: 'This page isn’t secure. ' }), `${res.insecure} doesn’t use https, so others on your network could read what is filled in. Look for the same form at an address that starts with https://.`),
+        el('div', { class: 'actions' }, el('button', { class: 'btn', type: 'button', text: 'Back', onclick: start }), el('button', { class: 'btn again', type: 'button', id: 'fill-anyway', text: 'Fill anyway', onclick: () => doFill({ insecure: true }) })));
+      return;
+    }
     if (res.busy) {
       btn.disabled = false;
       btn.replaceChildren('Still filling — try again in a second');
       return;
     }
-    showResult(res);
+    showResult(res, options);
   } catch (e) {
     view.replaceChildren(e instanceof RestrictedPageError ? restrictedMessage() : el('div', { class: 'err', role: 'alert', text: 'Something went wrong: ' + e.message }));
   }
@@ -106,9 +119,16 @@ function listItems(items, mapFn) {
   return el('ul', { class: 'list' }, items.map(mapFn));
 }
 
-function showResult(res) {
+// A form that belongs to another site, inside this page: an advert, or a job platform LazyForm doesn't know
+function otherForms(res, options) {
+  return res.others.slice(0, 5).map((origin) => el('div', { class: 'auto' }, el('p', {}, 'This page also shows a form from ', el('b', { class: 'host', text: new URL(origin).host }), '. It got nothing.'),
+    el('button', { class: 'btn again', type: 'button', text: 'Fill that form too', onclick: () => doFill({ ...options, also: [...(options.also || []), origin] }) })));
+}
+
+function showResult(res, options = {}) {
   const needs = res.skipped.filter((s) => s.attention || s.required);
   const other = res.skipped.filter((s) => !(s.attention || s.required));
+  if (!res.filled.length && res.others.length && !needs.length) { view.replaceChildren(...otherForms(res, options), el('button', { class: 'btn', type: 'button', text: 'Back', onclick: start })); return; }
   if (!res.fieldCount) {
     view.replaceChildren(
       el('div', { class: 'empty' }, el('h2', { text: 'No form found' }), el('p', { text: 'This page has no fields LazyForm can fill. If the form is on the next step, open it and try again.' })),
@@ -120,6 +140,7 @@ function showResult(res) {
       el('div', { class: 'stat ok' }, el('b', { text: res.filled.length }), el('span', { text: 'fields filled' })),
       el('div', { class: 'stat warn' }, el('b', { text: needs.length }), el('span', { text: 'need your attention' }))),
   ];
+  blocks.push(...otherForms(res, options));
   if (needs.length) {
     blocks.push(el('details', { open: true }, el('summary', { text: `Check these (${needs.length})` }),
       listItems(needs, (s) => el('li', {}, el('span', { class: 'q' }, s.required ? el('span', { class: 'req', text: 'Required · ' }) : null, s.label), el('span', { class: 'a', text: s.reason })))));

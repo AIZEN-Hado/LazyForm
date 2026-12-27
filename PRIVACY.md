@@ -15,7 +15,9 @@ Everything you enter stays in your own Chrome profile (`chrome.storage.local`), 
 
 ## What LazyForm does on web pages
 
-LazyForm reads the form on a page and writes your answers into it. It does this when you press its button or shortcut, or in a tab where you switched on auto-apply. Whatever is filled in goes to that website when you submit the form. LazyForm never presses Submit.
+LazyForm reads the form on a page and writes your answers into it. It does this when you press its button or shortcut, or in a tab where you switched on auto-apply. The website can read a value as soon as it is filled in, even before you submit. LazyForm never presses Submit.
+
+Only the site you are on, known job platforms and sites you approve in the popup get your details. Adverts and other frames on the page don't. LazyForm warns you before filling a page without a secure connection.
 
 ## What leaves your computer
 
@@ -40,7 +42,7 @@ Your pay, visa, health, religion and diversity answers are never sent. If you've
 
 The service you choose handles this text under its own terms and privacy policy. Some, especially on free plans, keep it or train on it. If you use a model on your own computer, nothing leaves it.
 
-Your API key is sent only to the service it belongs to. It is left out of backups.
+Your API key is sent only to the service it belongs to. It is left out of backups. The rest of a backup file can be read by anyone who has it, so keep it private.
 
 ## Selling and sharing
 
@@ -48,7 +50,7 @@ Your data is not sold, not used for advertising or credit decisions, and not sha
 
 ## Deleting your data
 
-**Settings → Delete all my data** erases everything LazyForm has stored. So does removing the extension. Text you already sent to an AI service has to be deleted there.
+**Settings → Delete all my data** erases everything LazyForm has stored, stops auto-apply in every tab and gives back its access to sites. So does removing the extension. Text you already sent to an AI service has to be deleted there.
 
 ## Questions
 

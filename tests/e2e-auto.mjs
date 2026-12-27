@@ -139,13 +139,17 @@ try {
   await page.waitForURL('**/other.html');
   await wait(3000);
   check('New site is NOT filled without asking', (await v('#em')) === '');
-  check('New site shows the “fill here too?” banner', await hasBanner(page));
+  check('New site shows the banner, which says it is waiting', await hasBanner(page));
   const tries = await page.evaluate(() => window.__tries);
   check('Page script found the banner but could not press it', tries > 0 && (await v('#em')) === '', `${tries} attempts`);
   await page.screenshot({ path: path.join(OUT, 'newsite.png') });
-  await clickClosed(page, 'go');
+  await popup.reload();
+  await popup.waitForSelector('#auto-allow');
+  check('The popup names the new site and asks', /127\.0\.0\.1:8902/.test(await popup.textContent('#view')));
+  await popup.screenshot({ path: path.join(OUT, 'popup-newsite.png') });
+  await popup.click('#auto-allow');
   await page.waitForFunction(() => document.getElementById('em').value !== '', null, { timeout: 8000 }).catch(() => {});
-  check('After the user clicks “Fill on this site”, it fills', (await v('#em')) === PROFILE.email && (await v('#city')) === 'Bengaluru');
+  check('After the user clicks “Fill on this site too”, it fills', (await v('#em')) === PROFILE.email && (await v('#city')) === 'Bengaluru');
 
   // Other tab untouched the whole time
   check('Other tabs never touched', (await bystander.inputValue('#em')) === '' && !(await hasBanner(bystander)));
@@ -238,6 +242,7 @@ try {
   await cap.fill('#ssn', 'ABCDE1234F');
   const capTab = await sw.evaluate(async () => (await chrome.tabs.query({})).find((t) => t.url?.includes('capture')).id);
   const items = await sw.evaluate(async (id) => {
+    await chrome.storage.session.set({ ['grant:' + id]: { origins: ['http://127.0.0.1:8901'], until: Date.now() + 60000 } }); // as the popup does
     await chrome.scripting.executeScript({ target: { tabId: id }, files: ['content/model.js', 'content/matcher.js', 'content/facts.js', 'content/filler.js'] });
     const [r] = await chrome.scripting.executeScript({ target: { tabId: id }, func: () => window.__lazyForm.capture() });
     return r.result;

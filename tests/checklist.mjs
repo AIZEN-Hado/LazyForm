@@ -3,6 +3,7 @@ import { chromium } from 'playwright';
 import { spawn, execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const OUT = path.join(ROOT, 'tests', 'out-check');
@@ -18,7 +19,7 @@ execSync(`unzip -q ${path.join(ROOT, "dist", "lazyform-extension.zip")} -d ${REL
 const files = execSync(`cd ${REL} && find . -type f | sort`).toString().trim().split('\n');
 const mf = JSON.parse(fs.readFileSync(path.join(REL, 'manifest.json')));
 check('P1', 'Zip contains only extension files (no tests, keys, dotfiles)', !files.some((f) => /test|fixture|\.git|\.env|\.pem|node_modules|\.DS_Store/.test(f)), `${files.length} files`);
-check('P2', 'Manifest V3, version set, no test flag, no always-on host access', mf.manifest_version === 3 && mf.version === '1.6.0' && !mf.version_name && !mf.host_permissions && !mf.content_scripts);
+check('P2', 'Manifest V3, version set, no test flag, no always-on host access', mf.manifest_version === 3 && mf.version === '1.7.0' && !mf.version_name && !mf.host_permissions && !mf.content_scripts);
 check('P3', 'All icon sizes present', ['16', '32', '48', '128'].every((s) => fs.existsSync(path.join(REL, mf.icons[s]))));
 const src = files.filter((f) => f.endsWith('.js')).map((f) => fs.readFileSync(path.join(REL, f), 'utf8')).join('\n');
 const vendor = files.filter((f) => f.endsWith('.mjs')).map((f) => fs.readFileSync(path.join(REL, f), 'utf8')).join('\n');
@@ -34,6 +35,13 @@ check('S3', 'No externally_connectable / web_accessible_resources (websites canâ
 const htmlFiles = files.filter((f) => f.endsWith('.html')).map((f) => fs.readFileSync(path.join(REL, f), 'utf8')).join('');
 check('S4', 'No inline scripts or remote assets in extension pages', !/<script(?![^>]*src=)[^>]*>|\son\w+=["']|https?:\/\//.test(htmlFiles.replace(/<!doctype[^>]*>/i, '')));
 check('S5', 'Every shadow root used for LazyForm UI is closed', !/attachShadow\(\{\s*mode:\s*'open'/.test(src));
+check('S10', 'Code inside web pages has no storage access: it asks the background worker, which locks storage', !/chrome\.storage/.test(inPage) && /storage\.local\.setAccessLevel\(\{ accessLevel: 'TRUSTED_CONTEXTS' \}\)/.test(src));
+const csp = mf.content_security_policy?.extension_pages || '';
+check('S11', 'Strict content security policy: own scripts only, https only, no remote pictures, fonts or frames', ["default-src 'none'", "script-src 'self'", "object-src 'none'", "form-action 'none'", "frame-ancestors 'none'"].every((x) => csp.includes(x)) && !/unsafe|\*(?!($|;| ))|connect-src[^;]*http:(?!\/\/(localhost|127))/.test(csp.replace(/http:\/\/(localhost|127\.0\.0\.1):\*/g, '')));
+check('S12', 'Can only ever ask for https sites and this computer', JSON.stringify(mf.optional_host_permissions) === '["https://*/*","http://localhost/*","http://127.0.0.1/*"]');
+const sha = (f) => createHash('sha256').update(fs.readFileSync(path.join(REL, f))).digest('hex');
+// From the npm package pdfjs-dist 6.5.438, folder legacy/build. Update these together with the files
+check('S13', 'PDF.js is the unchanged official release', sha('vendor/pdf.min.mjs') === '522ad2c83bc8a0010e7f0cc60d0892b77c8d2bf2c9702dc12288311d94270f42' && sha('vendor/pdf.worker.min.mjs') === 'b4c8353ded0d88d2e2009574a29eb4e0c3ff7e942ecdf51ef5f71566a9667f31');
 check('S6', 'Banner buttons only react to real (trusted) clicks', /e\.isTrusted/.test(src));
 
 // ---------------------------------------------------------------- browser checks on the release build
@@ -218,9 +226,14 @@ try {
   }
   const running = () => sw.evaluate(async () => Object.keys((await chrome.storage.session.get('sessions')).sessions || {}).length);
   const beforeStop = await running();
+  await sw.evaluate(() => { self.__contains = chrome.permissions.contains; chrome.permissions.contains = async () => true; chrome.permissions.onRemoved.dispatch({ origins: ['https://one.example/*'], permissions: [] }); });
+  await wait(500);
+  check('W3', 'Giving back access to one site leaves auto-apply running', (await running()) === beforeStop);
+  await sw.evaluate(() => { chrome.permissions.contains = async () => false; });
   await sw.evaluate(() => chrome.permissions.onRemoved.dispatch({ origins: ['<all_urls>'], permissions: [] }));
   await wait(1000);
   const left = await running();
+  await sw.evaluate(() => { chrome.permissions.contains = self.__contains; });
   check('W2', 'Removing site permission stops auto-apply in every tab', beforeStop >= 2 && left === 0, `${beforeStop} running â†’ ${left}`);
   await second.close(); await third.close();
 

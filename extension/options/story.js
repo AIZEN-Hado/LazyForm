@@ -13,6 +13,8 @@ let timer = null;
 let run = 0;
 
 export const getStory = () => story;
+// After a backup is read: train again on what it holds
+export const retrain = () => changed(true);
 export const setStory = (s) => { story = { ...blank(), ...(s || {}) }; };
 export const storyCount = () => String(story.items.filter((i) => i.on !== false).length || '');
 
@@ -99,6 +101,7 @@ export function forgetResume() { setResumeText(''); changed(true); }
 
 async function useLinkedin(file) {
   if (!file) return;
+  if (file.size > 5 * 1024 * 1024) return say(ui.liMsg, 'That file is over 5 MB. Use the PDF LinkedIn makes, or paste the text.', true);
   try {
     const dataUrl = await new Promise((done, fail) => { const r = new FileReader(); r.onload = () => done(r.result); r.onerror = () => fail(new Error('Try again')); r.readAsDataURL(file); });
     const { text } = await readResume({ name: file.name, dataUrl });
@@ -146,14 +149,15 @@ async function findGithub(input, list, msg) {
   } catch (e) { say(msg, e.message || 'Couldn’t reach GitHub.', true); }
 }
 
-async function openSite(url, msg) {
+async function openSite(link, msg) {
+  const url = link.replace(/^http:(?!\/\/(localhost|127\.0\.0\.1)[:/])/i, 'https:');
   // Chrome asks the user about this one site
   const origin = new URL(url).origin + '/*';
   const had = await chrome.permissions.contains({ origins: [origin] });
   if (!had && !(await chrome.permissions.request({ origins: [origin] }))) return say(msg, 'Chrome wasn’t allowed to open that site.', true);
   try {
     const item = await readSite(url);
-    story.items = story.items.filter((i) => i.link !== url).concat(item);
+    story.items = story.items.filter((i) => i.link !== url && i.link !== link).concat(item);
     draw();
     say(ui.siteMsg, `Read ${item.name}. Open it below and keep the lines you want quoted.`);
     changed(true);

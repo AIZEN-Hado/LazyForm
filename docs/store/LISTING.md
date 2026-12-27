@@ -68,7 +68,7 @@ Free and open source: https://github.com/AIZEN-Hado/LazyForm
 | `storage` | Keeps the user's profile, resume, saved answers and settings on their device. |
 | `activeTab` | Reads and fills the form in the current tab when the user clicks the button or uses the shortcut. |
 | `scripting` | Adds the form-filling script to the tab the user asked to fill. |
-| Host access (optional) | Asked for only when needed, never at install. Access to all sites lets auto-apply keep filling when an application moves to another page or job platform, and runs only in the tab where the user switched it on. Access to a single site is used to read a job post or portfolio the user links to, or to reach the AI service the user chose. |
+| Host access (optional) | Asked for only when needed, never at install, and only for https sites (plus this computer, for people who run their own AI model). Access to all https sites lets auto-apply keep filling when an application moves to another page or job platform, and runs only in the tab where the user switched it on. Access to a single site is used to read a job post or portfolio the user links to, or to reach the AI service the user chose. |
 
 **Remote code:** No. All code, including the machine-learning model and PDF.js, is in the package.
 

@@ -3,14 +3,15 @@ export const ATS_DOMAINS = [
   'greenhouse.io', 'lever.co', 'ashbyhq.com', 'myworkdayjobs.com', 'myworkday.com', 'workday.com', 'myworkdaysite.com',
   'smartrecruiters.com', 'icims.com', 'taleo.net', 'successfactors.com', 'successfactors.eu', 'sapsf.com', 'sapsf.eu',
   'jobvite.com', 'bamboohr.com', 'workable.com', 'recruitee.com', 'breezy.hr', 'applytojob.com', 'teamtailor.com',
-  'personio.de', 'personio.com', 'oraclecloud.com', 'freshteam.com', 'zohorecruit.com', 'zohorecruit.in',
+  'personio.de', 'personio.com', 'freshteam.com', 'zohorecruit.com', 'zohorecruit.in',
   'darwinbox.in', 'darwinbox.com', 'keka.com', 'rippling.com', 'rippling-ats.com', 'dover.com', 'wellfound.com',
   'jazzhr.com', 'paylocity.com', 'adp.com', 'ultipro.com', 'ukg.com', 'avature.net', 'eightfold.ai', 'phenompeople.com',
   'hirebridge.com', 'pinpointhq.com', 'homerun.co', 'comeet.com', 'comeet.co', 'gem.com', 'hire.trakstar.com',
 ];
 
 const on = (list, host) => list.some((d) => host === d || host.endsWith('.' + d));
-export const isAts = (host) => on(ATS_DOMAINS, host);
+// Oracle's job sites share an address with storage that anyone can put a page on: only "….fa.….oraclecloud.com" is recruiting
+export const isAts = (host) => on(ATS_DOMAINS, host) || /^[a-z0-9-]+\.fa\.([a-z0-9-]+\.)*oraclecloud\.com$/.test(host);
 
 // Job boards and social sites: a link to one of these is not the company's own website
 const OTHERS = ['linkedin.com', 'indeed.com', 'glassdoor.com', 'naukri.com', 'monster.com', 'ziprecruiter.com', 'internshala.com', 'instahyre.com', 'foundit.in', 'dice.com',

@@ -37,6 +37,7 @@ export function address(typed) {
   if (!/^[a-z][a-z\d+.-]*:\/\//i.test(s)) s = (/^(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/.test(s) ? 'http://' : 'https://') + s;
   let u;
   try { u = new URL(s); } catch { return ''; }
+  if (u.hostname === '[::1]') u.hostname = 'localhost'; // the same computer, in the spelling Chrome's rules understand
   if (u.username || u.password || !(u.protocol === 'https:' || (u.protocol === 'http:' && HERE.test(u.hostname)))) return '';
   return u.origin + u.pathname.replace(/\/+$/, '').replace(/\/(chat\/completions|models)$/, '') + '/';
 }

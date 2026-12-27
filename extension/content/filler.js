@@ -1,8 +1,8 @@
 /*
  * LazyForm fill engine.
- * Injected on demand (popup / shortcut) or by the optional auto-detect script.
- * Finds form controls, works out what each one is asking for, and fills it
- * from the profile saved in chrome.storage.local. It never submits a form.
+ * Injected on demand: by the popup, a shortcut, or auto-apply mode in the tab where it is on.
+ * Finds form controls, works out what each one is asking for, and fills it with details
+ * from the background worker, which decides whether this page may have them. It never submits a form.
  */
 (() => {
   if (window.__lazyForm) return;
@@ -213,17 +213,42 @@
 
   const SKIP_TYPES = new Set(['hidden', 'password', 'submit', 'button', 'reset', 'image', 'search', 'range', 'color']);
 
+  // Can the user see it? A page can ask for the email in plain sight and for the rest in fields
+  // that are folded away, faded, clipped or pushed off the side. Those get nothing.
+  const GONE_CLIP = /inset\((100%|[5-9]\d(\.\d+)?%\)|[5-9]\d(\.\d+)?% [5-9]\d)|circle\(0|polygon\(0(px|%)? 0(px|%)?, 0(px|%)? 0(px|%)?, 0/;
   function isVisible(el) {
-    if (!el.isConnected) return false;
-    const style = getComputedStyle(el);
-    if (style.visibility === 'hidden' || style.display === 'none') return false;
-    if (!el.getClientRects().length) return false;
-    // Guard against hidden "trap" fields that try to harvest autofill data
+    if (!el.isConnected || !el.getClientRects().length) return false;
+    if (getComputedStyle(el).visibility !== 'visible') return false;
     const r = el.getBoundingClientRect();
     if (r.width < 4 || r.height < 4) return false;
     if (r.right + window.scrollX < 0 || r.bottom + window.scrollY < 0) return false;
-    for (let n = el, i = 0; n && n.nodeType === 1 && i < 6; n = n.parentElement, i++) {
-      if (parseFloat(getComputedStyle(n).opacity) < 0.05) return false;
+    const page = document.documentElement;
+    if (r.left + window.scrollX >= Math.max(page.clientWidth, window.innerWidth) && [page, document.body].some((n) => n && /hidden|clip/.test(getComputedStyle(n).overflowX))) return false;
+    const box = { l: r.left, t: r.top, r: r.right, b: r.bottom };
+    let shown = 1;
+    let position = 'static'; // of the nearest box that decides what clips this one
+    for (let n = el; n && n.nodeType === 1; n = n.assignedSlot || n.parentElement || n.getRootNode().host) {
+      const s = getComputedStyle(n);
+      shown *= parseFloat(s.opacity) * (s.filter.includes('opacity(') ? parseFloat(s.filter.split('opacity(')[1]) : 1);
+      if (shown < 0.1) return false;
+      if (s.clipPath !== 'none' && GONE_CLIP.test(s.clipPath)) return false;
+      if (s.position !== 'static' && Number(s.zIndex) < 0) return false;
+      if (/^(absolute|fixed)$/.test(s.position) && s.clip.startsWith('rect(')) {
+        const [t, right, b, l] = s.clip.slice(5).split(/[ ,]+/).map(parseFloat);
+        if (right - l < 4 || b - t < 4) return false;
+      }
+      if (n === document.body || n === page) break;
+      if (n !== el) {
+        const holds = s.transform !== 'none' || (position !== 'fixed' && (position !== 'absolute' || s.position !== 'static'));
+        if (!holds) continue;
+        const b = /hidden|clip/.test(s.overflowX + s.overflowY) ? n.getBoundingClientRect() : null;
+        if (b && /hidden|clip/.test(s.overflowX)) { box.l = Math.max(box.l, b.left); box.r = Math.min(box.r, b.right); }
+        if (b && /hidden|clip/.test(s.overflowY)) { box.t = Math.max(box.t, b.top); box.b = Math.min(box.b, b.bottom); }
+        // A part of the page that scrolls by itself: what is further down in it can be reached
+        if (/auto|scroll/.test(s.overflowX + s.overflowY)) { const v = n.getBoundingClientRect(); box.l = Math.max(box.l, v.left); box.t = Math.max(box.t, v.top); box.r = Math.max(box.l + 4, Math.min(box.r, v.right)); box.b = Math.max(box.t + 4, Math.min(box.b, v.bottom)); }
+        if (box.r - box.l < 4 || box.b - box.t < 4) return false;
+      }
+      position = s.position;
     }
     return true;
   }
@@ -468,8 +493,10 @@
   }
 
   // Never fill or remember these: government IDs, bank / card details, passwords
-  const SENSITIVE_RE = /social security|\bssn\b|aadh?aar|\bpan (card|number|no)\b|passport (no|number|#)|national (id|insurance)|\bnin\b|bank account|account (number|no)|routing|\bifsc\b|\biban\b|\bswift\b|sort code|credit card|debit card|card number|\bcvv\b|\bcvc\b|expir(y|ation) date|tax (id|file|identification)|\btin\b|\bitin\b|licen[cs]e number|password|passcode|\botp\b|security (code|answer|question)|mother s maiden|(atm|card|security) pin/;
+  const SENSITIVE_RE = /social security|\bssn\b|aadh?aar|\bpan (card|number|no)\b|passport (no|number|#)|national (id|insurance)|\bnin\b|social insurance|voter id|(id|identity) (number|card|no)\b|bank account|account (number|no)|routing|\bifsc\b|\biban\b|\bswift\b|sort code|credit card|debit card|card number|\bcvv\b|\bcvc\b|expir(y|ation) date|tax (id|file|identification)|\btin\b|\bitin\b|licen[cs]e number|password|passcode|\botp\b|security (code|answer|question)|mother s maiden|(atm|card|security) pin/;
   const isSensitive = (text) => SENSITIVE_RE.test(norm(text));
+  // The whole question, not the shortened one that is shown
+  const asksForId = (f) => isSensitive(`${f.d.full} ${f.d.display} ${f.d.attrs}`) || /^(cc-|one-time-code|current-password|new-password)/.test(f.d.autocomplete);
 
   // Capitalised names inside a question ("Acme" in "Why do you want to work at Acme?")
   const properNouns = (q) =>
@@ -1063,9 +1090,10 @@
   }
 
   async function loadData() {
-    const { profile = {}, settings = {}, resume = null } = await chrome.storage.local.get(['profile', 'settings', 'resume']);
-    return { profile, settings: { overwrite: false, highlight: true, showPanel: true, ...settings }, resume };
+    const got = await chrome.runtime.sendMessage({ type: 'page:data' }).catch(() => null);
+    return got && { profile: got.profile, settings: { overwrite: false, highlight: true, showPanel: true, ...got.settings } };
   }
+  const loadResume = async () => (await chrome.runtime.sendMessage({ type: 'page:data', resume: true }).catch(() => null))?.resume;
 
   // Experience / education blocks: which entry field i belongs to
   const SECTION_MAP = {
@@ -1097,7 +1125,7 @@
 
   function resolve(f, values, qa, profile) {
     const question = f.d.display;
-    if (isSensitive(question + ' ' + f.d.attrs)) return { sensitive: true };
+    if (asksForId(f)) return { sensitive: true };
     if (f.length) return { key: 'yearsExperience', unsure: true };
     const cls = f.cls !== undefined ? f.cls : classify(f.el, f.d, sectionOf(f.el));
     if (f.section) {
@@ -1200,7 +1228,9 @@
     if (running) return { busy: true, fieldCount: 0, filled: [], skipped: [] };
     running = true;
     try {
-      const { profile, settings, resume } = await loadData();
+      const data = await loadData();
+      if (!data) return { refused: location.origin, fieldCount: buildFields().length, filled: [], skipped: [] };
+      const { profile, settings } = data;
       DATE_PREF = settings.dateFormat || 'auto';
       const values = flatten(profile);
       const qa = profile.customQA || [];
@@ -1230,7 +1260,8 @@
         if (f.kind === 'file') {
           const what = norm(f.d.label + ' ' + f.d.attrs + ' ' + f.d.context);
           const isResume = /resume|\bcv\b|curriculum|r sum/.test(what) || (!/cover|photo|image|avatar|transcript|portfolio|certificate|id proof|passport|document/.test(what) && fields.filter((x) => x.kind === 'file').length === 1);
-          if (isResume && resume?.dataUrl) {
+          const resume = isResume ? await loadResume() : null;
+          if (resume?.dataUrl) {
             try { done(f, 'resume', await attachResume(f.el, resume)); }
             catch { skip(f, 'Could not attach your resume here — upload it manually', true); }
           } else if (isResume) skip(f, 'Add your resume in LazyForm settings', true);
@@ -1435,12 +1466,14 @@
   function capture() {
     const fields = buildFields();
     const out = [];
-    return loadData().then(({ profile }) => {
+    return loadData().then((data) => {
+      if (!data) return [];
+      const { profile } = data;
       const values = flatten(profile);
       const qa = profile.customQA || [];
       for (const f of fields) {
         if (f.kind === 'file' || f.kind === 'date' || !isFilled(f)) continue;
-        if (isSensitive(f.d.display + ' ' + f.d.attrs) || (f.el.type || '') === 'password') continue;
+        if (asksForId(f) || (f.el.type || '') === 'password') continue;
         plan([f], profile);
         const r = resolve(f, values, qa, profile);
         if (r && !r.unsure) continue; // a known profile field — better saved in the profile itself

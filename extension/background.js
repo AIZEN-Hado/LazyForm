@@ -1,9 +1,12 @@
 import { draft, wantsHuman } from './story/write.js';
-import { readPage, readCompany, brief, nameOf, siteOf, prepared, companyKey } from './story/company.js';
+import { readPage, readCompany, brief, nameOf, siteOf, prepared, ownCompany } from './story/company.js';
 import { route, write } from './story/ai.js';
 import { aiSettings, ready } from './lib/providers.js';
 import { fillTab, FILES, SITE_ORIGINS } from './lib/run.js';
-import { ATS_DOMAINS } from './lib/sites.js';
+import { covers, granted, forget, isSecure, originOf, senderOrigin, spend } from './lib/gate.js';
+
+// Only LazyForm's own pages may open its storage. Without this, so could code running inside any page it fills
+chrome.storage.local.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' });
 
 // Auto-apply mode keeps working on the known job platforms (lib/sites.js) and on the site where it was started;
 // any other site asks first.
@@ -24,11 +27,23 @@ async function saveSessions(sessions) {
 }
 const totalsOf = (s) => ({ filled: s.filled, needs: Object.values(s.needs || {}).reduce((a, b) => a + b, 0) });
 
-async function setBadge(tabId, on) {
+// ON while filling, ? when the tab moved to a site the user hasn't approved
+async function setBadge(tabId, s) {
   try {
-    await chrome.action.setBadgeBackgroundColor({ tabId, color: '#16a34a' });
-    await chrome.action.setBadgeText({ tabId, text: on ? 'ON' : '' });
+    const here = s && covers(s.origins, originOf((await chrome.tabs.get(tabId)).url));
+    await chrome.action.setBadgeBackgroundColor({ tabId, color: here || !s ? '#16a34a' : '#b45309' });
+    await chrome.action.setBadgeText({ tabId, text: here ? 'ON' : s ? '?' : '' });
   } catch {}
+}
+
+const isIdle = (s) => Date.now() - (s.last || s.started) > IDLE_LIMIT_MS;
+// May this frame have the user's details?
+async function mayFill(sender) {
+  const origin = senderOrigin(sender);
+  if (!sender.tab || !origin) return false;
+  const s = (await getSessions())[sender.tab.id];
+  if (s && !isIdle(s) && isSecure(origin) && covers(s.origins, origin)) return true;
+  return granted(sender.tab.id, origin);
 }
 
 async function injectSession(tabId, session) {
@@ -38,24 +53,24 @@ async function injectSession(tabId, session) {
     try { await chrome.scripting.executeScript({ target: { tabId }, files: [...FILES, 'content/session.js'] }); }
     catch { return false; } // restricted page (chrome://, Web Store) — try again on the next page
   }
-  const cfg = { origins: session.origins, ats: ATS_DOMAINS, totals: totalsOf(session), advanced: session.advanced || [] };
+  const cfg = { totals: totalsOf(session), advanced: session.advanced || [] };
   try {
     await chrome.scripting.executeScript({
       target: { tabId, allFrames: true },
-      func: (c) => window.__lazyFormSession && window.__lazyFormSession.start(c),
+      func: (c) => { window.__lazyFormSession?.start(c); }, // not waited for: it asks this worker a question first
       args: [cfg],
     });
   } catch {}
-  setBadge(tabId, true);
+  setBadge(tabId, session);
   return true;
 }
 
 export async function startSession(tabId) {
   if (!(await chrome.permissions.contains({ origins: SITE_ORIGINS }))) return { ok: false, needsPermission: true };
   const tab = await chrome.tabs.get(tabId);
-  let origin;
-  try { origin = new URL(tab.url).origin; } catch {}
-  if (!origin || !/^https?:/.test(origin)) return { ok: false, restricted: true };
+  const origin = originOf(tab.url);
+  if (!origin) return { ok: false, restricted: true };
+  if (!isSecure(origin)) return { ok: false, insecure: new URL(origin).host };
   const sessions = await getSessions();
   const session = sessions[tabId] || { origins: [], filled: 0, needs: {}, started: Date.now() };
   if (!session.origins.includes(origin)) session.origins.push(origin);
@@ -91,7 +106,7 @@ chrome.tabs.onUpdated.addListener((tabId, info) => withLock(async () => {
   const sessions = await getSessions();
   const s = sessions[tabId];
   if (!s) return;
-  if (Date.now() - (s.last || s.started) > IDLE_LIMIT_MS) return stopSession(tabId);
+  if (isIdle(s)) return stopSession(tabId);
   if (info.url) { s.needs = {}; await saveSessions(sessions); }
   if (info.status === 'complete') injectSession(tabId, s);
 }));
@@ -99,7 +114,19 @@ chrome.tabs.onUpdated.addListener((tabId, info) => withLock(async () => {
 chrome.tabs.onRemoved.addListener((tabId) => withLock(async () => {
   const sessions = await getSessions();
   if (sessions[tabId]) { delete sessions[tabId]; await saveSessions(sessions); }
+  await forget(tabId);
 }));
+
+// What a page needs to be filled. This is the only way a page gets any of it
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (sender.id !== chrome.runtime.id || msg.type !== 'page:data' || !sender.tab) return;
+  (async () => {
+    if (!(await mayFill(sender))) return null;
+    const { profile = {}, settings = {}, resume = null } = await chrome.storage.local.get(msg.resume ? ['resume'] : ['profile', 'settings']);
+    return msg.resume ? { resume } : { profile, settings };
+  })().then(reply, () => reply(null));
+  return true;
+});
 
 // Long questions: the page sends the wording, this worker answers from the user's story.
 //  story:draft  at once, on this computer
@@ -109,7 +136,7 @@ async function companyFor(page, url) {
   const post = readPage(String(page?.html || '').slice(0, 300000), url);
   const name = nameOf(post) || String(page?.company || '').slice(0, 60);
   const { companies = {} } = await chrome.storage.local.get('companies');
-  const known = companies[companyKey(name)];
+  const known = ownCompany(companies, name);
   const now = brief([post], { name });
   if (known) return { company: known.name, title: now.title || known.title, facts: known.facts.length ? known.facts : now.facts, needs: now.needs.length ? now.needs : known.needs };
   const site = siteOf(post, name);
@@ -128,6 +155,7 @@ async function companyFor(page, url) {
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (sender.id !== chrome.runtime.id || !['story:draft', 'story:write'].includes(msg.type) || !sender.tab) return;
   (async () => {
+    if (!(await mayFill(sender))) return null;
     const { story, ai: stored, companies, profile } = await chrome.storage.local.get(['story', 'ai', 'companies', 'profile']);
     const ai = aiSettings(stored);
     const list = (Array.isArray(msg.questions) ? msg.questions.slice(0, 40) : []).map((q) => ({ text: String(q.text || '').slice(0, 2000), max: Number(q.max) || 0 }));
@@ -146,13 +174,15 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     }
     if (!ready(ai)) return null;
     const context = await companyFor({ html: msg.html, company }, sender.url);
-    return { answers: await write(list.slice(0, 15), story?.ready, context, ai, profile) };
+    const room = await spend(sender.tab.id, Math.min(list.length, 15));
+    if (!room) throw new Error('LazyForm has asked your AI service about many questions in this tab, so it stopped for an hour to protect your credit');
+    return { answers: await write(list.slice(0, room), story?.ready, context, ai, profile) };
   })().then(reply, (e) => reply({ error: e.message }));
   return true;
 });
 
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
-  if (sender.id !== chrome.runtime.id || ['story:draft', 'story:write'].includes(msg.type)) return;
+  if (sender.id !== chrome.runtime.id || ['page:data', 'story:draft', 'story:write'].includes(msg.type)) return;
   withLock(async () => {
     // From the popup / settings (our own extension pages)
     if (sender.url && sender.url.startsWith(chrome.runtime.getURL(''))) {
@@ -164,7 +194,15 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
       if (msg.type === 'popup:stop') { await stopSession(msg.tabId); return reply({ ok: true }); }
       if (msg.type === 'popup:status') {
         const s = (await getSessions())[msg.tabId];
-        return reply(s ? { active: true, ...totalsOf(s) } : { active: false });
+        if (!s) return reply({ active: false });
+        const origin = originOf((await chrome.tabs.get(msg.tabId).catch(() => ({}))).url);
+        return reply({ active: true, ...totalsOf(s), ...(origin && !covers(s.origins, origin) ? { paused: new URL(origin).host, insecure: !isSecure(origin) } : {}) });
+      }
+      if (msg.type === 'popup:reset') { // "Delete all my data"
+        await stopAll();
+        await chrome.storage.session.clear();
+        await dropAccess(true);
+        return reply({ ok: true });
       }
       return reply(null);
     }
@@ -173,15 +211,9 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     const sessions = await getSessions();
     const s = sessions[tabId];
     if (!s) return reply(null);
-    if (msg.type === 'session:stop') { await stopSession(tabId); return reply({ ok: true }); }
-    if (msg.type === 'session:allowSite' && sender.frameId === 0) {
-      const origin = new URL(sender.url).origin;
-      if (/^https?:/.test(origin) && !s.origins.includes(origin)) s.origins.push(origin);
-      s.last = Date.now();
-      await saveSessions(sessions);
-      await injectSession(tabId, s);
-      return reply({ ok: true });
-    }
+    if (msg.type === 'session:stop' && sender.frameId === 0) { await stopSession(tabId); return reply({ ok: true }); }
+    if (msg.type === 'session:here') return reply({ ok: await mayFill(sender), insecure: !isSecure(senderOrigin(sender)) });
+    if (!(await mayFill(sender))) return reply(null);
     if (msg.type === 'session:next') { // a frame is about to press Next: the bar in the top frame shows it
       const ms = Math.max(0, Math.min(15000, Number(msg.ms) || 0));
       try { await chrome.tabs.sendMessage(tabId, { type: 'session:next', ms }, { frameId: 0 }); } catch {}
@@ -221,6 +253,7 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
     const { profile } = await chrome.storage.local.get('profile');
     if (!profile) chrome.runtime.openOptionsPage();
   }
+  if (reason === 'update') await dropAccess(false); // up to 1.6 LazyForm also asked for sites without https
   // v1.0 registered an always-on page script; v1.1 no longer uses it
   try { await chrome.scripting.unregisterContentScripts({ ids: ['lazyform-detector'] }); } catch {}
   const { settings } = await chrome.storage.local.get('settings');
@@ -230,8 +263,13 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   }
 });
 
-// Removing the site permission ends every session
-chrome.permissions.onRemoved.addListener(() => withLock(stopAll));
+// Removing the site permission ends every session. Giving back access to a single site doesn't
+chrome.permissions.onRemoved.addListener(() => withLock(async () => { if (!(await chrome.permissions.contains({ origins: SITE_ORIGINS }))) await stopAll(); }));
+// Gives back site access. all: everything the user ever allowed
+async function dropAccess(all) {
+  const { origins = [] } = await chrome.permissions.getAll();
+  for (const o of origins) if (all || /^http:\/\/\*/.test(o)) await chrome.permissions.remove({ origins: [o] }).catch(() => {});
+}
 // Permission just granted from the popup's "Start auto-apply" (the popup may have closed)
 chrome.permissions.onAdded.addListener(async () => {
   const { pendingStart } = await chrome.storage.session.get('pendingStart');
@@ -244,8 +282,7 @@ async function flash(tabId, text, color) {
     await chrome.action.setBadgeBackgroundColor({ tabId, color });
     await chrome.action.setBadgeText({ tabId, text });
     setTimeout(async () => {
-      const on = !!(await getSessions())[tabId];
-      chrome.action.setBadgeText({ tabId, text: on ? 'ON' : '' }).catch(() => {});
+      setBadge(tabId, (await getSessions())[tabId]);
     }, 5000);
   } catch {}
 }
@@ -255,13 +292,14 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
   if (command === 'fill-form') {
     try {
       const res = await fillTab(tab.id);
-      await flash(tab.id, String(res.filled.length), '#16a34a');
+      await (res.insecure ? flash(tab.id, '!', '#b91c1c') : flash(tab.id, String(res.filled.length), '#16a34a'));
     } catch {
       await flash(tab.id, '!', '#b91c1c');
     }
   }
   if (command === 'toggle-auto') {
-    if ((await getSessions())[tab.id]) return stopSession(tab.id);
+    // Always means off while a session runs, also on a new site: approving one is only in the popup
+    if ((await getSessions())[tab.id]) return withLock(() => stopSession(tab.id));
     const res = await startSession(tab.id);
     if (res.needsPermission) chrome.runtime.openOptionsPage();
     else if (!res.ok) flash(tab.id, '!', '#b91c1c');

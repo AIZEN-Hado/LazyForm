@@ -320,10 +320,16 @@ try {
   // ------------------------------------------------------------ cross-origin iframe embed
   {
     const { page, tabId } = await openForm('http://127.0.0.1:8901/iframe.html');
-    const r = await fillViaPopup(tabId);
+    const popup = await ctx.newPage();
+    await popup.goto(`chrome-extension://${extId}/popup.html?tabId=${tabId}`);
+    await popup.click('#fill');
+    await popup.waitForSelector('.host');
     const frame = page.frames().find((f) => f.url().includes(':8902/'));
-    check('Iframe: fills a cross-origin embedded form', (await frame.inputValue('#email')) === PROFILE.email && (await frame.inputValue('#first_name')) === 'Priya');
-    await r.popup.close(); await page.close();
+    check('Iframe: a form from another site waits, and the popup names the site', (await frame.inputValue('#email')) === '' && (await popup.textContent('.host')) === '127.0.0.1:8902');
+    await popup.click('text=Fill that form too');
+    await popup.waitForSelector('.summary');
+    check('Iframe: fills a cross-origin embedded form once approved', (await frame.inputValue('#email')) === PROFILE.email && (await frame.inputValue('#first_name')) === 'Priya');
+    await popup.close(); await page.close();
   }
 
   // ------------------------------------------------------------ restricted page

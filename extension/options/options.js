@@ -1,8 +1,10 @@
 import { SECTIONS, REPEATS, DEFAULT_SETTINGS } from './schema.js';
-import { renderStory, setStory, getStory, storyCount, useResume, forgetResume } from './story.js';
+import { renderStory, setStory, getStory, storyCount, useResume, forgetResume, retrain } from './story.js';
 import { renderCompany, setCompany, getCompanies, companyCount, redrawCompany } from './company.js';
 
-const SITE_ORIGINS = ['https://*/*', 'http://*/*'];
+import { readBackup } from '../lib/backup.js';
+
+const SITE_ORIGINS = ['https://*/*'];
 const MAX_RESUME = 5 * 1024 * 1024;
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -266,18 +268,16 @@ function renderSettings() {
     const f = importInput.files[0];
     if (!f) return;
     try {
-      const data = JSON.parse(await f.text());
-      if (!data || typeof data !== 'object' || !data.profile) throw new Error('Not an LazyForm backup');
-      profile = data.profile;
-      const { autoDetect, ...imported } = data.settings || {};
-      settings = { ...DEFAULT_SETTINGS, ...imported };
-      if (!['auto', 'DD/MM/YYYY', 'MM/DD/YYYY'].includes(settings.dateFormat)) settings.dateFormat = 'auto';
-      resume = data.resume && typeof data.resume.dataUrl === 'string' && data.resume.dataUrl.startsWith('data:') ? data.resume : resume;
-      if (data.story && Array.isArray(data.story.items)) setStory(data.story);
+      if (f.size > 30e6) throw new Error('That file is too big');
+      const data = readBackup(JSON.parse(await f.text()));
+      ({ profile, settings } = data);
+      resume = data.resume || resume;
+      if (data.story) setStory(data.story);
       // A backup never carries the AI key; the one in this browser stays
-      if (data.companies && typeof data.companies === 'object') setCompany((await chrome.storage.local.get('ai')).ai, data.companies);
+      if (data.companies) setCompany((await chrome.storage.local.get('ai')).ai, data.companies);
       await chrome.storage.local.set({ profile, settings, story: getStory(), companies: getCompanies(), ...(resume ? { resume } : {}) });
       render();
+      if (data.story) retrain();
       toast('Backup imported');
     } catch (e) { toast('Couldn’t import: ' + e.message); }
     importInput.value = '';
@@ -294,10 +294,13 @@ function renderSettings() {
     el('button', { type: 'button', class: 'btn ghost danger', text: 'Delete all my data', onclick: async () => {
       if (!confirm('Delete your whole LazyForm profile, resume, saved answers and AI key from this browser? This can’t be undone.')) return;
       await chrome.storage.local.clear();
+      await chrome.runtime.sendMessage({ type: 'popup:reset' }).catch(() => {}); // ends auto-apply everywhere and gives back site access
+      renderSettings.granted = false;
       profile = {}; settings = { ...DEFAULT_SETTINGS }; resume = null; setStory(null); setCompany(null, null);
       render(); toast('All data deleted');
     } }),
   ));
+  wrap.append(el('p', { class: 'hint', text: 'A backup holds everything except your AI key, and anyone who opens the file can read it. Keep it somewhere private.' }));
   return wrap;
 }
 

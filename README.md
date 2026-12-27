@@ -9,7 +9,7 @@
 
 [![Chrome](https://img.shields.io/badge/Chrome-Manifest_V3-0a0a0a?style=for-the-badge&logo=googlechrome&logoColor=white)](#-install)
 [![AI answers off by default](https://img.shields.io/badge/AI_answers-off_by_default-0a0a0a?style=for-the-badge&logo=shieldsdotio&logoColor=white)](#-privacy)
-[![Tests](https://img.shields.io/badge/tests-235_passing-16a34a?style=for-the-badge&logo=playwright&logoColor=white)](#-tested-in-a-real-browser)
+[![Tests](https://img.shields.io/badge/tests-275_passing-16a34a?style=for-the-badge&logo=playwright&logoColor=white)](#-tested-in-a-real-browser)
 [![Wrong fills](https://img.shields.io/badge/wrong_fills-8.7%25_→_1.7%25-0a0a0a?style=for-the-badge)](#-how-accurate-is-it)
 [![License](https://img.shields.io/badge/license-MIT-0a0a0a?style=for-the-badge)](LICENSE)
 
@@ -173,8 +173,8 @@ flowchart LR
     C -- yes --> B
     C -- page changes --> D{Same site or<br/>known job platform?}
     D -- yes --> B
-    D -- no --> E[Pause: “Fill on this site?”]
-    E -- you click --> B
+    D -- no --> E[Pause until you approve<br/>the site in the popup]
+    E -- you approve --> B
     B -. Stop / close tab / 3h idle .-> F([Session ends])
 ```
 
@@ -296,7 +296,7 @@ If the text is too long for a model, LazyForm sends half as much and tries again
 | --- | --- |
 | `storage` | Keep your profile on this device |
 | `activeTab` + `scripting` | Fill the current tab, only when you click the icon or use a shortcut |
-| *Optional:* site access | Asked only when you first start auto-apply, so it can keep filling as pages change. Turn it off in **Settings → Allow auto-apply mode**. |
+| *Optional:* site access | Asked only when you first start auto-apply, so it can keep filling as pages change. Secure (https) sites only. Turn it off in **Settings → Allow auto-apply mode**. |
 
 **What goes online:** nothing, unless you do one of these. The resume file itself is never sent, but its text is if you connect an AI.
 
@@ -308,6 +308,8 @@ If the text is too long for a model, LazyForm sends half as much and tries again
 
 **Backups:** *Settings → Export backup* saves a JSON copy of your profile. Keep it private: it contains your personal details. Your AI key is left out. *Import backup* restores it on a new computer.
 
+**Security:** [SECURITY.md](SECURITY.md) lists what LazyForm defends against, what it can't, and how to report a problem.
+
 <br>
 
 ## ✓ Tested in a real browser
@@ -316,16 +318,17 @@ Every check loads the real extension into Chromium with Playwright and drives it
 
 | Suite | Checks | Covers |
 | --- | :---: | --- |
-| `npm run test:fill` | **78** | Dates split over separate boxes, past employers, job country and sponsorship, ethnicity groups, Greenhouse-, Lever- and React-style forms, misleading questions, ranges, EEO, resume upload, iframes, trap fields, learning answers |
-| `npm run test:auto` | **42** | Pressing Next and knowing when not to, Multi-step career page, multiple jobs, next page, new-site prompt, Stop, hostile page trying to press the buttons |
+| `npm run test:fill` | **79** | Dates split over separate boxes, past employers, job country and sponsorship, ethnicity groups, Greenhouse-, Lever- and React-style forms, misleading questions, ranges, EEO, resume upload, iframes, trap fields, learning answers |
+| `npm run test:auto` | **43** | Pressing Next and knowing when not to, Multi-step career page, multiple jobs, next page, new-site prompt, Stop, hostile page trying to press the buttons |
 | `npm run test:story` | **36** | Reading a PDF resume, LinkedIn's PDF, GitHub and a website, training in the browser, drafts, refusing to invent, questions that forbid AI, waiting for you to read drafts |
 | `npm run test:company` | **43** | Reading a job link, matching, keys for four kinds of service, what is sent, throwing out invented claims, form answers, running out of free requests |
-| `npm run test:release` | **36** | Packaged zip, permissions, removing site access, shortcuts, accessibility, light/dark contrast, backups, performance, worker restarts |
+| `npm run test:security` | **33** | Attacks by a hostile page, advert, file or backup: reading storage, trap fields, tricked clicks, unsafe connections, using up AI credit, slow or oversized input |
+| `npm run test:release` | **41** | Packaged zip, permissions, content security policy, unchanged PDF.js, removing site access, shortcuts, accessibility, light/dark contrast, backups, performance, worker restarts |
 
 ```bash
 npm install          # installs Playwright
 npx playwright install chromium
-npm test             # fill, auto-apply, story and company suites
+npm test             # fill, auto-apply, story, company and security suites
 npm run test:release # packages the zip and runs the release checklist
 ```
 
@@ -348,7 +351,7 @@ LazyForm/
 │   │   └── session.js         auto-apply bar, watches for new steps
 │   ├── story/                 reads your material, trains, drafts answers, reads companies
 │   ├── vendor/                PDF.js, for reading resumes
-│   ├── lib/                   injection helpers, the only file that goes online
+│   ├── lib/                   who may receive your details, the only file that goes online
 │   └── shared/tokens.css      design tokens (light + dark)
 ├── ml/                        data collection, training, evaluation, model card
 ├── tests/                     Playwright end-to-end suites + fixtures

@@ -70,3 +70,5 @@ details[open] summary::after { transform: rotate(90deg); }
 .divider { display: flex; align-items: center; gap: 10px; color: var(--text-3); font-size: 12px; margin: 4px 0 12px; }
 .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2s; } .auto.on .orb { animation: none; } }
+.host { overflow-wrap: anywhere; }
+.auto .btn + .btn { margin-top: 6px; }

@@ -23,13 +23,22 @@ export function known(profile, resumeText) {
 }
 
 export function scrub(text, profile = {}) {
-  let s = String(text || '').replace(/<\/?[a-z][^<>]*>/gi, ' ')
-    .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '[email]')
-    .replace(/\b(https?:\/\/|www\.)\S+/gi, '[link]').replace(/\b[\w-]+(\.[\w-]+)*\.(com|org|net|io|dev|in|me|app|co|ai)\/\S*/gi, '[link]')
+  let s = String(text || '').slice(0, 60000).replace(/<\/?[a-z][^<>]*>/gi, ' ')
+    .normalize('NFC').replace(/(?<![\w.+-])[\w.+-]{1,64}@[\w-]+(\.[\w-]+)+/g, '[email]')
+    .replace(/\b(https?:\/\/|www\.)\S+/gi, '[link]').replace(/(?<![\w.-])[\w-]+(\.[\w-]+){0,6}\.(com|org|net|io|dev|in|me|app|co|ai)\/\S*/gi, '[link]')
     .replace(/(?<![\w.])\+?\(?\d[\d\s().-]{8,}\d(?!\w)/g, (m) => (m.replace(/\D/g, '').length >= 9 && !/^(19|20)\d\d\s*-\s*(19|20)\d\d$/.test(m) ? '[phone]' : m));
   const full = [[profile.firstName, profile.lastName].filter(Boolean).join(' '), profile.fullName, profile.preferredName, profile.street, profile.street2];
   // One-word parts only as whole words with a capital, so someone called Will or Mark keeps their verbs
   const parts = [profile.firstName, profile.middleName, profile.lastName, profile.postalCode];
+  // "yash.dev" or "@yash-codes" say who it is as surely as the name does
+  const handles = [profile.linkedin, profile.github, profile.twitter, profile.portfolio].map((u) => String(u || '').trim().replace(/^(https?:\/\/)?(www\.)?/i, '').replace(/[/?#]+$/, '')).filter(Boolean)
+    .flatMap((u) => (/^[\w-]+(\.[\w-]+)+$/.test(u) ? [u] : [u.split(/[/?#]/).filter(Boolean).pop().replace(/^@/, '')])).filter((h) => h.length > 4);
+  const names = [profile.firstName, profile.lastName].map((x) => String(x || '').toLowerCase()).filter((x) => x.length > 2);
+  // A handle that is also an ordinary word ("design") only counts when it is written as one
+  const clear = (h) => /[\d._-]/.test(h) || names.some((x) => h.toLowerCase().includes(x));
+  for (const h of handles) s = s.replace(new RegExp(`(?<![\\p{L}\\d.])@${clear(h) ? '?' : ''}${esc(h)}(?![\\p{L}\\d])`, 'giu'), '[link]');
+  const digits = String(profile.phone || '').replace(/\D/g, '').slice(-10);
+  if (digits.length >= 7) s = s.replace(new RegExp(`(?<!\\d)(\\+?\\d{1,3}[\\s().-]{0,3})?${[...digits].join('[\\s().-]{0,3}')}(?!\\d)`, 'g'), '[phone]');
   const list = (a) => a.map((x) => String(x || '').trim()).filter((x) => x.length > 2).sort((a, b) => b.length - a.length);
   for (const x of list(full)) s = s.replace(new RegExp(`(?<![\\p{L}\\d])${esc(x).replace(/\s+/g, '\\s+')}(?![\\p{L}\\d])`, 'giu'), '[me]');
   for (const x of list(parts)) for (const v of new Set([x, x[0].toUpperCase() + x.slice(1).toLowerCase(), x.toUpperCase()])) s = s.replace(new RegExp(`(?<![\\p{L}\\d])${esc(v)}(?![\\p{L}\\d])`, 'gu'), '[me]');
