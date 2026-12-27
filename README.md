@@ -8,8 +8,8 @@
 <br>
 
 [![Chrome](https://img.shields.io/badge/Chrome-Manifest_V3-0a0a0a?style=for-the-badge&logo=googlechrome&logoColor=white)](#-install)
-[![On-device](https://img.shields.io/badge/data-100%25_on--device-0a0a0a?style=for-the-badge&logo=shieldsdotio&logoColor=white)](#-privacy)
-[![Tests](https://img.shields.io/badge/tests-145_passing-16a34a?style=for-the-badge&logo=playwright&logoColor=white)](#-tested-in-a-real-browser)
+[![On-device](https://img.shields.io/badge/profile-stays_on--device-0a0a0a?style=for-the-badge&logo=shieldsdotio&logoColor=white)](#-privacy)
+[![Tests](https://img.shields.io/badge/tests-177_passing-16a34a?style=for-the-badge&logo=playwright&logoColor=white)](#-tested-in-a-real-browser)
 [![Wrong fills](https://img.shields.io/badge/wrong_fills-8.7%25_→_1.7%25-0a0a0a?style=for-the-badge)](#-how-accurate-is-it)
 [![License](https://img.shields.io/badge/license-MIT-0a0a0a?style=for-the-badge)](LICENSE)
 
@@ -43,7 +43,7 @@ Keyword rules plus a 296 KB machine-learning model that runs on your device. It 
 <td width="33%" valign="top">
 
 ### ⛨ &nbsp;Private by design
-No server, no analytics, no network calls. Your profile and resume live in `chrome.storage.local` and nowhere else.
+No server and no analytics. Your profile and resume live in `chrome.storage.local` and are never uploaded. The only thing LazyForm looks up online is your GitHub projects or a site you linked, when you press the button.
 
 </td>
 </tr>
@@ -61,6 +61,9 @@ Answer a new question yourself, click **Save my new answers**, and it fills that
 
 </td>
 <td valign="top">
+
+### ✎ &nbsp;Drafts from your story
+"What was your biggest challenge?" gets a draft built from your own resume and projects, by a small neural network trained in your browser. You read every draft before it goes.
 
 ### ⌘ &nbsp;Keyboard first
 <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> fills the page. <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd> toggles auto-apply.
@@ -208,6 +211,28 @@ npm run test:model   # recomputes these numbers and checks browser and Python ag
 
 <br>
 
+## ✎ Drafted answers
+
+Open **Your story** on the setup page. LazyForm reads your resume (PDF, Word or text), your public GitHub projects and any website your resume links to. It then drafts answers to questions like "Tell us about a time you took ownership".
+
+**How it works**
+1. A small neural network, trained on 222 real questions and hand-written examples, works out what kind of question it is.
+2. A second network trains **in your browser, on your material**, in about a second. It learns which of your jobs or projects a question is about.
+3. The answer is put together from your own resume lines. LazyForm doesn't make up facts. If your story has nothing on the subject, it says so.
+
+Edit the drafts on the setup page and your version is used on forms. If your Chrome has built-in AI, **Smooth with Chrome's AI** can reword a draft on your computer. A rewrite that adds a new number or name is thrown away.
+
+**What to expect**
+- Every draft on a form is outlined in amber, and auto-apply won't press Next until you've clicked into it.
+- Questions that say "do not use AI" are left for you to write.
+- On 83 real questions kept aside for testing, 37 were given a type, and 6 of those (16%) got the wrong one.
+- On four made-up people, the two methods used together picked the right job or project for 32 of 33 questions, and 10 of 16 when the question used different words. Your network alone got 31 and 9; choosing the closest meaning without any training got 32 and 9. So the training on your material adds a little, not a lot.
+- Of 16 questions about things those people had never done, 1 still got a draft.
+
+More detail is in the [model card](ml/MODEL_CARD.md#drafted-answers).
+
+<br>
+
 ## ⛨ Privacy
 
 <picture>
@@ -221,6 +246,8 @@ npm run test:model   # recomputes these numbers and checks browser and Python ag
 | `activeTab` + `scripting` | Fill the current tab, only when you click the icon or use a shortcut |
 | *Optional:* site access | Asked only when you first start auto-apply, so it can keep filling as pages change. Turn it off in **Settings → Allow auto-apply mode**. |
 
+**What goes online:** nothing, unless you press **Find my projects** (sends your GitHub username to GitHub) or **Read this page** (opens a site your resume links to, after Chrome asks you). Neither sends your profile or resume.
+
 **Backups:** *Settings → Export backup* saves a JSON copy of your profile. Keep it private: it contains your personal details. *Import backup* restores it on a new computer.
 
 <br>
@@ -233,12 +260,13 @@ Every check loads the real extension into Chromium with Playwright and drives it
 | --- | :---: | --- |
 | `npm run test:fill` | **67** | Past employers, job country and sponsorship, ethnicity groups, Greenhouse-, Lever- and React-style forms, misleading questions, ranges, EEO, resume upload, iframes, trap fields, learning answers |
 | `npm run test:auto` | **42** | Pressing Next and knowing when not to, Multi-step career page, multiple jobs, next page, new-site prompt, Stop, hostile page trying to press the buttons |
+| `npm run test:story` | **32** | Reading a PDF resume, GitHub and a website, training in the browser, drafts, refusing to invent, questions that forbid AI, waiting for you to read drafts |
 | `npm run test:release` | **36** | Packaged zip, permissions, removing site access, shortcuts, accessibility, light/dark contrast, backups, performance, worker restarts |
 
 ```bash
 npm install          # installs Playwright
 npx playwright install chromium
-npm test             # fill + auto-apply suites
+npm test             # fill, auto-apply and story suites
 npm run test:release # packages the zip and runs the release checklist
 ```
 
@@ -259,6 +287,8 @@ LazyForm/
 │   │   ├── facts.js           answers that depend on the company or country
 │   │   ├── model.js           the trained weights (generated)
 │   │   └── session.js         auto-apply bar, watches for new steps
+│   ├── story/                 reads your material, trains, drafts answers
+│   ├── vendor/                PDF.js, for reading resumes
 │   ├── lib/run.js             injection helpers
 │   └── shared/tokens.css      design tokens (light + dark)
 ├── ml/                        data collection, training, evaluation, model card
@@ -274,6 +304,8 @@ LazyForm/
 ## ◇ Known limits
 
 - Auto-apply recognises Next, Continue, Save and continue, and Review buttons in English. If a site uses “Continue” on its very last step without showing a Submit button, that press could send the form. Use **Stay here**, or turn off **Press Next for me** in Settings.
+- Drafted answers are only as good as the lines in your story, and work in English only. Resumes with unusual layouts or scanned pages may need fixing by hand under **Check what it found**.
+- LinkedIn and LeetCode don't let other apps read profiles, so type those details in.
 - Optional questions it can't answer stay blank when it moves on.
 - Very custom widgets (drag-to-pick dates, rich-text editors, some Workday dropdowns) may need a manual pick. They're outlined in amber.
 - Workday's split day / month / year date boxes may need typing by hand.

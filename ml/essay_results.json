@@ -1,0 +1,16 @@
+{
+ "real_test_questions": {
+  "n": 83,
+  "exact": 0.699,
+  "drafted": 37,
+  "wrong_draft": 0.162,
+  "found": 0.585
+ },
+ "written_questions": {
+  "n": 32,
+  "exact": 0.688,
+  "drafted": 21,
+  "wrong_draft": 0.143,
+  "found": 0.643
+ }
+}

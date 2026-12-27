@@ -113,6 +113,7 @@ export const SECTIONS = [
     ],
   },
   { id: 'resume', title: 'Resume', blurb: 'Attached automatically to resume / CV upload fields.', special: 'resume' },
+  { id: 'story', title: 'Your story', blurb: 'For questions like “What was your biggest challenge?”. LazyForm trains a small neural network on your resume and projects, in this browser, and drafts answers from them.', special: 'story' },
   { id: 'answers', title: 'Saved answers', blurb: 'Your answers to any other question. LazyForm matches them to similar wording on new forms.', special: 'qa' },
   { id: 'settings', title: 'Settings & data', blurb: '', special: 'settings' },
 ];
