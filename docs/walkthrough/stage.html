@@ -24,7 +24,11 @@
   .full h1{margin:0;font-size:92px;font-weight:720;letter-spacing:-.045em}
   .full p{margin:14px 0 0;font-size:36px;color:#c3c8d1;letter-spacing:-.02em}
   .orb{width:150px;height:150px;border-radius:50%;margin-bottom:30px;background:radial-gradient(circle at 31% 29%,#ffe9cf 0,rgba(255,211,168,.9) 12%,transparent 46%),radial-gradient(circle at 45% 78%,#ffb4d6 0,transparent 48%),radial-gradient(circle at 74% 34%,#b9c6ff 0,transparent 55%),linear-gradient(140deg,#c9e2ff,#c4b6ff)}
-</style></head><body>
+  .dark #stage{background:#060608;color:#f4f3f7}
+  .dark .full{background:#060608} .dark .cap b{background:#f4f3f7;color:#060608} .dark .cap span{color:#a5a3b0}
+  .dark #win{background:#0b0b0b;box-shadow:0 0 0 1px #26262c} .dark #bar{background:#141417;border-color:#26262c} .dark #bar u{background:#36363e} .dark #url{background:#222227;color:#a5a3b0}
+  .dark #pop{box-shadow:0 18px 60px #000,0 0 0 1px #34343c}
+</style><script>if (location.hash === '#dark') document.documentElement.classList.add('dark');</script></head><body>
 <div id="stage">
   <div id="caps"></div>
   <div id="win"><div id="bar"><u></u><u></u><u></u><div id="url"></div><img id="ext" src="../../extension/icons/icon128.png" alt=""></div><div id="shots"></div><div id="pop"></div></div>

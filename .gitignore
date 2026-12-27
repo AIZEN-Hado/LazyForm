@@ -9,3 +9,4 @@ Thumbs.db
 ml/data/raw/
 ml/.venv/
 __pycache__/
+site/dist/

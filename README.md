@@ -5,7 +5,7 @@
   <img src="docs/assets/hero-light.svg" alt="LazyForm. Fill in your details once. Job applications fill themselves." width="100%">
 </picture>
 
-**[Download](dist/lazyform-extension.zip)** &nbsp;•&nbsp; **[Install](#install)** &nbsp;•&nbsp; **[Use it](#use-it)** &nbsp;•&nbsp; **[Privacy](#privacy)** &nbsp;•&nbsp; **[Guides](#guides)**
+**[Website](https://lazyform.fizzmoth.dev)** &nbsp;•&nbsp; **[Download](dist/lazyform-extension.zip)** &nbsp;•&nbsp; **[Install](#install)** &nbsp;•&nbsp; **[Use it](#use-it)** &nbsp;•&nbsp; **[Privacy](#privacy)** &nbsp;•&nbsp; **[Guides](#guides)**
 
 </div>
 
