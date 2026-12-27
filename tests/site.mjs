@@ -3,6 +3,7 @@ import { chromium } from 'playwright';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import worker from '../site/worker.js';
 
 const DIST = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../site/dist');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.mp4': 'video/mp4', '.woff2': 'font/woff2' };
@@ -56,6 +57,14 @@ try {
   check('S9 The test results match the model card', (await page.textContent('#count')) === '88 wrong out of 1,010 filled' && /\| 88 of 1010 \|[\s\S]*\| 16 of 958 \|/.test(fs.readFileSync(path.join(DIST, '../../docs/accuracy.md'), 'utf8')));
   const zip = (p) => fs.readFileSync(path.join(DIST, p));
   check('S10 The download is the released extension', zip('lazyform-extension.zip').equals(zip('../../dist/lazyform-extension.zip')));
+
+  const video = fs.readFileSync(path.join(DIST, 'walkthrough.mp4'));
+  const part = async (range) => { const r = await worker.fetch(new Request('https://x/walkthrough.mp4', range ? { headers: { Range: range } } : {}), { ASSETS: { fetch: async () => new Response(video) } }); return [r.status, r.headers.get('Content-Range'), Buffer.from(await r.arrayBuffer())]; };
+  const n = video.length;
+  const parts = [['bytes=0-1', 206, `bytes 0-1/${n}`, video.subarray(0, 2)], [`bytes=${n - 5}-`, 206, `bytes ${n - 5}-${n - 1}/${n}`, video.subarray(-5)], ['bytes=-7', 206, `bytes ${n - 7}-${n - 1}/${n}`, video.subarray(-7)], [`bytes=${n}-`, 416, `bytes */${n}`, Buffer.alloc(0)], ['', 200, null, video]];
+  const off = [];
+  for (const [ask, status, range, body] of parts) { const got = await part(ask); if (got[0] !== status || got[1] !== range || !got[2].equals(body)) off.push([ask, got[0], got[1], got[2].length]); }
+  check('S14 The video can be sent in parts, which Safari needs', !off.length, off);
 
   const pages = fs.readdirSync(DIST, { recursive: true }).map(String).filter((x) => x.endsWith('index.html'));
   const wide = [];
