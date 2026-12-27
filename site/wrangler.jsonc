@@ -2,6 +2,7 @@
   // npm run site, then: npx wrangler deploy --config site/wrangler.jsonc
   "name": "lazyform",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./dist", "html_handling": "auto-trailing-slash", "not_found_handling": "404-page" },
+  "main": "./worker.js",
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/walkthrough.mp4"], "html_handling": "auto-trailing-slash", "not_found_handling": "404-page" },
   "routes": [{ "pattern": "lazyform.fizzmoth.dev", "custom_domain": true }]
 }

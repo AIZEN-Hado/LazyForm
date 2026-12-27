@@ -121,13 +121,14 @@ write('docs.js', "// On a small screen the list of guides starts closed\nif (mat
 write('404.html', page({ title: 'Page not found · LazyForm', about: 'This page does not exist.', at: null, body: '<main id="main" class="lost"><h1>Nothing to fill in here</h1><p class="lead">This page doesn\'t exist. It may have moved.</p><a class="button" href="/">Go to the home page</a></main>' }));
 write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${URL_}/sitemap.xml\n`);
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', ...GUIDES.map(at)].map((p) => `<url><loc>${URL_}${p}</loc></url>`).join('')}</urlset>\n`);
+// no-transform keeps Cloudflare from adding its own analytics script to the pages
 write('_headers', `/*
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; frame-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'self'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=31536000
-/fonts/*
+${['/', '/try', '/docs/*'].map((p) => `${p}\n  Cache-Control: public, max-age=0, must-revalidate, no-transform\n`).join('')}/fonts/*
   Cache-Control: public, max-age=31536000, immutable
 /lazyform-extension.zip
   Content-Disposition: attachment; filename="lazyform-extension.zip"
