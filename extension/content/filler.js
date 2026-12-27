@@ -53,6 +53,18 @@
     { key: 'linkedin', re: /linked ?in/ },
     { key: 'github', re: /git ?hub/ },
     { key: 'twitter', re: /twitter|\bx handle\b|\bx com\b/ },
+    // "Have you ever worked at Globex?", not "Have you worked with Excel?" or "Are you authorized to work for…?"
+    {
+      key: 'workedHere',
+      re: /\b(have|has) you\b.{0,60}\b(worked|been employed|been engaged|been an? .{0,20}(employee|contractor)|consulted)\b.{0,60}\b(at|for|by|with|of|here)\b|\b(are|were) you\b.{0,50}\b(employed (at|by|with|here)|(employee|contractor) (at|of|with|for)|working (at|for) )|\bdo you (currently|now|presently)\b.{0,50}\bwork (at|for|here)\b|\bdid you\b.{0,30}\bwork (at|for|here)\b/,
+      not: /^if\b|authori[sz]|eligib|permit|allowed|legal|visa|sponsor|relative|family|related|relationship|spouse|anyone|someone|friend|willing|comfortable|\bopen to\b|how (many|long|much)|\byears?\b.{0,15}(experience|of)|which|what|when|why|describe|experience|remote|worked with|government|federal|competitor|customer/,
+    },
+    { key: 'relativesAtCompany', re: /\b(relative|family member|related to|spouse|domestic partner)s?\b.{0,140}\b(work|employ|employee)|\b(work|employ).{0,60}\b(relative|family member)/, not: /^if\b|\bunderstand|working relationship|name of|government|official|refer|describe|please (list|provide|share|explain)/ },
+    { key: 'nonCompete', re: /non ?(compet|solicit)|restrictive (covenant|agreement)|post employment restriction|(subject to|bound by).{0,60}(agreement|contract|obligation|restriction)|agreements?.{0,60}(restrict|prevent|prohibit|preclude|limit) (you|your)/, not: /^(if|what)\b|government|public (servant|official)|confidential|comment|describe|please (list|provide|share|explain|specify)|you (will|must|agree)|i (agree|understand|acknowledge|confirm)/ },
+    { key: 'existingAgreement', re: /\b(have|are|is there)\b.{0,50}\b(existing|current|ongoing|active|prior|pending)\b.{0,30}\b(agreement|contract|deal|offer|business relationship)\b.{0,40}\b(with|from)\b/, not: /^if\b|describe|lease|please (list|provide|share|explain)/ },
+    { key: 'citizenOf', re: /\bare you (currently )?(an? )?.{0,40}\bcitizen/, not: /^if\b|resident|green card|national\b|refugee|asyl|additional|\bnot\b|\bor\b/ },
+    { key: 'sexualOrientation', re: /sexual orientation/ },
+    { key: 'transgender', re: /\btransgender\b/, not: /lgbt|lesbian|queer/ },
     { key: 'yearsExperience', re: /years? of (relevant |professional |total |work |industry )?experience|how many years|total experience|experience \(?in years|years experience/ },
     { key: 'currentSalary', re: /current (base )?(salary|ctc|compensation|pay)|present (salary|ctc)/ },
     { key: 'expectedSalary', re: /(expected|desired|target|expectation|requirement).{0,20}(salary|compensation|ctc|pay|remuneration)|(salary|compensation|pay|ctc).{0,20}(expect|desire|requirement)|^salary$/ },
@@ -131,11 +143,14 @@
     hispanic: 'Hispanic/Latino answer', race: 'race / ethnicity answer', gender: 'gender answer', veteran: 'veteran status',
     disability: 'disability answer', school: 'school (Education)', fieldOfStudy: 'field of study', degree: 'degree',
     graduationDate: 'graduation date', gpa: 'GPA / grade', coverLetter: 'cover letter', summary: 'professional summary',
+    workedHere: 'work history', relativesAtCompany: '“family at the company” answer', nonCompete: 'non-compete answer',
+    existingAgreement: '“existing agreement” answer', citizenOf: 'citizenship', sexualOrientation: 'sexual orientation answer', transgender: 'transgender answer',
     skills: 'skills', languages: 'languages', howHeard: '“how did you hear about us” answer', portfolio: 'portfolio / website',
   };
 
   // Keys whose answer is a yes / no
-  const YES_NO_KEYS = new Set(['authorizedToWork', 'requireSponsorship', 'authorizedWithoutSponsorship', 'willingToRelocate', 'over18']);
+  const YES_NO_KEYS = new Set(['authorizedToWork', 'requireSponsorship', 'authorizedWithoutSponsorship', 'willingToRelocate', 'over18',
+    'workedHere', 'relativesAtCompany', 'nonCompete', 'existingAgreement', 'citizenOf', 'transgender']);
   // A wrong answer here can cost someone the job, so the model alone is never enough to fill these
   const HIGH_STAKES = new Set([
     'authorizedToWork', 'requireSponsorship', 'authorizedWithoutSponsorship', 'over18', 'dateOfBirth',
@@ -145,6 +160,14 @@
   const MUST_AGREE = new Set(['yearsExperience']);
   // "Location (City)" asks for one fact under two names, so rule and model naming different ones is not a conflict
   const SAME_FACT = { city: 'location', location: 'city' };
+  // Answers that depend on the company or country the form is about (see facts.js)
+  const DERIVED = {
+    workedHere: (f, q, p) => f.workedHere(q, p),
+    citizenOf: (f, q, p) => f.citizenOf(q, p),
+    authorizedToWork: (f, q, p) => f.workRights(q, 'authorizedToWork', p),
+    requireSponsorship: (f, q, p) => f.workRights(q, 'requireSponsorship', p),
+    authorizedWithoutSponsorship: (f, q, p) => f.workRights(q, 'authorizedWithoutSponsorship', p),
+  };
   // Long-form answers only belong in multi-line boxes
   const LONG_KEYS = new Set(['summary', 'coverLetter']);
   // Checkboxes that represent legal consent are never ticked for the user
@@ -153,6 +176,7 @@
   // ---------------------------------------------------------------------------
   // Profile → flat value map
   // ---------------------------------------------------------------------------
+  let raceFacts = { hispanic: '', detail: '' };
   function flatten(p) {
     const v = { ...p };
     const exp = (p.experience || [])[0] || {};
@@ -167,6 +191,8 @@
     v.fullName = [p.firstName, p.middleName, p.lastName].filter(Boolean).join(' ');
     v.location = [p.city, p.state, p.country].filter(Boolean).join(', ');
     if (!v.coverLetter && v.summary) v.coverLetter = '';
+    if (!String(p.yearsExperience ?? '').trim() && p.workHistoryComplete === 'Yes' && !(p.experience || []).length && !p.currentCompany) v.yearsExperience = '0';
+    raceFacts = { hispanic: p.hispanic || '', detail: p.ethnicityDetail || '' };
     v.authorizedWithoutSponsorship = p.authorizedToWork && p.requireSponsorship
       ? (p.authorizedToWork === 'Yes' && p.requireSponsorship === 'No' ? 'Yes' : 'No')
       : '';
@@ -335,6 +361,7 @@
       label: norm(question || label),
       attrs: norm(attrs),
       context: norm(context),
+      full: question || label || context || '',
       display: clip(question || label || context || el.getAttribute('placeholder') || el.name || el.id || 'Unlabelled field', 90),
       autocomplete: (el.getAttribute('autocomplete') || '').toLowerCase().split(/\s+/).pop(),
       required:
@@ -512,12 +539,46 @@
     return null;
   }
 
+  // Forms split "Asian" into East / South / Southeast Asian, and some "Ethnicity" questions only ask Hispanic or not
+  function pickRace(real, desired) {
+    const text = (o) => norm(o.text);
+    const declined = DECLINE.test(norm(desired));
+    if (declined) return real.find((o) => DECLINE.test(text(o))) || null;
+    const choices = real.filter((o) => !DECLINE.test(text(o)));
+    if (choices.length && choices.every((o) => /^((yes|no) )?(i am )?(not |non )?(of )?(hispanic|latin)|^(yes|no)$/.test(text(o)))) {
+      const isNot = (o) => /^(no|not|non)\b/.test(text(o));
+      if (raceFacts.hispanic === 'Yes') return choices.find((o) => !isNot(o)) || null;
+      if (raceFacts.hispanic === 'No') return choices.find(isNot) || null;
+      return null;
+    }
+    // "Indian" must not land on "American Indian"
+    const named = (o) => text(o).replace(/\bnot (hispanic|latin).*/, '').replace(/\bamerican indian\b/, 'american-indian');
+    for (const want of [...raceFacts.detail.split(/[,;]/), desired].map(norm).filter(Boolean)) {
+      const exact = choices.find((o) => text(o) === want);
+      if (exact) return exact;
+      const re = new RegExp(`(^|\\s)${want.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s|$)`);
+      const starts = choices.filter((o) => named(o).startsWith(want + ' '));
+      const hits = starts.length ? starts : choices.filter((o) => re.test(named(o)));
+      if (hits.length === 1) return hits[0];
+      if (hits.length > 1) return null; // several fit: the user picks
+      const close = choices.filter((o) => similarity(o.text, want) >= 0.6);
+      if (close.length === 1) return close[0];
+    }
+    return null;
+  }
+
   // options: [{text, value, ref}] → best option or null
   function pickOption(options, desired, key) {
     const real = options.filter((o) => !PLACEHOLDER.test(norm(o.text)) || (o.value && !PLACEHOLDER.test(norm(o.value)) && norm(o.text)));
     if (!real.length || desired == null || desired === '') return null;
     const want = norm(desired);
 
+    if (key === 'race') return pickRace(real, desired);
+    if (key === 'gender' && /^(male|female)$/.test(want)) {
+      const same = want === 'male' ? /^(cis(gender)? )?(male|man)\b/ : /^(cis(gender)? )?(female|woman)\b/;
+      const hits = real.filter((o) => same.test(norm(o.text)) && !/trans|\band\b/.test(norm(o.text)));
+      return hits.length === 1 ? hits[0] : null;
+    }
     if (YES_NO_KEYS.has(key) || want === 'yes' || want === 'no') {
       const isYes = /^(yes|y|true)$/.test(want);
       const isNo = /^(no|n|false)$/.test(want);
@@ -541,6 +602,8 @@
           const r = parseRange(o.text);
           return r && n >= r[0] && n <= r[1];
         });
+        if (hit) return hit;
+        if (n === 0) hit = real.find((o) => /^none$|^(no|zero)\b.*experience/.test(norm(o.text)));
         if (hit) return hit;
       }
     }
@@ -918,6 +981,13 @@
     const custom = customAnswer(question, qa);
     if (custom && custom.score >= 0.8) return { key: 'custom', value: custom.answer, source: `Saved answer: “${clip(custom.question, 50)}”` };
     if (cls && cls.unsure) return { key: cls.key, unsure: true };
+    const derive = cls && window.__lazyFormFacts && DERIVED[cls.key];
+    const fact = derive && derive(window.__lazyFormFacts, f.d.full, profile);
+    if (fact) {
+      // "If yes, give details" needs more than a Yes
+      if (fact.value === 'Yes' && f.kind === 'text') return { key: cls.key, unsure: true, reason: 'Your answer is Yes — add the details yourself' };
+      return { key: cls.key, value: '', ...fact };
+    }
     if (cls && !cls.key.startsWith('range') && cls.key !== 'jobDescription' && cls.key !== 'currentlyHere') {
       const v = values[cls.key];
       if (v != null && String(v).trim() !== '') return { key: cls.key, value: v };
@@ -932,6 +1002,9 @@
   // so a value the user changed or cleared is left alone.
   const touched = new WeakSet();
   let lastResult = null;
+  let lastFields = [];
+  let autoNext = true;
+  const filledHere = new WeakSet();
   let running = false;
 
   async function fill(opts = {}) {
@@ -943,12 +1016,14 @@
       const values = flatten(profile);
       const qa = profile.customQA || [];
       const fields = plan(buildFields(), profile);
+      lastFields = fields;
+      autoNext = settings.autoNext !== false;
       const filled = [];
       const skipped = [];
       if (settings.highlight) { ensureStyle(); if (!opts.onlyNew) clearMarks(); }
 
       const mark = (f, state) => settings.highlight && markTarget(f.el).setAttribute(MARK_ATTR, state);
-      const done = (f, key, value) => { filled.push({ label: f.d.display, key, value: clip(value, 60) }); mark(f, 'filled'); };
+      const done = (f, key, value) => { filled.push({ label: f.d.display, key, value: clip(value, 60) }); filledHere.add(f.el); mark(f, 'filled'); };
       const skip = (f, reason, attention = false) => {
         skipped.push({ label: f.d.display, reason, required: !!f.d.required, attention: attention || !!f.d.required, el: f.el });
         if (attention || f.d.required) mark(f, 'review');
@@ -986,7 +1061,7 @@
           continue;
         }
 
-        if (r && r.unsure) { skip(f, `Not sure what this asks (maybe your ${KEY_LABELS[r.key] || r.key}) — answer it yourself`, true); continue; }
+        if (r && r.unsure) { skip(f, r.reason || `Not sure what this asks (maybe your ${KEY_LABELS[r.key] || r.key}) — answer it yourself`, true); continue; }
         if (!r) { skip(f, 'No matching info in your profile', f.d.required); continue; }
         if (r.quiet) continue;
         if (r.missing) { skip(f, r.reason || `Add your ${KEY_LABELS[r.key] || r.key} in LazyForm to fill this`, f.d.required || r.key === 'authorizedWithoutSponsorship'); continue; }
@@ -1058,6 +1133,29 @@
     }
   }
 
+  // Styled dropdowns empty their text box after a pick and show the choice next to it
+  const answered = (f) => isFilled(f) || (f.kind === 'combo' && (filledHere.has(f.el) || !!f.el.closest('[class*="control" i]')?.querySelector('[class*="single-value" i], [class*="singleValue"], [class*="multi-value" i], [class*="multiValue"]')));
+
+  // Is this step finished, so auto-apply may press Next? Only when nothing is left for the user.
+  function step() {
+    const fields = lastFields.filter((f) => f.el.isConnected && isUsable(f.el));
+    const heads = [...document.querySelectorAll('h1,h2,h3,legend')].filter(isVisible).map((n) => textOf(n)).join('|').slice(0, 400);
+    const optionalOptIn = (s) => !s.required && s.el.type === 'checkbox' && /subscribe|newsletter|marketing|text messages|\bsms\b|future (job|role|opportunit|opening)|talent (pool|community|network)/.test(norm(s.label));
+    const open = lastResult
+      ? lastResult.skipped.filter((s) => s.attention && fields.some((f) => f.el === s.el && !answered(f)) && !optionalOptIn(s))
+      : [];
+    const empty = fields.filter((f) => f.d.required && !answered(f));
+    const invalid = fields.some((f) => f.el.getAttribute('aria-invalid') === 'true' || (f.el.willValidate && !f.el.validity.valid));
+    const password = [...document.querySelectorAll('input[type=password]')].some(isVisible);
+    return {
+      id: location.pathname + '#' + heads + '#' + fields.map((f) => f.kind + f.d.display).join('|'),
+      ready: autoNext && !running && !password && !invalid && !open.length && !empty.length && fields.length > 0,
+      filled: fields.some((f) => filledHere.has(f.el)),
+      els: fields.map((f) => f.el),
+      uploaded: fields.some((f) => f.kind === 'file' && isFilled(f)),
+    };
+  }
+
   function isFilledEl(el) {
     if (el.type === 'checkbox' || el.type === 'radio') return el.name ? !!document.querySelector(`input[name="${CSS.escape(el.name)}"]:checked`) : el.checked;
     if (el.tagName === 'SELECT') return el.selectedIndex > 0;
@@ -1112,5 +1210,5 @@
     });
   }
 
-  window.__lazyForm = { fill, scan, capture, showPanel: () => lastResult && showPanel(lastResult), version: 2 };
+  window.__lazyForm = { fill, scan, capture, step, isVisible, textOf, showPanel: () => lastResult && showPanel(lastResult), version: 2 };
 })();

@@ -20,7 +20,7 @@ from metrics import score
 HERE = pathlib.Path(__file__).resolve().parent
 RESULTS = HERE / "results.json"
 MODEL_JS = HERE.parent / "extension" / "content" / "model.js"
-SYSTEMS = {"old": "1.1.0: regex rules only", "new": "1.2.0: rules + model (shipped)", "model": "model only",
+SYSTEMS = {"old": "1.1.0: regex rules only", "new": "1.3.0: rules + model (shipped)", "model": "model only",
            "minilm": "MiniLM only (not shipped)", "minilm_rules": "rules + MiniLM (not shipped)"}
 
 

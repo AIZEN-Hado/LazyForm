@@ -219,6 +219,69 @@ try {
     await r2.popup.close(); await half.page.close();
   }
 
+  // ------------------------------------------------------------ answers that depend on the company or country
+  {
+    const saved = (await sw.evaluate(() => chrome.storage.local.get('profile'))).profile;
+    const YN = ['Yes', 'No'];
+    // Builds one dropdown per question on a page for a job at Globex, fills it, returns what was picked
+    const ask = async (profile, questions, jobLocation = '') => {
+      await sw.evaluate((p) => chrome.storage.local.set({ profile: p }), { ...PROFILE, customQA: [], ...profile });
+      const { page, tabId } = await openForm(`http://127.0.0.1:8901/company.html?${Math.random()}`);
+      await page.evaluate(({ qs, loc }) => {
+        if (loc) document.querySelector('h1').insertAdjacentHTML('afterend', `<div class="job__location">${loc}</div>`);
+        qs.forEach(([q, options], i) => {
+          const f = document.createElement('div');
+          f.append(Object.assign(document.createElement('label'), { textContent: q, htmlFor: 'q' + i }));
+          const sel = Object.assign(document.createElement('select'), { id: 'q' + i });
+          ['Select...', ...options].forEach((o, j) => sel.append(new Option(o, j ? String(j) : '')));
+          f.append(sel);
+          document.querySelector('form').append(f);
+        });
+      }, { qs: questions.map((q) => (Array.isArray(q) ? q : [q, YN])), loc: jobLocation });
+      const r = await fillViaPopup(tabId);
+      const got = await page.$$eval('select', (els) => els.map((e) => (e.selectedIndex ? e.options[e.selectedIndex].text : '')));
+      await r.popup.close(); await page.close();
+      return got;
+    };
+    const expect = (name, got, want) => check(name, JSON.stringify(got) === JSON.stringify(want), JSON.stringify(got));
+
+    const WORKED = [
+      'Have you ever worked at Globex?', 'Have you previously been employed by Globex, Inc. in any capacity?', 'Have you worked here before?',
+      'Are you a current or former employee of Globex?', 'Have you ever worked for Globex or any of its affiliates?',
+    ];
+    expect('Company: never had a job → No to every “worked here before?”', await ask({ experience: [], workHistoryComplete: 'Yes' }, WORKED), ['No', 'No', 'No', 'No', 'No']);
+    expect('Company: worked elsewhere → No, but affiliates are left for the user', await ask({ workHistoryComplete: 'Yes' }, WORKED), ['No', 'No', 'No', 'No', '']);
+    expect('Company: worked there → Yes', await ask({ workHistoryComplete: 'Yes', experience: [{ title: 'Analyst', company: 'Globex Inc.', startDate: '2019-01', endDate: '2020-01' }] },
+      ['Have you ever worked at Globex?', 'Are you currently employed by Globex?', 'Have you worked for Globex in the last 12 months?', WORKED[2]]), ['Yes', 'No', '', '']);
+    expect('Company: work history not confirmed as complete → left for the user', await ask({}, WORKED), ['', '', '', '', '']);
+    expect('Company: look-alike questions are not answered', await ask({ workHistoryComplete: 'Yes' }, [
+      'Have you ever worked for a Big 4 firm?', 'Have you worked with Salesforce?', 'Have you ever worked for the U.S. government?', 'Do you have experience working at a startup?', 'Have you ever worked for Globex or Example Payments?',
+      'If you previously worked at Globex, may we contact your manager?', 'Have you worked at Initech before?']), ['', '', '', '', '', '', '']);
+
+    const RIGHTS = [
+      'Are you legally authorized to work in the United States?', 'Will you require sponsorship to work in the U.S.?', 'Are you authorized to work in Canada without sponsorship?',
+      'Are you legally authorized to work in India?', 'Will you now or in the future require visa sponsorship to work in India?', 'Are you authorized to work in the UK or India?',
+    ];
+    expect('Country: job outside your countries → not authorized, needs sponsorship', await ask({ workCountries: 'India' }, RIGHTS), ['No', 'Yes', 'No', 'Yes', 'No', '']);
+    const HERE = ['Are you authorized to work in the country where this job is located?', 'Will you now or in the future require visa sponsorship (e.g. H-1B for the US)?'];
+    expect('Country: read from the job location when the question doesn’t name one', await ask({ workCountries: 'India' }, HERE, 'Toronto, Canada'), ['No', 'Yes']);
+    expect('Country: unknown → your saved answers', await ask({ workCountries: 'India' }, HERE), ['Yes', 'No']);
+    expect('Country: no list saved → works as before', await ask({}, RIGHTS), ['Yes', 'No', 'Yes', 'Yes', 'No', 'Yes']);
+    expect('Citizenship yes / no', await ask({ nationality: 'Indian' }, ['Are you a U.S. citizen?', 'Are you a citizen of India?', 'Are you a U.S. citizen or permanent resident?']), ['No', 'Yes', '']);
+
+    const ASIAN = ['Black or African American', 'East Asian', 'South Asian', 'Middle Eastern', 'White', 'I prefer not to say'];
+    expect('Ethnicity: several Asian groups → never guesses', await ask({ race: 'Asian' }, [['Race/Ethnicity', ASIAN]]), ['']);
+    expect('Ethnicity: uses your specific group, and falls back to the broad one', await ask({ race: 'Asian', ethnicityDetail: 'South Asian' },
+      [['Race/Ethnicity', ASIAN], ['Race', ['White (Not Hispanic or Latino)', 'Asian (Not Hispanic or Latino)', 'Decline to self-identify']], ['Ethnicity', ['Hispanic or Latino', 'Not Hispanic or Latino']]]),
+      ['South Asian', 'Asian (Not Hispanic or Latino)', 'Not Hispanic or Latino']);
+    expect('Agreements, relatives and other yes / no answers', await ask({ nonCompete: 'No', existingAgreement: 'No', relativesAtCompany: 'No', sexualOrientation: 'Decline to self-identify' }, [
+      'Are you currently subject to any non-compete or non-solicitation agreement?', 'Do you have an existing contract or offer with Globex?', 'Do you have any relatives currently employed with Globex?',
+      ['What is your sexual orientation?', ['Heterosexual', 'Gay', 'I prefer not to answer']]]), ['No', 'No', 'No', 'I prefer not to answer']);
+    expect('Zero experience: picks the lowest bracket', await ask({ experience: [], yearsExperience: '', workHistoryComplete: 'Yes' }, [
+      ['Total years of professional experience', ['No experience', '1-3 years', '4+ years']], ['Years of work experience', ['Less than 1 year', '1-3 years']]]), ['No experience', 'Less than 1 year']);
+    await sw.evaluate((p) => chrome.storage.local.set({ profile: p }), saved);
+  }
+
   // ------------------------------------------------------------ cross-origin iframe embed
   {
     const { page, tabId } = await openForm('http://127.0.0.1:8901/iframe.html');

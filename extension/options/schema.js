@@ -29,7 +29,7 @@ export const SECTIONS = [
       { key: 'state', label: 'State / province', autocomplete: 'address-level1' },
       { key: 'postalCode', label: 'Postal / ZIP code', autocomplete: 'postal-code' },
       { key: 'country', label: 'Country', autocomplete: 'country-name' },
-      { key: 'nationality', label: 'Citizenship / nationality' },
+      { key: 'nationality', label: 'Citizenship / nationality', placeholder: 'India', hint: 'If you have more than one, list them all.' },
     ],
   },
   {
@@ -77,10 +77,21 @@ export const SECTIONS = [
     title: 'Work eligibility',
     blurb: 'Yes/no questions most applications include.',
     fields: [
-      { key: 'authorizedToWork', label: 'Legally authorised to work where you’re applying?', type: 'select', options: YES_NO },
-      { key: 'requireSponsorship', label: 'Will you need visa sponsorship?', type: 'select', options: YES_NO },
+      {
+        key: 'workCountries', label: 'Countries where you can work without a sponsor', placeholder: 'India, Canada', wide: true,
+        hint: 'Your citizenship, plus anywhere you hold the right to work. For a job in any other country, LazyForm answers that you’re not authorised yet and need sponsorship.',
+      },
+      { key: 'authorizedToWork', label: 'Legally authorised to work where you’re applying?', type: 'select', options: YES_NO, hint: 'Used when the form doesn’t say which country.' },
+      { key: 'requireSponsorship', label: 'Will you need visa sponsorship?', type: 'select', options: YES_NO, hint: 'Used when the form doesn’t say which country.' },
       { key: 'willingToRelocate', label: 'Willing to relocate?', type: 'select', options: YES_NO },
       { key: 'over18', label: 'Are you 18 or older?', type: 'select', options: YES_NO },
+      {
+        key: 'workHistoryComplete', label: 'Does “Work experience” list everywhere you’ve worked?', type: 'select', options: YES_NO, wide: true,
+        hint: 'Include internships and contract work. Choose Yes if you’ve never had a job. LazyForm then answers “Have you worked at this company before?” for you.',
+      },
+      { key: 'nonCompete', label: 'Bound by a non-compete or similar agreement?', type: 'select', options: YES_NO },
+      { key: 'existingAgreement', label: 'Existing contract, deal or offer with companies you apply to?', type: 'select', options: YES_NO, hint: 'Given to every company. Leave blank to answer each time.' },
+      { key: 'relativesAtCompany', label: 'Family or close relations at companies you apply to?', type: 'select', options: YES_NO, hint: 'Given to every company. Leave blank to answer each time.' },
     ],
   },
   {
@@ -94,6 +105,9 @@ export const SECTIONS = [
         key: 'race', label: 'Race / ethnicity', type: 'select',
         options: ['', 'Asian', 'Black or African American', 'Hispanic or Latino', 'White', 'American Indian or Alaska Native', 'Native Hawaiian or Other Pacific Islander', 'Two or More Races', 'Decline to self-identify'],
       },
+      { key: 'ethnicityDetail', label: 'More specific ethnicity', placeholder: 'South Asian, Indian', hint: 'For forms that split the groups above. Without it, LazyForm leaves those questions to you.' },
+      { key: 'sexualOrientation', label: 'Sexual orientation', type: 'select', options: ['', 'Heterosexual', 'Gay', 'Lesbian', 'Bisexual', 'Asexual', 'Queer', 'Decline to self-identify'] },
+      { key: 'transgender', label: 'Do you identify as transgender?', type: 'select', options: ['', 'Yes', 'No', 'Decline to self-identify'] },
       { key: 'veteran', label: 'Veteran status', type: 'select', options: ['', 'I am not a protected veteran', 'I identify as one or more of the classifications of protected veteran', 'Decline to self-identify'] },
       { key: 'disability', label: 'Disability', type: 'select', options: ['', 'No, I do not have a disability', 'Yes, I have a disability (or previously had a disability)', 'Decline to self-identify'] },
     ],
@@ -128,4 +142,4 @@ export const REPEATS = {
   },
 };
 
-export const DEFAULT_SETTINGS = { overwrite: false, highlight: true, showPanel: true, dateFormat: 'auto' };
+export const DEFAULT_SETTINGS = { overwrite: false, highlight: true, showPanel: true, autoNext: true, dateFormat: 'auto' };

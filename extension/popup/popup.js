@@ -45,7 +45,7 @@ function autoCard(st) {
   }
   return el('div', { class: 'auto' },
     el('div', { class: 'auto-head' }, el('span', { class: 'orb', 'aria-hidden': 'true' }), el('strong', { text: 'Auto-apply mode' }), autoShortcut ? el('kbd', { text: autoShortcut }) : null),
-    el('p', { text: 'Fills every section, step and page of the application in this tab by itself, until you press Stop. Never submits.' }),
+    el('p', { text: 'Fills each step in this tab and presses Next when nothing needs you, until you press Stop. Never submits.' }),
     el('button', { class: 'btn primary', type: 'button', id: 'auto-start', text: 'Start auto-apply', onclick: startAuto }));
 }
 

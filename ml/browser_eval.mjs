@@ -35,7 +35,7 @@ const PROFILE = {
   availableStartDate: '2027-02-01', workMode: 'Hybrid', currentSalary: '150000', expectedSalary: '170000',
   skills: 'Python, SQL', languages: 'English, Spanish', summary: 'Backend engineer.', coverLetter: 'Dear hiring team',
   howHeard: 'LinkedIn', authorizedToWork: 'Yes', requireSponsorship: 'No', willingToRelocate: 'Yes', over18: 'Yes',
-  gender: 'Female', hispanic: 'No', race: 'Asian', veteran: 'I am not a protected veteran',
+  gender: 'Female', hispanic: 'No', race: 'Asian', ethnicityDetail: 'South Asian', veteran: 'I am not a protected veteran',
   disability: 'No, I do not have a disability',
   experience: [{ title: 'Software Engineer', company: 'Example Payments', startDate: '2022-03' }],
   education: [{ school: 'Example University', degree: "Bachelor's Degree", fieldOfStudy: 'Computer Science', startDate: '2014-08', endDate: '2018-06', gpa: '3.8' }],
@@ -102,6 +102,8 @@ await Promise.all([0, 1, 2].map(async () => {
       await page.addScriptTag({ content: read(path.join(extDir, 'content/matcher.js')) });
     }
     if (thresholds) await page.evaluate(([keep, add]) => Object.assign(window.__lazyFormMatcher.thresholds, { keep, add }), thresholds);
+    const facts = read(path.join(extDir, 'content/facts.js'));
+    if (facts) await page.addScriptTag({ content: facts });
     await page.addScriptTag({ content: engine });
     const got = await page.evaluate(async () => {
       const res = await window.__lazyForm.fill({ silent: true });

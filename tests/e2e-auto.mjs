@@ -65,7 +65,7 @@ try {
   await wait(1500);
   const sw = ctx.serviceWorkers().find((w) => w.url().startsWith('chrome-extension')) || (await ctx.waitForEvent('serviceworker'));
   const extId = new URL(sw.url()).host;
-  await sw.evaluate((p) => chrome.storage.local.set({ profile: p, settings: { dateFormat: 'DD/MM/YYYY', highlight: true, showPanel: true } }), PROFILE);
+  await sw.evaluate((p) => chrome.storage.local.set({ profile: p, settings: { autoNext: false, dateFormat: 'DD/MM/YYYY', highlight: true, showPanel: true } }), PROFILE);
   ctx.pages().filter((p) => p.url().includes('options.html')).forEach((p) => p.close());
 
   // ---- a hostile page in another tab can't trigger anything (no session there)
@@ -181,6 +181,55 @@ try {
   const left = await sw.evaluate(async () => Object.keys((await chrome.storage.session.get('sessions')).sessions || {}).length);
   check('Closing the tab ends the session', left === 0);
 
+  // ---- presses Next by itself (on by default), and knows when not to
+  await sw.evaluate(() => chrome.storage.local.set({ settings: { highlight: true, showPanel: true } }));
+  {
+    const p = await ctx.newPage();
+    await p.goto('http://127.0.0.1:8901/steps.html');
+    const id = await sw.evaluate(async () => (await chrome.tabs.query({})).find((t) => t.url?.includes('steps.html')).id);
+    const pop = await ctx.newPage();
+    await pop.goto(`chrome-extension://${extId}/popup.html?tabId=${id}`);
+    await pop.waitForSelector('#auto-start');
+    await wait(500);
+    await pop.click('#auto-start');
+    await pop.waitForSelector('#auto-stop');
+    await pop.close();
+    await p.bringToFront();
+    const clicks = () => p.evaluate(() => window.__clicks.join());
+    const on = (n, timeout = 9000) => p.waitForFunction((x) => !document.getElementById('s' + x).hidden, n, { timeout }).then(() => true, () => false);
+    await p.waitForFunction(() => document.getElementById('em').value !== '', null, { timeout: 8000 });
+    check('Next: waits a moment before pressing', (await clicks()) === '');
+    check('Next: finished step → presses “Save & Continue”', await on(2));
+    await wait(7000);
+    check('Next: stays while a required question is unanswered', (await clicks()) === 'n1' && (await p.inputValue('#ph')) !== '');
+    await p.locator('#puzzle').pressSequentially('Sudoku');
+    check('Next: moves on once you answer it (optional newsletter box left alone)', (await on(3)) && !(await p.isChecked('#news')));
+    await p.waitForFunction(() => document.getElementById('city').value !== '', null, { timeout: 8000 });
+    await wait(1500);
+    await clickClosed(p, 'stay');
+    await wait(6500);
+    check('Next: “Stay here” keeps the step open', (await clicks()) === 'n1,n2');
+    await p.click('#n3');
+    await p.click('#b4');
+    await wait(6500);
+    check('Next: a step you go back to is never skipped again', (await clicks()) === 'n1,n2,n3,b4');
+    await p.click('#n3');
+    await p.waitForFunction(() => document.getElementById('li').value !== '', null, { timeout: 8000 });
+    await wait(6500);
+    check('Next: presses nothing on a step that has a Submit button', (await clicks()) === 'n1,n2,n3,b4,n3');
+    await p.click('#n4');
+    await p.waitForURL('**/steps3.html*', { timeout: 15000 }).catch(() => {});
+    check('Next: works across page loads', p.url().includes('steps3.html'));
+    await p.waitForFunction(() => document.getElementById('ct')?.value, null, { timeout: 8000 }).catch(() => {});
+    await wait(6500);
+    check('Next: stops at a declaration, which only you can tick', p.url().includes('steps3.html') && !(await p.isChecked('#agree')));
+    await p.goBack();
+    await p.waitForURL('**/steps2.html*');
+    await wait(7000);
+    check('Next: pressing Back in the browser does not bounce you forward', p.url().includes('steps2.html'));
+    await p.close();
+  }
+
   // Capture refuses sensitive values
   const cap = await ctx.newPage();
   await cap.setContent('');
@@ -189,7 +238,7 @@ try {
   await cap.fill('#ssn', 'ABCDE1234F');
   const capTab = await sw.evaluate(async () => (await chrome.tabs.query({})).find((t) => t.url?.includes('capture')).id);
   const items = await sw.evaluate(async (id) => {
-    await chrome.scripting.executeScript({ target: { tabId: id }, files: ['content/model.js', 'content/matcher.js', 'content/filler.js'] });
+    await chrome.scripting.executeScript({ target: { tabId: id }, files: ['content/model.js', 'content/matcher.js', 'content/facts.js', 'content/filler.js'] });
     const [r] = await chrome.scripting.executeScript({ target: { tabId: id }, func: () => window.__lazyForm.capture() });
     return r.result;
   }, capTab);

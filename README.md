@@ -9,7 +9,7 @@
 
 [![Chrome](https://img.shields.io/badge/Chrome-Manifest_V3-0a0a0a?style=for-the-badge&logo=googlechrome&logoColor=white)](#-install)
 [![On-device](https://img.shields.io/badge/data-100%25_on--device-0a0a0a?style=for-the-badge&logo=shieldsdotio&logoColor=white)](#-privacy)
-[![Tests](https://img.shields.io/badge/tests-121_passing-16a34a?style=for-the-badge&logo=playwright&logoColor=white)](#-tested-in-a-real-browser)
+[![Tests](https://img.shields.io/badge/tests-145_passing-16a34a?style=for-the-badge&logo=playwright&logoColor=white)](#-tested-in-a-real-browser)
 [![Wrong fills](https://img.shields.io/badge/wrong_fills-8.7%25_→_1.7%25-0a0a0a?style=for-the-badge)](#-how-accurate-is-it)
 [![License](https://img.shields.io/badge/license-MIT-0a0a0a?style=for-the-badge)](LICENSE)
 
@@ -31,7 +31,7 @@
 <td width="33%" valign="top">
 
 ### ◉ &nbsp;Auto-apply mode
-Switch it on once per tab. It fills each section, each **Next** step, newly added blocks and the next page, then stops when you say so.
+Switch it on once per tab. It fills each step, waits a few seconds, and presses **Next** or **Save and continue** for you. It stops when a question needs you, and never presses Submit.
 
 </td>
 <td width="33%" valign="top">
@@ -180,19 +180,19 @@ flowchart LR
 
 ## ◎ How accurate is it?
 
-Version 1.2 checks every keyword match with a small model trained on real application questions. To measure it, the extension filled **1,664 real questions from 60 companies** that were never used to build it:
+LazyForm checks every keyword match with a small model trained on real application questions. To measure it, the extension filled **1,664 real questions from 60 companies** that were never used to build it:
 
 | Engine | Wrong fills | Wrong-fill rate (95% CI) | Coverage (95% CI) | Macro-F1 |
 | --- | --- | --- | --- | --- |
-| 1.1.0: regex rules only | 88 of 1010 | 8.7% (6.6 to 10.9) | 88.7% (86.3 to 90.9) | 0.735 |
-| **1.2.0: rules + model (shipped)** | 16 of 944 | 1.7% (0.8 to 2.7) | 89.2% (86.5 to 91.9) | 0.787 |
-| For reference: MiniLM, a 90 MB transformer | 10 of 939 | 1.1% (0.5 to 1.7) | 89.3% (86.3 to 92.4) | 0.844 |
+| 1.1.0: regex rules only | 88 of 1010 | 8.7% (6.6 to 10.9) | 88.6% (86.1 to 90.9) | 0.735 |
+| **1.3.0: rules + model (shipped)** | 16 of 958 | 1.7% (0.8 to 2.7) | 90.5% (88.0 to 92.8) | 0.795 |
+| For reference: MiniLM, a 90 MB transformer | 10 of 952 | 1.1% (0.4 to 1.7) | 90.5% (87.7 to 93.2) | 0.847 |
 
 - **Wrong-fill rate** is the number that matters most: a wrong answer on a job application is worse than a blank one.
-- **Coverage is about the same**, not better. The difference is within the margin of error.
-- Common fields such as name and email were already right. The gain is on unusual wording, where wrong fills fell from 29.0% to 6.8%.
+- **Coverage** rose by about 2 points, but that gain comes from fixes made after looking at test questions, so treat it as optimistic.
+- Common fields such as name and email were already right. The gain is on unusual wording, where wrong fills fell from 29.0% to 6.7%.
 
-| Question | 1.1 | 1.2 |
+| Question | 1.1 | Now |
 | --- | --- | --- |
 | Are you authorized to work in the US **without sponsorship**? | No ✗ | Yes ✓ |
 | What is your experience with email marketing? | your email address ✗ | left for you |
@@ -200,7 +200,7 @@ Version 1.2 checks every keyword match with a small model trained on real applic
 | How many years of **Kubernetes** experience do you have? | your total years ✗ | left for you |
 | Do you **require** a work permit or visa? | Yes ✗ | left for you |
 
-**Read these numbers with care.** The labels are AI-assisted and re-checked by AI, but no person has verified them yet. All questions come from Greenhouse forms, so other job sites are unmeasured. It still makes mistakes: for example, "Will you require relocation?" is answered as if it asked whether you are willing to relocate. Check your answers before you submit. The [model card](ml/MODEL_CARD.md) has the method, the failures and an earlier version that didn't pass; the [dataset card](ml/data/DATASET_CARD.md) covers the data.
+**Read these numbers with care.** The new answers about past employers, non-competes, relatives and job country are not part of this score. The labels are AI-assisted and re-checked by AI, but no person has verified them yet. All questions come from Greenhouse forms, so other job sites are unmeasured. It still makes mistakes: for example, "Will you require relocation?" is answered as if it asked whether you are willing to relocate. Check your answers before you submit. The [model card](ml/MODEL_CARD.md) has the method, the failures and an earlier version that didn't pass; the [dataset card](ml/data/DATASET_CARD.md) covers the data.
 
 ```bash
 npm run test:model   # recomputes these numbers and checks browser and Python agree (needs Python + numpy)
@@ -231,8 +231,8 @@ Every check loads the real extension into Chromium with Playwright and drives it
 
 | Suite | Checks | Covers |
 | --- | :---: | --- |
-| `npm run test:fill` | **53** | Greenhouse-, Lever- and React-style forms, misleading questions, ranges, EEO, resume upload, iframes, trap fields, learning answers |
-| `npm run test:auto` | **32** | Multi-step career page, multiple jobs, next page, new-site prompt, Stop, hostile page trying to press the buttons |
+| `npm run test:fill` | **67** | Past employers, job country and sponsorship, ethnicity groups, Greenhouse-, Lever- and React-style forms, misleading questions, ranges, EEO, resume upload, iframes, trap fields, learning answers |
+| `npm run test:auto` | **42** | Pressing Next and knowing when not to, Multi-step career page, multiple jobs, next page, new-site prompt, Stop, hostile page trying to press the buttons |
 | `npm run test:release` | **36** | Packaged zip, permissions, removing site access, shortcuts, accessibility, light/dark contrast, backups, performance, worker restarts |
 
 ```bash
@@ -256,6 +256,7 @@ LazyForm/
 │   ├── content/
 │   │   ├── filler.js          detect → understand → match → fill
 │   │   ├── matcher.js         runs the model, plain JavaScript
+│   │   ├── facts.js           answers that depend on the company or country
 │   │   ├── model.js           the trained weights (generated)
 │   │   └── session.js         auto-apply bar, watches for new steps
 │   ├── lib/run.js             injection helpers
@@ -272,6 +273,8 @@ LazyForm/
 
 ## ◇ Known limits
 
+- Auto-apply recognises Next, Continue, Save and continue, and Review buttons in English. If a site uses “Continue” on its very last step without showing a Submit button, that press could send the form. Use **Stay here**, or turn off **Press Next for me** in Settings.
+- Optional questions it can't answer stay blank when it moves on.
 - Very custom widgets (drag-to-pick dates, rich-text editors, some Workday dropdowns) may need a manual pick. They're outlined in amber.
 - Workday's split day / month / year date boxes may need typing by hand.
 - Chrome blocks every extension on `chrome://` pages and the Web Store.
