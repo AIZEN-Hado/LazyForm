@@ -16,7 +16,7 @@ Fill in the sections on the setup page — personal details, address, links, cur
 
 **Your story** drafts answers to questions like "What was your biggest challenge?". It reads your resume, your public GitHub projects and anything you type, and trains a small neural network on them in your browser. Edit the drafts so they sound like you.
 
-**Company answers** reads a job post or company website you link to and shows where your story matches. If you switch on AI answers and add a free OpenRouter key, it also writes answers to questions like "Why do you want to work here?". It's off by default.
+**Company answers** reads a job post or company website you link to and shows where your story matches. If you switch on AI answers and add your own API key (OpenAI, Claude, Gemini, OpenRouter, Groq and others, or a model on your computer), it also writes answers to questions like "Why do you want to work here?". It's off by default.
 
 **Saved answers** is for any other question ("Favourite project?"). LazyForm matches them to similar wording on new forms.
 
@@ -61,7 +61,7 @@ Names, email, phone, address, city/state/country, LinkedIn/GitHub/portfolio, cur
 
 ## Privacy
 
-All data — profile, resume, saved answers — lives only in this browser's extension storage (`chrome.storage.local`). LazyForm has no server and no analytics, and never uploads your resume file. It goes online only when you press **Find my projects** (sends your GitHub username to GitHub), press **Read this page** or **Read it** (opens that site), or switch on **AI answers**. AI answers send the question, parts of your story and what the company says about itself to OpenRouter, with your name, email, phone, address and links taken out. It may also open the company's website if you've allowed access to all sites. It only touches a page when you click Fill / press the shortcut, or in the one tab where you switched auto-apply mode on. **Settings → Export backup** saves a JSON copy without your OpenRouter key; **Delete all my data** wipes it.
+All data — profile, resume, saved answers — lives only in this browser's extension storage (`chrome.storage.local`). LazyForm has no server and no analytics, and never uploads your resume file. It goes online only when you press **Find my projects** (sends your GitHub username to GitHub), press **Read this page** or **Read it** (opens that site), or switch on **AI answers**. AI answers send the question, what the company says about itself, and your background (the text of your resume and LinkedIn profile, GitHub projects, websites, notes and skills) to the AI service you chose. Your name, email, phone, street address, links and birth date are taken out first. It may also open the company's website if you've allowed access to all sites. It only touches a page when you click Fill / press the shortcut, or in the one tab where you switched auto-apply mode on. **Settings → Export backup** saves a JSON copy without your AI key; **Delete all my data** wipes it.
 
 ### Permissions explained
 
@@ -70,7 +70,7 @@ All data — profile, resume, saved answers — lives only in this browser's ext
 | `storage` | Keep your profile on this device |
 | `activeTab` + `scripting` | Fill the current tab only when you click the icon or use the shortcut |
 | Optional: access to sites you open | Only for auto-apply mode, so it can keep filling after the page changes. It still only runs in the tab where you switched it on. Settings → “Allow auto-apply mode” off removes the permission. |
-| Optional: `openrouter.ai` | Only if you switch on AI answers |
+| Optional: your AI service | Asked when you press **Connect** under AI answers. For that service only |
 | Optional: one site | Asked when you press **Read this page** or **Read it** |
 
 ## Known limits
@@ -79,7 +79,7 @@ All data — profile, resume, saved answers — lives only in this browser's ext
 - Location boxes that require choosing a suggestion: LazyForm types your city; select the suggestion if one appears.
 - Chrome blocks all extensions on `chrome://` pages and the Chrome Web Store.
 - Your resume must be 5 MB or smaller.
-- Workday's split day/month/year date boxes may need a manual entry.
+- Dates split over month, day and year boxes are filled. If a box doesn't accept the value it turns amber. Tested on a copy of Workday's layout, not on a live Workday form.
 - Your data is stored unencrypted in Chrome's profile folder; on a shared computer, use your own Chrome profile.
 
 ## Files
@@ -96,7 +96,9 @@ content/facts.js     answers that depend on the company or country
 content/session.js   auto-apply mode (on-page bar, follows steps, presses Next)
 story/               reads your material, trains, drafts answers
 story/company.js     reads job posts and company sites, matches them to your story
-story/ai.js          asks OpenRouter and checks what comes back
+story/background.js  everything you've given it as one text, without contact details
+story/ai.js          asks your AI service and checks what comes back
+lib/providers.js     the AI services and how to reach them
 lib/web.js           the only file that goes online
 vendor/              PDF.js (see THIRD_PARTY.md)
 lib/run.js           shared injection helpers

@@ -92,6 +92,7 @@ try {
   check('Project and its tools are read correctly', item('BusLate')?.kind === 'project' && /Flutter/.test(item('BusLate').tech) && item('BusLate').lines.length === 3);
   check('Links inside the PDF are found', ['github.com/rohan-example', 'linkedin.com', 'portfolio.html'].every((u) => s.links.some((l) => l.includes(u))), s.links.join(' '));
   let asked = await requests();
+  check('The whole resume text is kept for the AI, and can be read and changed', /Kartwheel/.test(s.resumeText) && /\n/.test(s.resumeText) && s.ready.resumeText === s.resumeText && (await page.inputValue('#story-resume-text')) === s.resumeText);
   check('Nothing went online while reading the resume', asked.length === 0, asked.map((a) => a.url).join(' '));
   check('A network was trained in the browser', s.net?.items.length === 3 && s.net.w[0].length > 1000, `${s.net?.rows} lines, final loss ${s.net?.loss}`);
   check('Drafts appear on the setup page', /Kartwheel/.test(await page.inputValue('#ans-challenge')) && /BusLate/.test(await page.inputValue('#ans-project')));
@@ -118,6 +119,12 @@ try {
   await page.waitForFunction(() => /Read Rohan Example/.test(document.querySelector('#story').textContent));
   s = await until((x) => x.items.length === 5);
   check('A linked website is read without menus and footers', /late train/.test(item('Rohan Example')?.more) && !/navigation|rights reserved/.test(item('Rohan Example').more), JSON.stringify(item('Rohan Example')));
+  check('README text and the list of public projects are kept for the AI', /Groups queries/.test(item('slow-query-finder').readme) && s.repos.length === 2, JSON.stringify(s.repos));
+  await page.setInputFiles('#story-linkedin-file', pdf); // LinkedIn's own PDF is read the same way
+  await page.waitForFunction(() => /Kartwheel/.test(document.querySelector('#story-linkedin').value));
+  await page.fill('#story-linkedin', 'Backend intern who likes slow problems');
+  await wait(1200);
+  check('A LinkedIn PDF is read, and its text can be pasted or corrected', (await story()).ready.linkedin === 'Backend intern who likes slow problems');
   check('Sites that can’t be read are named', /linkedin\.com/.test(await page.textContent('#story')));
 
   // ------------------------------------------------------------ the user's own words
@@ -146,6 +153,9 @@ try {
   await wait(300);
   check('Section fits a phone-width window', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.setViewportSize({ width: 1200, height: 900 });
+  await page.click('#resume button:has-text("Remove")');
+  await wait(1200);
+  check('Removing the resume removes its text too', (await story()).resumeText === '' && (await story()).ready.resumeText === '');
   check('No errors on the setup page', !errors.length, errors.join(' | '));
 
   // ------------------------------------------------------------ a real form, in auto-apply

@@ -1,5 +1,5 @@
 import { SECTIONS, REPEATS, DEFAULT_SETTINGS } from './schema.js';
-import { renderStory, setStory, getStory, storyCount, useResume } from './story.js';
+import { renderStory, setStory, getStory, storyCount, useResume, forgetResume } from './story.js';
 import { renderCompany, setCompany, getCompanies, companyCount, redrawCompany } from './company.js';
 
 const SITE_ORIGINS = ['https://*/*', 'http://*/*'];
@@ -197,7 +197,7 @@ function renderResume() {
       el('div', { class: 'acts' },
         el('button', { type: 'button', class: 'btn', text: resume ? 'Replace' : 'Choose file', onclick: () => file.click() }),
         resume ? el('button', { type: 'button', class: 'btn ghost danger', text: 'Remove', onclick: async () => {
-          resume = null; await chrome.storage.local.remove('resume'); draw(); updateMeter(); toast('Resume removed');
+          resume = null; await chrome.storage.local.remove('resume'); forgetResume(); draw(); updateMeter(); toast('Resume removed');
         } }) : null));
     drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
     drop.addEventListener('dragleave', () => drop.classList.remove('over'));
@@ -274,7 +274,7 @@ function renderSettings() {
       if (!['auto', 'DD/MM/YYYY', 'MM/DD/YYYY'].includes(settings.dateFormat)) settings.dateFormat = 'auto';
       resume = data.resume && typeof data.resume.dataUrl === 'string' && data.resume.dataUrl.startsWith('data:') ? data.resume : resume;
       if (data.story && Array.isArray(data.story.items)) setStory(data.story);
-      // A backup never carries the OpenRouter key; the one in this browser stays
+      // A backup never carries the AI key; the one in this browser stays
       if (data.companies && typeof data.companies === 'object') setCompany((await chrome.storage.local.get('ai')).ai, data.companies);
       await chrome.storage.local.set({ profile, settings, story: getStory(), companies: getCompanies(), ...(resume ? { resume } : {}) });
       render();
@@ -292,7 +292,7 @@ function renderSettings() {
     el('button', { type: 'button', class: 'btn', text: 'Import backup', onclick: () => importInput.click() }),
     importInput,
     el('button', { type: 'button', class: 'btn ghost danger', text: 'Delete all my data', onclick: async () => {
-      if (!confirm('Delete your whole LazyForm profile, resume, saved answers and OpenRouter key from this browser? This can’t be undone.')) return;
+      if (!confirm('Delete your whole LazyForm profile, resume, saved answers and AI key from this browser? This can’t be undone.')) return;
       await chrome.storage.local.clear();
       profile = {}; settings = { ...DEFAULT_SETTINGS }; resume = null; setStory(null); setCompany(null, null);
       render(); toast('All data deleted');

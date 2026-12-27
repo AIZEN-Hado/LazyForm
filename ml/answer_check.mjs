@@ -1,7 +1,9 @@
 // Does the check in extension/story/ai.js turn down invented answers and let honest ones through?
 // Hand-written (AI-assisted) answers for one made-up person and one made-up job post.
 //   node ml/answer_check.mjs
-import { problem, scrub, split, readStream, route } from '../extension/story/ai.js';
+import { problem, split, readStream, route } from '../extension/story/ai.js';
+import { scrub, workOnly, background, known } from '../extension/story/background.js';
+import { address, detect, writers, pick, aiSettings } from '../extension/lib/providers.js';
 
 const ME = `Job: Kartwheel, Backend intern
 - Fixed an order page that timed out every evening by replacing one database query per cart item with a single query
@@ -70,7 +72,7 @@ for (const a of invented) { if (!problem(a, ME, THEM, 'Why do you want to work h
 console.log(`Honest answers: ${honest.length}. Invented answers: ${invented.length}. Judged wrongly: ${bad}`);
 
 // Personal details never go out
-const person = { firstName: 'Asha', lastName: 'Example', email: 'asha@example.com', phone: '+91 98765 43210', address: '12 Lake Road', postalCode: '560001' };
+const person = { firstName: 'Asha', lastName: 'Example', email: 'asha@example.com', phone: '+91 98765 43210', street: '12 Lake Road', postalCode: '560001' };
 const out = scrub('Asha Example (asha@example.com, +91 98765-43210) of 12 Lake Road, 560001. Code: github.com/asha/x and https://asha.dev. Cut load from 9 seconds to 1, 2019-2023.', person);
 if (/asha|example|98765|lake road|560001|github|https/i.test(out) || !/9 seconds to 1, 2019-2023/.test(out)) fail('scrub: ' + out);
 // Questions that stay with the user
@@ -79,6 +81,42 @@ for (const q of ['What are your salary expectations, and why?', 'Do you have a d
   if (route(q, story, { company: 'Globex', facts: ['x'] }).send) fail('would be sent: ' + q);
 for (const q of ['Why do you want to work here?', 'How are you a good fit for this role?', 'How can you contribute to our team?', 'Why should we hire you?', 'Tell us about yourself', 'What do you know about Globex?', 'Cover letter'])
   if (!route(q, story, { company: 'Globex', facts: ['x'] }).send) fail('would not be sent: ' + q);
-if (split('[1]\none\n[2]\ntwo\nlines', 2).join('|') !== 'one|two\nlines' || readStream('data: {"choices":[{"delta":{"content":"a"}}]}\n: note\ndata: [DONE]') !== 'a') fail('reading the reply');
+if (split('[1]\none\n[2]\ntwo\nlines', 2).join('|') !== 'one|two\nlines' || readStream('data: {"choices":[{"delta":{"content":"a"}}]}\n: note\ndata: [DONE]').text !== 'a') fail('reading the reply');
+
+// A whole resume: what has to go and what has to stay
+const CV = `Asha Example
+12 Lake Road, Sector 5, Pune | asha@example.com | +91 98765 43210 | linkedin.com/in/asha
+Date of Birth: 12/03/2001   Gender: Female
+Father's Name - Ramesh Example
+Nationality: Indian
+EXPERIENCE
+Backend Intern, Kartwheel   Jan 2024 - Jun 2024
+• Moved 12 servers to block storage. Cut load time from 9 seconds to 1.
+REFERENCES
+Dr. Vikram Someone, some@college.edu, 9876543210
+EDUCATION
+B.Tech Computer Science, Example Institute, 2020-2024`;
+const work = workOnly(CV, known({}, CV));
+for (const x of ['Asha', 'Lake Road', '98765', '@', 'linkedin.com', '12/03/2001', 'Female', 'Ramesh', 'Indian', 'Vikram']) if (work.includes(x)) fail(`resume text still holds "${x}"`);
+for (const x of ['Backend Intern, Kartwheel', 'Jan 2024 - Jun 2024', '12 servers to block storage', '9 seconds to 1', 'B.Tech Computer Science', '2020-2024']) if (!work.includes(x)) fail(`resume text lost "${x}"`);
+const full = { resumeText: CV, linkedin: 'Asha Example\nI like finding slow things', repos: ['BusLate: bus delays (Dart)'], goal: 'Backend work', items: [{ id: 'g', kind: 'project', name: 'BusLate', from: 'github', tech: 'Dart', on: true, lines: ['Predicts bus delays'], readme: 'Trained with <b>LightGBM</b>, see github.com/asha/buslate' }] };
+const sent = background(full, { skills: 'Python' });
+if (!['Kartwheel', 'finding slow things', 'LightGBM', 'All my public projects', 'Backend work', 'Python'].every((x) => sent.includes(x)) || /asha|github\.com/i.test(sent)) fail('the background: ' + sent);
+if (background(full, {}, 300).length > 340 || !background(full, {}, 300).includes('Backend work')) fail('a short background keeps what the user wrote themselves');
+if (!route('Describe your experience with LightGBM', full, {}).send || route('Describe your experience with Kubernetes', full, {}).send) fail('tools are looked up in the whole background');
+
+// Any key: which service, which address, which model
+const told = ['sk-or-v1-x', 'sk-ant-api03-x', 'sk-proj-x', 'AIzaSyx', 'gsk_x', 'xai-x', 'sk-x', ''].map((k) => detect(k)).join();
+if (told !== 'openrouter,anthropic,openai,google,groq,xai,,') fail('keys: ' + told);
+const goes = [['localhost:11434/v1', 'http://localhost:11434/v1/'], ['https://api.example.com/v1/chat/completions', 'https://api.example.com/v1/'], ['http://api.example.com/v1', ''], ['http://localhost.example.com', ''], ['https://me:pw@example.com', ''], ['file:///etc/passwd', '']];
+for (const [a, b] of goes) if (address(a) !== b) fail(`address ${a} became "${address(a)}"`);
+const sold = { data: [{ id: 'gpt-6.2-sol' }, { id: 'gpt-6.1-terra' }, { id: 'text-embedding-3-large' }, { id: 'gpt-6-realtime' }] };
+const list = writers(sold, { provider: 'openai' });
+if (list.length !== 2 || pick(list, { provider: 'openai', model: '' }) !== 'gpt-6.1-terra' || pick(list, { provider: 'openai', model: 'gpt-6.2-sol' }) !== 'gpt-6.2-sol') fail('models: ' + JSON.stringify(list));
+if (aiSettings({ on: true, key: 'k', models: 'fast' }).model !== 'free:fast' || aiSettings(undefined).on !== false) fail('settings saved by version 1.5');
+// Claude's way of replying, a whole reply at once, one that was cut off, and one that was declined
+const claude = readStream('event: x\ndata: {"type":"content_block_delta","delta":{"type":"thinking_delta","thinking":"hm"}}\ndata: {"type":"content_block_delta","delta":{"type":"text_delta","text":"Hi."}}\ndata: {"type":"message_delta","delta":{"stop_reason":"max_tokens"}}');
+if (claude.text !== 'Hi.' || !claude.cut || readStream('{"choices":[{"message":{"content":"yo"}}]}').text !== 'yo') fail('reading other replies');
+try { readStream('data: {"type":"message_delta","delta":{"stop_reason":"refusal"}}'); fail('a declined answer'); } catch (e) { if (!/declined/.test(e.message)) throw e; }
 console.log(bad ? `${bad} problems` : 'All good');
 process.exit(bad ? 1 : 0);

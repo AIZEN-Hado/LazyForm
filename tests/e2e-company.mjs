@@ -1,4 +1,4 @@
-// “Company answers”: reads a job post and a company site, matches the story, and asks a stand-in for OpenRouter.
+// “Company answers”: reads a job post and a company site, matches the story, and asks stand-ins for AI services.
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -29,8 +29,11 @@ const STORY = {
   ],
   goal: 'I like finding out why something is slow', answers: {}, net: null, links: [], notes: '',
 };
-STORY.ready = { items: STORY.items, goal: STORY.goal, net: null, answers: {} };
-const PROFILE = { firstName: 'Rohan', lastName: 'Example', email: 'rohan@example.com', phone: '+91 98765 43210', skills: 'Python, Dart, SQL', education: [{ school: 'Example Institute', degree: 'B.Tech', fieldOfStudy: 'Computer Science' }] };
+STORY.resumeText = 'Rohan Example\nrohan@example.com | +91 98765 43210\nDate of Birth: 01/02/2003\nEXPERIENCE\nBackend intern, Kartwheel, 2024\nEDUCATION\nB.Tech, Riverside Institute, 2021-2025\nACHIEVEMENTS\nWon the 2023 campus hackathon with a queue simulator';
+STORY.linkedin = 'Rohan Example\nBackend intern who likes slow problems';
+STORY.repos = ['BusLate: bus delays (Dart)', 'queue-sim: a queue simulator (Rust)'];
+STORY.ready = { items: STORY.items, goal: STORY.goal, net: null, answers: {}, resumeText: STORY.resumeText, linkedin: STORY.linkedin, repos: STORY.repos };
+const PROFILE = { firstName: 'Rohan', lastName: 'Example', email: 'rohan@example.com', phone: '+91 98765 43210', skills: 'Python, Dart, SQL', education: [{ school: 'Riverside Institute', degree: 'B.Tech', fieldOfStudy: 'Computer Science' }] };
 const POST = fs.readFileSync(path.join(ROOT, 'tests', 'fixtures2', 'jobpost.html'), 'utf8');
 
 // Stand-ins for the internet. Every request is recorded; addresses not listed here fail.
@@ -52,7 +55,17 @@ const standIn = ({ POST }) => {
     if (url === 'https://jobs.globex.co/' || url === 'https://globex.co/') return new Response('<title>Globex</title><a href="/about">About</a><p>Globex started in 2019 with one shop in Pune.</p>');
     if (/globex\.co\/about$/.test(url)) return new Response('<title>About Globex</title><p>We build route planning tools that small shops can run from a phone.</p>');
     if (url === 'https://openrouter.ai/api/v1/key') return init.headers.Authorization.endsWith('made-up-key') ? new Response(JSON.stringify({ data: { free_model_daily_requests: { used: 8, limit: 50 } } })) : new Response('{}', { status: 401 });
-    if (url === 'https://openrouter.ai/api/v1/chat/completions') {
+    const auth = init.headers?.Authorization || init.headers?.['x-api-key'] || '';
+    if (url === 'https://openrouter.ai/api/v1/models') return new Response(JSON.stringify({ data: [{ id: 'maker/big-writer', name: 'Maker: Big Writer', created: 5 }, { id: 'maker/other:free', name: 'Trains on you', created: 9 }, { id: 'maker/draws', architecture: { output_modalities: ['image'] } }] }));
+    if (url === 'https://api.openai.com/v1/models') return /sk-proj-made-up$/.test(auth) ? new Response(JSON.stringify({ data: [{ id: 'gpt-6.2-sol', created: 3 }, { id: 'gpt-6.1-terra', created: 2 }, { id: 'text-embedding-3-large', created: 9 }] })) : new Response(JSON.stringify({ error: { message: `Incorrect API key provided: ${auth}` } }), { status: 401 });
+    if (url === 'https://api.anthropic.com/v1/models?limit=100') return new Response(JSON.stringify({ data: [{ id: 'claude-sonnet-5-6', display_name: 'Claude Sonnet 5.6', created_at: '2026-11-01T00:00:00Z' }, { id: 'claude-opus-5-6', display_name: 'Claude Opus 5.6', created_at: '2026-11-01T00:00:00Z' }] }));
+    if (url === 'http://localhost:11434/v1/models') return new Response(JSON.stringify({ object: 'list', data: [{ id: 'llama-made-up:8b' }] }));
+    if (url === 'https://api.anthropic.com/v1/messages') {
+      const said = JSON.parse(init.body).messages[0].content[1].text.match(/^\[\d+\]/gm).map((n) => `${n}\n${good.any}`).join('\n');
+      return new Response([{ type: 'message_start' }, { type: 'content_block_delta', delta: { type: 'text_delta', text: said } }, { type: 'message_delta', delta: { stop_reason: 'end_turn' } }].map((d) => `event: ${d.type}\ndata: ${JSON.stringify(d)}\n\n`).join(''));
+    }
+    if (/^(https:\/\/(openrouter\.ai\/api|api\.openai\.com)|http:\/\/localhost:11434)\/v1\/chat\/completions$/.test(url)) {
+      if (init.body.length > (self.__fits || Infinity)) return new Response(JSON.stringify({ error: { message: 'This model’s maximum context length is 8192 tokens' } }), { status: 400 });
       if (self.__mode === 'limit') return new Response('{}', { status: 429 });
       await new Promise((r) => setTimeout(r, self.__delay || 50));
       const qs = [...JSON.parse(init.body).messages[1].content.split('<questions>')[1].matchAll(/^\[(\d+)\] (.*)$/gm)];
@@ -138,6 +151,11 @@ try {
   await page.click('#ai-check');
   await page.waitForFunction(() => /42 free requests left/.test(document.querySelector('#company').textContent));
   check('A wrong key is refused and a good one shows what is left today', true);
+  const offered = () => page.$$eval('#ai-models option', (o) => o.map((x) => x.value).join());
+  check('OpenRouter: the two checked free models come first, and free ones that may train on a resume aren’t offered', (await offered()) === 'free:private,free:fast,maker/big-writer' && (await page.inputValue('#ai-models')) === 'free:private', await offered());
+  await page.locator('#ai-preview > summary').click();
+  const shown = await page.textContent('#ai-preview-text');
+  check('Everything it will get can be read beforehand: resume, LinkedIn, GitHub and notes', /campus hackathon/.test(shown) && /likes slow problems/.test(shown) && /queue-sim/.test(shown) && /finding out why/.test(shown), shown);
 
   await page.click('#co-write-company');
   await page.waitForFunction(() => /corner shops/.test(document.querySelector('#co-company0')?.value || ''));
@@ -146,7 +164,9 @@ try {
   const bodies = a.map((x) => JSON.parse(x.body));
   const everything = a.map((x) => x.body).join('');
   check('Only approved free models are asked, at no cost, without training', bodies.every((b) => [b.model, ...(b.models || [])].filter(Boolean).every((m) => /^(z-ai\/glm-5\.3|google\/gemma-4-[\w-]+):free$/.test(m)) && b.provider.data_collection === 'deny' && b.provider.zdr === true && b.provider.max_price.prompt === 0));
-  check('Name, email, phone and school are not sent', !/rohan|example\.com|98765|Example Institute/i.test(everything));
+  check('The whole resume, LinkedIn and GitHub go along', bodies.every((b) => /campus hackathon/.test(b.messages[1].content) && /Riverside Institute/.test(b.messages[1].content) && /likes slow problems/.test(b.messages[1].content) && /queue-sim/.test(b.messages[1].content)));
+  check('Name, email, phone and birth date are not sent', !/rohan|example\.com|98765|01\/02\/2003/i.test(everything));
+  check('The background comes first and is the same each time, so services can remember it', new Set(bodies.map((b) => b.messages[1].content.split('</about_me>')[0])).size === 1);
   check('Nine questions take two requests, not nine', a.length === 2, String(a.length));
   check('The key goes only to OpenRouter', (await asked(page)).every((x) => /openrouter\.ai/.test(x.url) || !JSON.stringify(x).includes(KEY)));
   check('“See what was sent” shows the real message', (await page.textContent('#co-sent')) === bodies.at(-1).messages[1].content);
@@ -158,6 +178,55 @@ try {
   check('An answer that claims Kubernetes experience is thrown away', !/5 years/.test(await page.evaluate(() => [...document.querySelectorAll('#co-card textarea')].map((t) => t.value).join(' '))));
   check('It gets one more try, then stops', (await asked(page)).filter((x) => /chat\/completions/.test(x.url)).length === 4);
   await page.evaluate(() => { self.__mode = 'good'; });
+
+  // ---------------------------------------------------------- other people's keys
+  const askOne = async (q) => { const before = (await asked(page)).length; await page.fill('#co-own', q); await page.click('#co-ask'); await page.waitForFunction((t) => [...document.querySelectorAll('#co-card label')].some((l) => l.textContent.includes(t)) && document.querySelector('#co-ask').textContent !== 'Writing…', q); await until(async () => (await asked(page)).length > before, 'asked'); await wait(300); return (await asked(page)).slice(before); };
+  const say = () => page.evaluate(() => document.querySelector('.ai-setup').textContent);
+  await page.fill('#ai-key', 'sk-proj-wrong');
+  check('A pasted OpenAI key picks OpenAI by itself', (await page.inputValue('#ai-provider')) === 'openai');
+  await page.click('#ai-check');
+  await page.waitForFunction(() => /OpenAI didn’t accept that key/.test(document.querySelector('.ai-setup').textContent));
+  check('An error never repeats the key', !(await say()).includes('sk-proj-wrong'));
+  await page.fill('#ai-key', 'sk-proj-made-up');
+  await page.click('#ai-check');
+  await page.waitForFunction(() => /Connected to OpenAI/.test(document.querySelector('.ai-setup').textContent));
+  check('OpenAI: models that can’t write are left out, and a sensible one is picked', (await offered()) === 'gpt-6.2-sol,gpt-6.1-terra' && (await page.inputValue('#ai-models')) === 'gpt-6.1-terra', await offered());
+  let one = (await askOne('What do you like fixing?'))[0];
+  let sentBody = JSON.parse(one.body);
+  check('OpenAI: asked in the plain format every such service accepts', one.url === 'https://api.openai.com/v1/chat/completions' && one.headers.Authorization === 'Bearer sk-proj-made-up' && Object.keys(sentBody).sort().join() === 'messages,model,stream', Object.keys(sentBody).join());
+
+  const fits = one.body.length - 150;
+  await page.evaluate((n) => { self.__fits = n; }, fits);
+  const tries = await askOne('What slow thing are you proud of fixing?');
+  const sizes = tries.map((x) => x.body.length);
+  check('Too long for the model: tried again with less, and it still answers', sizes.length >= 2 && sizes.at(-1) <= fits && /finding out why/.test(tries.at(-1).body) && sizes.every((n, i) => !i || n < sizes[i - 1]), sizes.join());
+  await page.evaluate(() => { self.__fits = 0; });
+
+  await page.fill('#ai-key', 'sk-ant-made-up');
+  await page.click('#ai-check');
+  await page.waitForFunction(() => /Connected to Anthropic/.test(document.querySelector('.ai-setup').textContent));
+  one = (await askOne('What kind of bug do you enjoy?'))[0];
+  sentBody = JSON.parse(one.body);
+  check('Claude: asked in its own format, with the background marked to be remembered', one.url === 'https://api.anthropic.com/v1/messages' && one.headers['x-api-key'] === 'sk-ant-made-up' && !one.headers.Authorization && one.headers['anthropic-version'] && sentBody.model === 'claude-opus-5-6' && sentBody.max_tokens > 0 && !('temperature' in sentBody) && sentBody.messages[0].content[0].cache_control && /<about_me>/.test(sentBody.messages[0].content[0].text), one.body.slice(0, 200));
+
+  await page.selectOption('#ai-provider', 'custom');
+  check('Changing the service empties the key box', (await page.inputValue('#ai-key')) === '' && await page.isVisible('#ai-url'));
+  await page.fill('#ai-url', 'http://example.com/v1');
+  await page.click('#ai-check');
+  await page.waitForFunction(() => /has to start with https/.test(document.querySelector('.ai-setup').textContent));
+  await page.fill('#ai-url', 'localhost:11434/v1');
+  await page.click('#ai-check');
+  await page.waitForFunction(() => /Connected to localhost/.test(document.querySelector('.ai-setup').textContent));
+  one = (await askOne('What is the last thing you made faster?'))[0];
+  check('A model on this computer works without a key', one.url === 'http://localhost:11434/v1/chat/completions' && !one.headers.Authorization && JSON.parse(one.body).model === 'llama-made-up:8b');
+  const where = { 'sk-proj-': 'api.openai.com', 'sk-ant-': 'api.anthropic.com', 'sk-or-': 'openrouter.ai' };
+  check('Each key went only to its own service', (await asked(page)).every((x) => Object.entries(where).every(([k, host]) => !JSON.stringify(x.headers).includes(k) || new URL(x.url).host === host)));
+  await page.locator('.ai-setup').screenshot({ path: path.join(OUT, 'ai-setup.png') });
+
+  await page.selectOption('#ai-provider', 'openrouter');
+  await page.fill('#ai-key', KEY);
+  await page.click('#ai-check');
+  await page.waitForFunction(() => /42 free requests left/.test(document.querySelector('#company').textContent));
 
   const mine = 'I grew up above a corner shop, so this one is personal.';
   await page.fill('#co-company0', mine);

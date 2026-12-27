@@ -1,6 +1,7 @@
 import { draft, wantsHuman } from './story/write.js';
 import { readPage, readCompany, brief, nameOf, siteOf, prepared, companyKey } from './story/company.js';
-import { ready, route, write } from './story/ai.js';
+import { route, write } from './story/ai.js';
+import { aiSettings, ready } from './lib/providers.js';
 import { fillTab, FILES, SITE_ORIGINS } from './lib/run.js';
 import { ATS_DOMAINS } from './lib/sites.js';
 
@@ -102,7 +103,7 @@ chrome.tabs.onRemoved.addListener((tabId) => withLock(async () => {
 
 // Long questions: the page sends the wording, this worker answers from the user's story.
 //  story:draft  at once, on this computer
-//  story:write  a better version from OpenRouter, only if the user switched that on
+//  story:write  a better version from the AI service the user connected, only if they switched that on
 // Only our own content scripts can send these; a website cannot.
 async function companyFor(page, url) {
   const post = readPage(String(page?.html || '').slice(0, 300000), url);
@@ -127,7 +128,8 @@ async function companyFor(page, url) {
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (sender.id !== chrome.runtime.id || !['story:draft', 'story:write'].includes(msg.type) || !sender.tab) return;
   (async () => {
-    const { story, ai, companies, profile } = await chrome.storage.local.get(['story', 'ai', 'companies', 'profile']);
+    const { story, ai: stored, companies, profile } = await chrome.storage.local.get(['story', 'ai', 'companies', 'profile']);
+    const ai = aiSettings(stored);
     const list = (Array.isArray(msg.questions) ? msg.questions.slice(0, 40) : []).map((q) => ({ text: String(q.text || '').slice(0, 2000), max: Number(q.max) || 0 }));
     const company = String(msg.company || '').slice(0, 80);
     if (msg.type === 'story:draft') {
@@ -138,8 +140,8 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
           if (mine && !wantsHuman(q.text) && (!(q.max > 0) || mine.text.length <= q.max)) return { text: mine.text, source: `your ${mine.company} answers`, own: true, prepared: true };
           return draft(q.text, story?.ready, { ...context, maxLength: q.max });
         }),
-        // Which of them OpenRouter will be asked about
-        more: ready(ai) ? list.map((q) => !prepared(companies, company, q.text) && route(q.text, story?.ready, { ...context, maxLength: q.max, facts: [1] }).send) : [],
+        // Which of them the AI service will be asked about
+        more: ready(ai) ? list.map((q) => !prepared(companies, company, q.text) && route(q.text, story?.ready, { ...context, skills: profile?.skills, maxLength: q.max, facts: [1] }).send) : [],
       };
     }
     if (!ready(ai)) return null;

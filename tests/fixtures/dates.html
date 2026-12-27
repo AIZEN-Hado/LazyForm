@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Dates in separate boxes</title>
+<style>body{font:15px system-ui;max-width:640px;margin:30px auto}label,legend{display:block;margin:10px 0 4px}input,select{padding:6px;margin-right:6px}.off{position:absolute;left:-9999px}</style></head><body>
+<h1>My experience</h1>
+
+<!-- The way Workday builds it: month and year boxes, a read-only display next to each, no labels of their own but "Month" and "Year" -->
+<div role="group" aria-labelledby="we1"><h4 id="we1">Work Experience 1</h4>
+  <div data-automation-id="formField-jobTitle"><label for="t1">Job Title*</label><input id="t1"></div>
+  <div data-automation-id="formField-companyName"><label for="c1">Company*</label><input id="c1"></div>
+  <div data-automation-id="formField-startDate"><label>From*</label><div data-automation-id="dateInputWrapper">
+    <div><input id="s1m" data-automation-id="dateSectionMonth-input" role="spinbutton" aria-label="Month" placeholder="MM" aria-valuemin="1" aria-valuemax="12"><div data-automation-id="dateSectionMonth-display">MM</div></div><span>/</span>
+    <div><input id="s1y" data-automation-id="dateSectionYear-input" role="spinbutton" aria-label="Year" placeholder="YYYY"><div data-automation-id="dateSectionYear-display">YYYY</div></div></div></div>
+  <div data-automation-id="formField-endDate"><label>To*</label><div data-automation-id="dateInputWrapper">
+    <div><input id="e1m" data-automation-id="dateSectionMonth-input" role="spinbutton" aria-label="Month"></div><span>/</span><div><input id="e1y" data-automation-id="dateSectionYear-input" role="spinbutton" aria-label="Year"></div></div></div>
+</div>
+<div role="group" aria-labelledby="we2"><h4 id="we2">Work Experience 2</h4>
+  <div data-automation-id="formField-jobTitle"><label for="t2">Job Title*</label><input id="t2"></div>
+  <div data-automation-id="formField-startDate"><label>From*</label><input id="s2m" data-automation-id="dateSectionMonth-input" role="spinbutton" aria-label="Month"><input id="s2y" data-automation-id="dateSectionYear-input" role="spinbutton" aria-label="Year"></div>
+  <div data-automation-id="formField-endDate"><label>To*</label><input id="e2m" data-automation-id="dateSectionMonth-input" role="spinbutton" aria-label="Month"><input id="e2y" data-automation-id="dateSectionYear-input" role="spinbutton" aria-label="Year"></div>
+</div>
+<div role="group" aria-labelledby="ed1"><h4 id="ed1">Education 1</h4>
+  <div data-automation-id="formField-school"><label for="sc">School or University*</label><input id="sc"></div>
+  <div data-automation-id="formField-firstYearAttended"><label>From</label><input id="fy" data-automation-id="dateSectionYear-input" role="spinbutton" aria-label="Year"></div>
+  <div data-automation-id="formField-lastYearAttended"><label>To (Actual or Expected)</label><input id="ly" data-automation-id="dateSectionYear-input" role="spinbutton" aria-label="Year"></div>
+</div>
+
+<h2>Application questions</h2>
+<!-- Boxes that keep their own copy of the value and put it back unless they hear an input event -->
+<fieldset id="avail"><legend>What is your earliest start date?*</legend>
+  <input id="am" data-automation-id="dateSectionMonth-input" role="spinbutton" aria-label="Month"><input id="ad" data-automation-id="dateSectionDay-input" role="spinbutton" aria-label="Day"><input id="ay" data-automation-id="dateSectionYear-input" role="spinbutton" aria-label="Year"></fieldset>
+<fieldset><legend>Date of birth</legend>
+  <label>Day <select id="bd"><option value="">Day</option></select></label><label>Month <select id="bm"><option value="">Month</option></select></label><label>Year <select id="by"><option value="">Year</option></select></label></fieldset>
+<div><label for="gm">Graduation month</label><select id="gm"><option>Select</option></select><label for="gy">Graduation year</label><input id="gy" type="number"></div>
+<div><p>Total experience</p><label for="xy">Year</label><input id="xy"><label for="xm">Month</label><input id="xm"></div>
+<!-- Refuses anything that isn't typed key by key: LazyForm must say so instead of pretending -->
+<fieldset><legend>When can you start?</legend><input id="nm" aria-label="Month" placeholder="MM"><input id="ny" aria-label="Year" placeholder="YYYY"></fieldset>
+
+<div data-automation-id="selfIdentify"><h2>Self Identify</h2>
+  <fieldset><legend>Date*</legend><input id="sm" data-automation-id="month-input" aria-label="Month"><input id="sd" data-automation-id="day-input" aria-label="Day"><input id="sy" data-automation-id="year-input" aria-label="Year"></fieldset></div>
+<script>
+  const months = 'January February March April May June July August September October November December'.split(' ');
+  const add = (id, rows) => rows.forEach(([v, t]) => document.getElementById(id).add(new Option(t, v)));
+  add('bd', Array.from({ length: 31 }, (_, i) => [i + 1, i + 1]));
+  add('bm', months.map((m, i) => [i, m])); // the value is one less than the month, as many sites have it
+  add('by', Array.from({ length: 60 }, (_, i) => [2010 - i, 2010 - i]));
+  add('gm', months.map((m) => [m.slice(0, 3).toUpperCase(), m.slice(0, 3)]));
+  for (const id of ['am', 'ad', 'ay']) { const el = document.getElementById(id); let kept = ''; el.addEventListener('input', () => { kept = el.value; }); el.addEventListener('blur', () => { el.value = kept; }); }
+  for (const id of ['nm', 'ny']) document.getElementById(id).addEventListener('input', (e) => { e.target.value = ''; });
+</script></body></html>
