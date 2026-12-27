@@ -123,8 +123,8 @@ try {
   await page.setInputFiles('#story-linkedin-file', pdf); // LinkedIn's own PDF is read the same way
   await page.waitForFunction(() => /Kartwheel/.test(document.querySelector('#story-linkedin').value));
   await page.fill('#story-linkedin', 'Backend intern who likes slow problems');
-  await wait(1200);
-  check('A LinkedIn PDF is read, and its text can be pasted or corrected', (await story()).ready.linkedin === 'Backend intern who likes slow problems');
+  await until((x) => x.ready.linkedin === 'Backend intern who likes slow problems');
+  check('A LinkedIn PDF is read, and its text can be pasted or corrected', true);
   check('Sites that can’t be read are named', /linkedin\.com/.test(await page.textContent('#story')));
 
   // ------------------------------------------------------------ the user's own words
@@ -137,6 +137,8 @@ try {
   check('Star count reads as a sentence', !/is the project has/.test(JSON.stringify(s.answers)));
 
   // Chrome's AI: a clean rewrite is accepted, one that adds a fact is refused
+  await wait(1400); // the buttons are drawn again when training ends, so wait for the last one
+  await trained();
   const before = await page.inputValue('#ans-challenge');
   const press = () => page.locator('.story-answer:has(#ans-challenge) button').click();
   await page.evaluate(() => { window.__reply = 'I led 25 engineers at Google and fixed the page.'; });
@@ -154,8 +156,8 @@ try {
   check('Section fits a phone-width window', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.setViewportSize({ width: 1200, height: 900 });
   await page.click('#resume button:has-text("Remove")');
-  await wait(1200);
-  check('Removing the resume removes its text too', (await story()).resumeText === '' && (await story()).ready.resumeText === '');
+  await until((x) => x.resumeText === '' && x.ready.resumeText === '');
+  check('Removing the resume removes its text too', true);
   check('No errors on the setup page', !errors.length, errors.join(' | '));
 
   // ------------------------------------------------------------ a real form, in auto-apply
