@@ -23,7 +23,7 @@
   "devDependencies": {
     "@fontsource-variable/funnel-display": "^6.0.0",
     "@fontsource-variable/funnel-sans": "^6.0.0",
-    "marked": "^18.4.4",
+    "marked": "^18.4.5",
     "playwright": "^1.48.0"
   },
   "author": "Yashsingh Chauhan",
